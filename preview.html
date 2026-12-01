@@ -847,7 +847,7 @@ label.ghost{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer}
         <span class="cnt" id="simTentCnt"></span>
       </div>
       <div class="tentlist" id="simTentList"></div>
-      <p class="simnote">텐트 제원 1,445종(설치 크기 기준)에서 골라 실제 크기·높이·실제 제품 이미지로 배치합니다. 같은 텐트도 여러 번 눌러 2동·3동으로 놓을 수 있습니다.</p>
+      <p class="simnote">텐트 제원 1,446종(설치 크기 기준)에서 골라 실제 크기·높이·실제 제품 이미지로 배치합니다. 같은 텐트도 여러 번 눌러 2동·3동으로 놓을 수 있습니다.</p>
     </div>    <div class="simpane" id="simPaneGear" hidden>
       <div id="simGearGroups"></div>
     </div>
@@ -3672,8 +3672,11 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       var fill = new T3.DirectionalLight(0xdce8ff, 0.30);
       fill.position.set(9, 4.5, -8);
       scene.add(fill);
-      var amb = new T3.AmbientLight(0xffffff, 0.05);
+      var amb = new T3.AmbientLight(0xffffff, 0.30);
       scene.add(amb);
+      var hemi = new T3.HemisphereLight(0xdfe9f2, 0x6b6a52, 0.55);
+      hemi.position.set(0, 8, 0);
+      scene.add(hemi);
     }
 
     /* ================================================================ SYNC */
