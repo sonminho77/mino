@@ -3335,7 +3335,8 @@ window.SIM_TENTS=[[1,"HMG","미드1","백패킹",271.0,137.0,137.0,"178593846018
     var rNum = document.getElementById('simRotNum');
     var r15 = document.getElementById('simRot15');
     var anySel = st.sel.length > 0;
-    var curRot = st.sel.length === 1 ? (((find(st.sel[0]) || {}).rot || 0) % 360) : 0;
+    var curRot = st.sel.length === 1 ? (((find(st.sel[0]) || {}).rot || 0) % 360)
+      : (st.sel.length > 1 && rotSnap ? rotSnap.deg : 0);
     if (rSlider) {
       rSlider.disabled = !anySel;
       if (document.activeElement !== rSlider) { rSlider.value = String(Math.round(curRot)); }
