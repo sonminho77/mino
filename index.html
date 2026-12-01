@@ -794,8 +794,14 @@ details.evcard .detbody{margin-top:.5rem;background:transparent;border:0;padding
 .reqnote{font-size:.8rem;color:var(--forest-2);margin:.4rem 0 0}
 .reqnote.bad{color:#A33B26}
 .reqhint{font-size:.74rem;color:var(--muted);margin:.35rem 0 0}
-.visit{display:inline-flex;gap:.3rem;align-items:center;font-size:.78rem;color:var(--muted)}
-.visit b{color:var(--forest-2)}
+.herobar{display:flex;align-items:center;justify-content:space-between;gap:.55rem .8rem;flex-wrap:wrap}
+.herovisit{display:inline-flex;align-items:center;gap:.42rem;margin:0;white-space:nowrap;
+  font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  color:#D8E3D3;background:rgba(245,240,228,.08);border:1px solid rgba(245,240,228,.18);
+  padding:.34rem .72rem;border-radius:999px;line-height:1.15}
+.herovisit b{color:var(--amber);font-weight:800;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.herovisit .vsep{color:rgba(245,240,228,.4);margin:0 .08rem;letter-spacing:0}
+@media (max-width:520px){.herobar{gap:.4rem}.herovisit{font-size:.64rem;letter-spacing:.05em;padding:.3rem .58rem}}
 @media print{.catsec{display:block !important}}
 
 /* ===== 세팅 시뮬레이터 v2 ===== */
@@ -890,7 +896,10 @@ label.ghost{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer}
 <div id="progress" aria-hidden="true"></div>
 <header class="hero">
 <div class="wrap">
+<div class="herobar">
 <p class="kicker"><i></i>2026.12.01 TUE &middot; KST 기준</p>
+<p class="herovisit" id="visitStat" aria-live="polite" aria-label="방문자 수">TODAY <b>-</b><span class="vsep">&middot;</span>TOTAL <b>-</b></p>
+</div>
 <h1> 베이스캠프 <span class="sub">BASECAMP</span><span class="sub">2026 겨울 캠핑 소식 &amp; 장비·캠핑장 사전 · 세팅 시뮬레이터</span></h1>
 <p class="lead">행사·할인·경품·핫아이템과 크리에이터 동향에 뉴스 59건·가이드 30편·장비 3255종·캠핑장 720곳·브랜드 209곳을 카테고리별로 모았습니다. 링크로 넘어가지 않고 이 페이지에서 상세를 바로 펼쳐 볼 수 있고, 지난 일정은 지난 소식으로 내렸습니다.</p>
 <div class="htiles"><div class="htile"><span class="k">한눈에 보기</span><span class="t">뉴스 59 · 가이드 30편 · 브랜드 209</span><span class="d">캠핑장 720곳 · 텐트 1464종 제원까지 카테고리별로</span></div><div class="htile"><span class="k">오늘 마감</span><span class="t">오라이트 20:00 · 콤마나인 · 쿠블프</span><span class="d">오후 2시 꿈지락 온열매트 오픈 · 내일 블루에티 마감</span></div><div class="htile"><span class="k">이번 주 예약</span><span class="t">국립공원 추첨 12/1~7 · 캠프필드</span><span class="d">결과 12/7 16:00 · 타벤 프리오더도 12/7 마감</span></div></div>
@@ -1031,7 +1040,7 @@ label.ghost{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer}
 <p><b>2026년 12월 1일(화) 오전(KST)</b> 기준으로 정리한 캠핑씬 소식 모음입니다. 지난 일정·할인·경품은 본문에서 지우고 ‘참고 · 지난 소식’에만 남겼습니다. 날짜·장소·가격은 공식 채널이나 보도로 확인된 것만 실었고, 확인되지 않은 항목은 그대로 밝혀 두었습니다.</p>
 <p>크리에이터 구독자·조회수는 유튜브 공개 통계를 모은 3자 집계(2026-12-01)이고, 인스타그램 수치는 12/1 직접 확인한 게시 시점 값입니다. 이후 달라질 수 있습니다.</p>
 <p class="src">res.knps.or.kr · gocaf.kr · campingfair.co.kr · thecampingshow.co.kr · musinsa.com · kolonmall.com · snowpeak.co.kr · snowpeak.co.jp · gooutcamp.jp · hinata.me · kolonfnc.com · koreacamping.tv · rootinnews.com · mt.co.kr · newspim.com · slist.kr · newsflix.co.kr · etnews.com · wowtoday.co.kr · hypebeast.kr · campoutdoor.jp · prtimes.jp · uuc.or.kr · dcb.or.kr · popply.co.kr · gopamir.com · groundcover.kr · 38explore.com · nerudesignworks.com · asimocrafts.store · oldmountain.jp · dwcamp.com · sanzokumountain-takibi.com · zulu-gear.jp · nmmonkeys.com · ballistics.jp · shimcraft.base.ec · store.maagz.jp · thearth.design · inavance.jp · 5050workshop.com · woodandburn.com · brennholzmall.com · abenaki.co.kr · ccolore.com · minimalworks.co.kr · campingkan.com · hellos-factory.co.kr · ikamperground.com · jhoutdoor.co.kr · onceweeklife.com · youtube.com (RYUCAMP·리랑온에어·조조캠핑·캠핑한끼·반반한캠핑·은하캠핑·무카캠핑·티니위미) · kurve.gg · allsnsrank.com · ranktube.co.kr · vidiq.com · creatorafterwork.com · instagram.com</p>
-<p class="fin">베이스캠프(BASECAMP) · 기준일 2026.12.01 · 개인 참고용으로 정리한 페이지입니다. 문의·정정이 필요하면 알려 주세요. <span class="visit" id="visitStat">방문자 수 확인 중…</span></p>
+<p class="fin">베이스캠프(BASECAMP) · 기준일 2026.12.01 · 개인 참고용으로 정리한 페이지입니다. 문의·정정이 필요하면 알려 주세요.</p>
 </div>
 </footer>
 <button class="totop" type="button" id="toTop" hidden aria-label="맨 위로">↑ TOP</button>
@@ -1218,9 +1227,13 @@ label.ghost{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer}
           if (!secs[i].classList.contains('is-empty')) { cur = secs[i].id; break; }
         }
       }
-      tabs.forEach(function (a) {
-        a.classList.toggle('is-active', a.getAttribute('href') === '#' + cur);
-      });
+      /* 페이지 전환 모드(.catsec.is-active 가 있는 화면)에서는 라우터가 탭 하이라이트를 맡는다.
+         여기서 덮어쓰면 세팅 탭을 눌러도 80ms 뒤 resize 로 홈이 켜지는 등 왔다갔다 한다. */
+      if (!document.querySelector('.catsec.is-active')) {
+        tabs.forEach(function (a) {
+          a.classList.toggle('is-active', a.getAttribute('href') === '#' + cur);
+        });
+      }
     });
   }
   window.addEventListener('scroll', onScroll, { passive: true });
@@ -7761,7 +7774,7 @@ window.BOARD_SEED=[{"no": 3, "title": "IGT 유닛(버너·트레이·BBQ박스) 
   }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
     if (!d || d.total == null || !el) { return; }
     var n = function (v) { return Number(v || 0).toLocaleString('ko-KR'); };
-    el.innerHTML = '오늘 <b>' + n(d.today) + '</b> · 누적 <b>' + n(d.total) + '</b>';
+    el.innerHTML = 'TODAY <b>' + n(d.today) + '</b><span class="vsep">·</span>TOTAL <b>' + n(d.total) + '</b>';
     el.title = '이 브라우저에서 한 번만 기록되는 익명 방문자 수입니다 (중복 제거).';
   }).catch(function () { });
 })();
