@@ -25,7 +25,10 @@
 }
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none !important}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;overflow-x:clip;max-width:100%}
+/* 모바일에서 오른쪽으로 밀리지 않게 한다. overflow-x:hidden 은 스크롤 컨테이너를 만들어
+   .stickybar 의 position:sticky 를 깨뜨리므로 clip 을 쓴다. */
+body{overflow-x:clip;max-width:100%}
 body{
   margin:0;background:var(--bg);color:var(--ink);line-height:1.65;font-size:16px;
   font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard",
@@ -766,7 +769,7 @@ details.evcard .detbody{margin-top:.5rem;background:transparent;border:0;padding
 
 /* ---------- 4차: 카테고리 페이지 전환 (원페이지 스크롤 대신 한 카테고리씩) ---------- */
 .catsec{display:none}
-.catsec.is-active{display:block;animation:pagein .26s ease both}
+.catsec.is-active{display:block}
 @keyframes pagein{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.catsec.is-active{animation:none}}
 .homenavgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.6rem;margin:.7rem 0 1rem}
@@ -7681,6 +7684,20 @@ window.BOARD_SEED=[{"no": 3, "title": "IGT 유닛(버너·트레이·BBQ박스) 
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.tabs a'))
     .filter(function (a) { return byId[(a.getAttribute('href') || '').slice(1)]; });
   var ACTIVE = 'c-home';
+  var sbar = document.querySelector('.stickybar');
+  /* html{scroll-behavior:smooth} 때문에 behavior:'auto' 도 부드럽게 굴러간다.
+     화면을 옮기는 순간은 한 번에 끝내야 깜박임·휙 지나감이 없다. */
+  function jumpTo(y) {
+    var de = document.documentElement;
+    var prev = de.style.scrollBehavior;
+    de.style.scrollBehavior = 'auto';
+    window.scrollTo(0, Math.max(0, Math.round(y)));
+    de.style.scrollBehavior = prev;
+  }
+  function jumpToEl(el) {
+    var off = (sbar ? sbar.getBoundingClientRect().height : 0) + 10;
+    jumpTo(el.getBoundingClientRect().top + (window.pageYOffset || 0) - off);
+  }
   function paint() {
     tabs.forEach(function (a) {
       a.classList.toggle('is-active', a.getAttribute('href') === '#' + ACTIVE);
@@ -7688,14 +7705,16 @@ window.BOARD_SEED=[{"no": 3, "title": "IGT 유닛(버너·트레이·BBQ박스) 
   }
   function show(id, toTop) {
     if (!byId[id]) { return; }
-    ACTIVE = id;
-    pages.forEach(function (p) { p.classList.toggle('is-active', p.id === id); });
-    /* 세팅·게시판은 검색·필터 칩이 쓸모없어 도구줄을 감춘다 */
-    document.body.classList.toggle('no-tools', id === 'c-setup' || id === 'c-request');
-    /* display:none 인 페이지 안의 lazy 이미지는 iOS Safari 에서 로드되지 않는다.
-       화면에 올리는 순간 eager 로 바꿔 즉시 받아 오게 한다. */
     var host = byId[id];
-    if (host) {
+    var changed = !host.classList.contains('is-active');
+    ACTIVE = id;
+    if (changed) {
+      pages.forEach(function (p) { p.classList.toggle('is-active', p.id === id); });
+      /* 세팅·게시판은 검색·필터 칩이 쓸모없어 도구줄을 감춘다 */
+      document.body.classList.toggle('no-tools', id === 'c-setup' || id === 'c-request');
+      /* display:none 인 페이지 안의 lazy 이미지는 iOS Safari 에서 로드되지 않는다.
+         화면에 올리는 순간 eager 로 바꿔 즉시 받아 오게 한다. 이미 올라와 있는 페이지를
+         다시 show() 할 때 건드리면 그림이 다시 받아지며 깜박이므로 바뀔 때만 한다. */
       var lazy = host.querySelectorAll('img[loading="lazy"]');
       for (var li = 0; li < lazy.length; li++) {
         var im = lazy[li];
@@ -7709,14 +7728,16 @@ window.BOARD_SEED=[{"no": 3, "title": "IGT 유닛(버너·트레이·BBQ박스) 
     }
     paint();
     if (toTop) {
-      window.scrollTo({ top: 0, behavior: 'auto' });
-      /* 브라우저가 해시 앵커로 다시 내려가는 것을 한 번 더 눌러 준다 */
-      setTimeout(function () { window.scrollTo({ top: 0, behavior: 'auto' }); paint(); }, 40);
+      jumpTo(0);
+      /* 해시 앵커로 브라우저가 다시 내려가는 경우를 한 프레임 뒤에 한 번 더 누른다 */
+      if (changed) { window.requestAnimationFrame(function () { jumpTo(0); }); }
     }
     // 숨겨져 있던 사이에 크기가 0이던 3D 캔버스를 다시 잡는다
-    setTimeout(function () {
-      try { window.dispatchEvent(new Event('resize')); } catch (e) { }
-    }, 80);
+    if (changed) {
+      setTimeout(function () {
+        try { window.dispatchEvent(new Event('resize')); } catch (e) { }
+      }, 80);
+    }
   }
   function resolve(h) {
     h = String(h || '').replace(/^#/, '');
@@ -7729,15 +7750,27 @@ window.BOARD_SEED=[{"no": 3, "title": "IGT 유닛(버너·트레이·BBQ박스) 
   function route() {
     var h = location.hash.replace(/^#/, '');
     var id = resolve(h);
-    if (id) { show(id, true); return; }
+    if (id) {
+      if (id === ACTIVE && byId[id].classList.contains('is-active')) { paint(); return; }
+      show(id, true); return;
+    }
     var el = h ? document.getElementById(h) : null;
     if (el) {
       var host = el.closest ? el.closest('.catsec') : null;
-      if (host) { show(host.id, false); }
-      setTimeout(function () { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 40);
+      if (host && !host.classList.contains('is-active')) { show(host.id, false); }
+      openAncestors(el);
+      jumpToEl(el);
       return;
     }
     show(ACTIVE, false);
+  }
+  /* 접힌 <details> 안의 대상으로 이동할 때는 먼저 펼친다 */
+  function openAncestors(el) {
+    var n = el.parentElement;
+    while (n && n !== document.body) {
+      if (n.tagName === 'DETAILS') { n.open = true; }
+      n = n.parentElement;
+    }
   }
   tabs.forEach(function (a) {
     a.addEventListener('click', function (e) {
@@ -7746,6 +7779,30 @@ window.BOARD_SEED=[{"no": 3, "title": "IGT 유닛(버너·트레이·BBQ박스) 
       if (location.hash !== '#' + id) { history.pushState(null, '', '#' + id); }
       show(id, true);
     });
+  });
+  /* 안쪽 링크(서브탭·홈 카드 등)는 브라우저의 해시 앵커 이동을 쓰지 않는다.
+     앵커 이동은 페이지를 위로 튕겼다가 부드럽게 내려가 깜박이는 원인이 된다. */
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) { return; }
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a || a.closest('.tabs')) { return; }
+    var h = (a.getAttribute('href') || '').slice(1);
+    if (!h) { return; }
+    var id = resolve(h);
+    if (id) {
+      e.preventDefault();
+      if (location.hash !== '#' + id) { history.pushState(null, '', '#' + id); }
+      show(id, true);
+      return;
+    }
+    var el = document.getElementById(h);
+    if (!el) { return; }
+    e.preventDefault();
+    var host = el.closest ? el.closest('.catsec') : null;
+    if (host && !host.classList.contains('is-active')) { show(host.id, false); }
+    if (location.hash !== '#' + h) { history.pushState(null, '', '#' + h); }
+    openAncestors(el);
+    jumpToEl(el);
   });
   window.addEventListener('popstate', route);
   window.addEventListener('hashchange', route);
