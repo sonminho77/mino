@@ -4303,9 +4303,11 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         /* 스노우피크 MF 코너 R/L(CK-119TR/118TR, 496×496) — L자가 아니라 90° 부채꼴(사분원).
            직각으로 만나는 두 직선 변에 후크 2개(IGT 연결)와 스텐 브래킷 2개(+다리)가 달린다. */
         var cl = def.side === 'L';
+        // 반지름 49.6cm 정사분원 — 직각이 붙는 모서리(후크 변·브래킷 변)에서 원호까지
+        var cr = Math.min(w, d);
         out.d = cl
-          ? 'M0 0L0 ' + fmt(d) + 'L' + fmt(w) + ' ' + fmt(d) + 'A' + fmt(w) + ' ' + fmt(d) + ' 0 0 0 0 0Z'
-          : 'M' + fmt(w) + ' 0L' + fmt(w) + ' ' + fmt(d) + 'L0 ' + fmt(d) + 'A' + fmt(w) + ' ' + fmt(d) + ' 0 0 1 ' + fmt(w) + ' 0Z';
+          ? 'M0 0L0 ' + fmt(d) + 'A' + fmt(cr) + ' ' + fmt(cr) + ' 0 0 1 ' + fmt(w) + ' ' + fmt(d) + 'Z'
+          : 'M' + fmt(w) + ' ' + fmt(d) + 'L0 ' + fmt(d) + 'A' + fmt(cr) + ' ' + fmt(cr) + ' 0 0 1 ' + fmt(w) + ' 0Z';
         out.fill = '#F2E3C4';
         // 대나무 결
         n = Math.max(4, Math.round(d / 5));
