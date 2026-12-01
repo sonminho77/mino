@@ -1355,7 +1355,7 @@ details.evcard .detbody{margin-top:.5rem;background:transparent;border:0;padding
     if (items) { return Promise.resolve(items); }
     if (pending) { return pending; }
     if (failed) { return Promise.resolve([]); }
-    pending = fetch(SRC, { cache: 'force-cache' })
+    pending = fetch(SRC, { cache: 'no-cache' })
       .then(function (r) { if (!r.ok) { throw new Error('HTTP ' + r.status); } return r.json(); })
       .then(function (j) { items = (j && j.items) || []; return items; })
       .catch(function (e) { failed = true; pending = null; console.warn('gear-data', e); return []; });
