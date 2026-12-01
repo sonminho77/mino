@@ -909,6 +909,12 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       var c = hex2rgb(hex);
       return 'rgb(' + Math.round(clamp(c.r * f, 0, 255)) + ',' + Math.round(clamp(c.g * f, 0, 255)) + ',' + Math.round(clamp(c.b * f, 0, 255)) + ')';
     }
+    /* 사진에서 뽑은 색은 'rgb(r,g,b)' 문자열이라 shade() 대신 이걸 쓴다 */
+    function tint(col, f) {
+      var m = /^rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/.exec(col || '');
+      if (!m) { return shade(col || '#cfc6ab', f); }
+      return 'rgb(' + Math.round(clamp(+m[1] * f, 0, 255)) + ',' + Math.round(clamp(+m[2] * f, 0, 255)) + ',' + Math.round(clamp(+m[3] * f, 0, 255)) + ')';
+    }
 
     /* ------------------------------------------------------------- textures */
     function fabricTex(hex, kind) {
@@ -1501,7 +1507,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       if (def.img) {
         sampleTone(def);
         var got = TONE_CACHE[def.img];
-        if (got) { return { cloth: shade(got, 1.18), trim: shade(got, 0.86) }; }
+        if (got) { return { cloth: tint(got, 1.12), trim: tint(got, 0.86) }; }
       }
       var c = fallbackTone(def);
       return { cloth: c, trim: shade(c, 0.82) };
