@@ -963,6 +963,8 @@ article,details,summary,figure,.body,.meta,.ttl,.when{min-width:0}
   .row.gdet>summary .when{grid-column:1;grid-row:1}
   .row.gdet>summary .body{grid-column:1;grid-row:2}
   .row.gdet>summary .gcaret{grid-column:2;grid-row:1/span 2;align-self:center}
+  /* 필터 칩은 모바일에서 접지 않고 두 줄로 펼침(가로 스크롤로 잘려 보이지 않게) */
+  .chips{flex-wrap:wrap;overflow-x:visible}
 }
 
 /* 카테고리별로 쓸모없는 필터 칩은 감춘다(소식·할인: 장비 제원·가이드) */
