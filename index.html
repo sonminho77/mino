@@ -4408,7 +4408,17 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
           b.max.toArray().map(function (v) { return +v.toFixed(2); }),
           ITEMS[k].g.children.length]);
       });
-      return { items: out, sceneKids: SCENE ? SCENE.children.length : -1 };
+      var kids = [];
+      Object.keys(ITEMS).forEach(function (k) {
+        ITEMS[k].g.children.forEach(function (ch, i) {
+          var b = new T3.Box3().setFromObject(ch);
+          var ok = isFinite(b.min.x) && isFinite(b.max.x);
+          kids.push([k + '#' + i, ch.type, (ch.geometry && ch.geometry.type) || '-', ok,
+            ok ? [b.min.toArray().map(function (v) { return +v.toFixed(2); }),
+              b.max.toArray().map(function (v) { return +v.toFixed(2); })] : 'EMPTY']);
+        });
+      });
+      return { items: out, sceneKids: SCENE ? SCENE.children.length : -1, kids: kids };
     };
 
     return { init: init, sync: sync, tick: tick, clear: clear, pick: pick };
