@@ -2318,10 +2318,13 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       var k = hex + '|' + (kind || 'rs');
       if (MAT.cloth[k]) { return MAT.cloth[k]; }
       // 4차: 원단이 비닐처럼 보이지 않게 roughness 0.82 · 환경광 0.45 · sheen 0.25
+      /* 캠핑칸 카푸치노 원단은 흰 시인(sheen)을 섞지 않아 색이 바래지 않게 한다 */
+      var kkFabric = /^#(BC9266|AB8158|B08659|9E8466|7B6449)$/i.test(hex);
       var m = new T3.MeshPhysicalMaterial({
         map: fabricTex(hex, kind === 'tc' ? 'tc' : 'rs'), roughness: 0.82, metalness: 0,
-        side: T3.DoubleSide, envMapIntensity: 0.45,
-        sheen: 0.25, sheenRoughness: 0.72, sheenColor: new T3.Color(hex).lerp(new T3.Color(0xffffff), 0.5)
+        side: T3.DoubleSide, envMapIntensity: kkFabric ? 0.32 : 0.45,
+        sheen: kkFabric ? 0.12 : 0.25, sheenRoughness: 0.72,
+        sheenColor: kkFabric ? new T3.Color(hex) : new T3.Color(hex).lerp(new T3.Color(0xffffff), 0.5)
       });
       MAT.cloth[k] = m;
       return m;
@@ -2558,9 +2561,11 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
     function tentTone(def) {
       /* 2026-12-01: 캠핑칸 제품(텐트·쉘터·커넥터·베스티블)은 사진 색 대신 따뜻한 카푸치노 원단으로 통일 */
       if (def && /캠핑칸/.test(String(def.brand || ''))) {
+        /* 화창한 환경광에서 하얗게 뜨지 않도록 한 톤 진한 카푸치노를 원단 기본색으로 준다.
+           (3D 는 조명·톤매핑을 거치며 밝아져 2D 의 #C7AF92 · #B89D7D 로 보인다) */
         return {
-          cloth: (def.cat === 'dock') ? '#B89D7D' : '#C7AF92',
-          cloth2: '#B89D7D',
+          cloth: (def.cat === 'dock') ? '#AB8158' : '#BC9266',
+          cloth2: '#B08659',
           trim: '#9E8466',
           inner: '#7B6449'
         };
