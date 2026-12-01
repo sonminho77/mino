@@ -2345,6 +2345,18 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       g.add(p);
     }
 
+    /* Shape(x, z) 를 정확한 원호로 만들고 두께만큼 압출한다 (타원 근사 없음) */
+    function extrudeShapeXZ(shape, depth, m) {
+      var geo = new T3.ExtrudeGeometry(shape, { depth: depth, bevelEnabled: false, curveSegments: 64 });
+      geo.rotateX(Math.PI / 2);
+      geo.translate(0, depth, 0);
+      geo.computeVertexNormals();
+      var mesh = new T3.Mesh(geo, m);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      return mesh;
+    }
+
     function buildTable(g, def, w, d, h) {
       var shape = def.shape, topT = 0.024, y = h - topT;
       if (shape === 'stand') {
@@ -2411,6 +2423,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
              양쪽 사선이 대칭으로 들어온다. */
         var isL = def.side === 'L';
         var shapePts, hooks = [], legs = [], k, aa, eng = [0, 0];
+        var cornerShape = null;
         if (shape === 'corner') {
           var ccx = isL ? -w / 2 : w / 2, ccz = d / 2, rr = Math.min(w, d);
           shapePts = [[ccx, ccz]];
@@ -2419,6 +2432,11 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
             aa = a0 + (a1 - a0) * k / NS;
             shapePts.push([ccx + Math.cos(aa) * rr, ccz + Math.sin(aa) * rr]);
           }
+          // 반지름 49.6cm 정사분원 — absarc 로 정확히
+          cornerShape = new T3.Shape();
+          cornerShape.moveTo(ccx, ccz);
+          cornerShape.absarc(ccx, ccz, rr, a0, a1, isL);
+          cornerShape.closePath();
           hooks = [{ x: isL ? -w * 0.10 : w * 0.10, z: d / 2, a: 0 }, { x: isL ? -w * 0.40 : w * 0.40, z: d / 2, a: 0 }];
           legs = [{ x: isL ? -w / 2 + 0.04 : w / 2 - 0.04, z: -d * 0.22, a: 0 },
                   { x: isL ? -w / 2 + 0.04 : w / 2 - 0.04, z: d * 0.16, a: 0 }];
@@ -2445,7 +2463,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
           legs = [onB(legB, 0.28), onB(legB, 0.72)];
           eng = [(isL ? -1 : 1) * w * 0.24, d * 0.30];
         }
-        var top = extrudeXZ(shapePts, topT, 0, MAT.bamboo);
+        var top = cornerShape ? extrudeShapeXZ(cornerShape, topT, MAT.bamboo) : extrudeXZ(shapePts, topT, 0, MAT.bamboo);
         top.position.y = h - topT;
         g.add(top);
         // 상판 위 각인 (튀어나오지 않는 데칼)
