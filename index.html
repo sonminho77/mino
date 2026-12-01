@@ -1832,7 +1832,10 @@ window.SIM_TENTS=[[1,"HMG","미드1","백패킹",271.0,137.0,137.0,"178593846018
       try { scene3d.add(buildItem(it)); } catch (e) { }
     });
     var rad = Math.max(W, D);
-    if (orbit) { orbit.r = Math.max(orbit.r, rad * 1.5); }
+    if (orbit) {
+      if (window.__lastRad !== rad) { orbit.r = Math.max(2.4, rad * 1.45); window.__lastRad = rad; }
+      orbit.target.set(0, Math.min(0.6, rad * 0.12), 0);
+    }
     need3dBuilt = false;
   }
 
