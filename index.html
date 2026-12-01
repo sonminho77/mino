@@ -606,6 +606,7 @@ details.past summary{font-size:.85rem}
       <label class="simsnap"><input type="checkbox" id="simSnap" checked> 10cm 스냅</label>
       <button type="button" class="simbtn" id="simGroup" aria-pressed="false">묶음 선택</button>
       <button type="button" class="simbtn" id="simSample">예시 배치</button>
+      <button type="button" class="simbtn" id="simShapes">모양 보기</button>
       <button type="button" class="simbtn danger" id="simClear">전체 지우기</button>
     </div>
     <div class="simtools" id="simTools2">
@@ -1415,6 +1416,23 @@ window.SIM_TENTS=[[1,"HMG","미드1","백패킹",271.0,137.0,137.0,"178593846018
     render();
   }
 
+  function shapeDemo() {
+    st.w = 320; st.d = 250; wIn.value = 320; dIn.value = 250;
+    board.style.aspectRatio = '320 / 250';
+    st.seq = 1; st.items = []; st.sel = [];
+    var layout = [
+      ['mf_cR', 10, 10], ['mf_cL', 70, 10], ['mf_oR', 130, 10], ['mf_oL', 130, 70],
+      ['pc_29', 10, 80], ['sh_1200', 70, 80], ['ic_vl45', 10, 140],
+      ['thor53', 100, 140], ['igt3', 180, 140], ['burner', 185, 145]
+    ];
+    layout.forEach(function (L) {
+      var def = CAT[L[0]]; if (!def) { return; }
+      st.items.push({ id: 'i' + (st.seq++), key: L[0], x: L[1], y: L[2], rot: false, h: def.legs ? st.legH / 10 : null });
+    });
+    st.sel = [];
+    render();
+  }
+
   function sample() {
     st.w = 600; st.d = 500; wIn.value = 600; dIn.value = 500;
     board.style.aspectRatio = '600 / 500';
@@ -1987,6 +2005,7 @@ window.SIM_TENTS=[[1,"HMG","미드1","백패킹",271.0,137.0,137.0,"178593846018
         t.setAttribute('aria-pressed', st.group ? 'true' : 'false');
       }
       if (id === 'simSample') { sample(); }
+      if (id === 'simShapes') { shapeDemo(); }
       if (id === 'simClear') { clearAll(); }
       if (id === 'sim2d') { setMode('2d'); }
       if (id === 'sim3d') { setMode('3d'); }
