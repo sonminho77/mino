@@ -1501,7 +1501,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       if (def.img) {
         sampleTone(def);
         var got = TONE_CACHE[def.img];
-        if (got) { return { cloth: got, trim: shade(got, 0.8) }; }
+        if (got) { return { cloth: shade(got, 1.18), trim: shade(got, 0.86) }; }
       }
       var c = fallbackTone(def);
       return { cloth: c, trim: shade(c, 0.82) };
@@ -1988,33 +1988,40 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
     }
 
     function doorDress(g, w, hgt, x, y, z, matCloth, rotY) {
-      /* 출입문 한 장 — 일반 스킨 / TPU 우레탄창 / 개방 */
-      var dw = w, dh = hgt, mode = DOOR;
+      /* 출입문 한 장 — 일반 스킨 / TPU 우레탄창 / 개방
+         아치형(위가 둥근) 도어 + 지퍼 라인 + 손잡이 */
+      var dw = w, dh = hgt, mode = DOOR, rise = Math.min(dw * 0.18, dh * 0.3);
       var grpD = new T3.Group();
       if (mode === 'open') {
-        // 열린 입구: 어두운 안쪽 + 상단에 말아 올린 천
-        var inn = new T3.Mesh(new T3.PlaneGeometry(dw, dh), MAT.dark);
-        inn.position.set(0, dh / 2, 0);
+        var inn = new T3.Mesh(new T3.PlaneGeometry(dw, dh + rise), MAT.dark);
+        inn.position.set(0, (dh + rise) / 2, 0);
         grpD.add(inn);
-        var roll = cy(dw * 0.055, dw * 0.055, dw, 20, matCloth);
+        var roll = cy(dw * 0.05, dw * 0.05, dw, 18, matCloth);
         roll.rotation.z = Math.PI / 2;
-        roll.position.set(0, dh - dw * 0.02, 0.03);
+        roll.position.set(0, dh + rise - dw * 0.03, 0.03);
         grpD.add(roll);
       } else {
         var mat = mode === 'tpu' ? MAT.tpu : matCloth;
-        var p = new T3.Mesh(new T3.PlaneGeometry(dw, dh), mat);
-        p.position.set(0, dh / 2, 0.004);
+        var p = archPanelMesh(dw, dh, rise, mat, 14);
+        p.position.set(0, 0.004, 0.004);
         if (mode === 'tpu') { p.renderOrder = 2; }
         grpD.add(p);
-        // 지퍼 테두리 (TPU는 어두운 테두리)
         var zc = mode === 'tpu' ? MAT.black : MAT.blackSoft;
-        grpD.add(rod([-dw / 2, 0.01, 0.012], [-dw / 2, dh - 0.01, 0.012], 0.008, zc));
-        grpD.add(rod([dw / 2, 0.01, 0.012], [dw / 2, dh - 0.01, 0.012], 0.008, zc));
-        grpD.add(rod([-dw / 2, dh - 0.01, 0.012], [dw / 2, dh - 0.01, 0.012], 0.008, zc));
+        // 지퍼 — 아치 테두리
+        var zp = [];
+        for (var i = 0; i <= 14; i++) {
+          var a = Math.PI * i / 14;
+          zp.push([(dw / 2) * Math.cos(a), dh + 0.006 + rise * Math.sin(a), 0.012]);
+        }
+        grpD.add(tube(zp, 0.006, zc, 30, 4));
+        grpD.add(rod([-dw / 2, 0.008, 0.012], [-dw / 2, dh, 0.012], 0.006, zc));
+        grpD.add(rod([dw / 2, 0.008, 0.012], [dw / 2, dh, 0.012], 0.006, zc));
+        // 가운데 세로 지퍼
+        grpD.add(rod([0, 0.008, 0.014], [0, dh + rise * 0.8, 0.014], 0.005, zc));
+        // 손잡이 + 지퍼 풀
+        grpD.add(at(bx(0.012, 0.03, 0.012, MAT.black), 0.02, dh * 0.55, 0.02));
         if (mode === 'tpu') {
-          // 유리처럼 반사되는 결+손잡이
           grpD.add(rod([-dw * 0.1, dh * 0.5, 0.009], [dw * 0.12, dh * 0.72, 0.009], 0.004, MAT.steel));
-          grpD.add(at(bx(0.008, 0.026, 0.008, MAT.black), dw * 0.4, dh * 0.5, 0.018));
         }
       }
       grpD.position.set(x, y, z);
@@ -3672,9 +3679,9 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       var fill = new T3.DirectionalLight(0xdce8ff, 0.30);
       fill.position.set(9, 4.5, -8);
       scene.add(fill);
-      var amb = new T3.AmbientLight(0xffffff, 0.30);
+      var amb = new T3.AmbientLight(0xffffff, 0.42);
       scene.add(amb);
-      var hemi = new T3.HemisphereLight(0xdfe9f2, 0x6b6a52, 0.55);
+      var hemi = new T3.HemisphereLight(0xe6eef7, 0x8a8668, 0.62);
       hemi.position.set(0, 8, 0);
       scene.add(hemi);
     }
