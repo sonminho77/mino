@@ -2069,6 +2069,21 @@ window.BOARD_SEED=[{"no": 3, "title": "IGT 유닛(버너·트레이·BBQ박스) 
     if (!byId[id]) { return; }
     ACTIVE = id;
     pages.forEach(function (p) { p.classList.toggle('is-active', p.id === id); });
+    /* display:none 인 페이지 안의 lazy 이미지는 iOS Safari 에서 로드되지 않는다.
+       화면에 올리는 순간 eager 로 바꿔 즉시 받아 오게 한다. */
+    var host = byId[id];
+    if (host) {
+      var lazy = host.querySelectorAll('img[loading="lazy"]');
+      for (var li = 0; li < lazy.length; li++) {
+        var im = lazy[li];
+        im.loading = 'eager';
+        /* eager 로 바꿔도 멈춰 있는 브라우저가 있어, 아직 안 받은 이미지는 같은 주소로 다시 건다 */
+        if (!im.complete) {
+          var s0 = im.getAttribute('src');
+          if (s0) { im.src = s0; }
+        }
+      }
+    }
     paint();
     if (toTop) {
       window.scrollTo({ top: 0, behavior: 'auto' });
