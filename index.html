@@ -1109,7 +1109,7 @@ window.SIM_TENTS=[[1,"HMG","미드1","백패킹",271.0,137.0,137.0,"178593846018
 
   function svgFor(it) {
     var def = defOf(it), sz = sizeOf(it), col = colorsOf(def), uid = 'c' + it.id;
-    var W = sz.w, D = sz.d, lw = Math.max(0.7, Math.min(W, D) * 0.03);
+    var W = sz.w, D = sz.d, lw = 1.1;
     var sh = shape2d(def, def.w, def.d);
     var g = '<g' + (it.rot ? ' transform="translate(' + def.d + ',0) rotate(90)"' : '') + '>';
     var img = '';
@@ -1482,12 +1482,15 @@ window.SIM_TENTS=[[1,"HMG","미드1","백패킹",271.0,137.0,137.0,"178593846018
     scene3d.background = new T3.Color(0xE9EFE4);
     cam3d = new T3.PerspectiveCamera(42, w / h, 0.05, 200);
     var hemi = new T3.HemisphereLight(0xffffff, 0x91A08C, 1.05);
+    hemi.userData.keep = true;
     scene3d.add(hemi);
     var dir = new T3.DirectionalLight(0xffffff, 1.25);
     dir.position.set(6, 12, 8);
+    dir.userData.keep = true;
     scene3d.add(dir);
     var dir2 = new T3.DirectionalLight(0xffffff, 0.35);
     dir2.position.set(-8, 6, -6);
+    dir2.userData.keep = true;
     scene3d.add(dir2);
     orbit = { theta: -0.85, phi: 0.95, r: 10, target: new T3.Vector3(0, 0, 0) };
     attachOrbit();
