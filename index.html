@@ -5350,6 +5350,34 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
     render();
   }
 
+  function dockDemo() {
+    /* 캠핑칸 장박 기본형 — 거실(블로우쉘터) + 커넥터 + 침실(오크돔M) */
+    st.w = 860; st.d = 860; wIn.value = 860; dIn.value = 860;
+    board.style.aspectRatio = '860 / 860';
+    st.seq = 1; st.items = []; st.sel = [];
+    function put(key, x, y, opts) {
+      var def = CAT[key]; if (!def) { return null; }
+      var it = { id: 'i' + (st.seq++), key: key, x: x, y: y, rot: 0, h: def.legs ? st.legH / 10 : null };
+      if (opts && opts.dockTo) { it.dockTo = opts.dockTo; }
+      if (def.adjLeg) { it.legH = 400; }
+      st.items.push(it);
+      return it;
+    }
+    var blow = put('t1113', 190, 40);
+    var con = put('dock_ck_con_oakdome_ml', 330, 525);
+    var oak = put('t1106', 265, 552);
+    if (con && blow) { con.dockTo = blow.id; }
+    if (oak && con) { oak.dockTo = con.id; }
+    put('igt3', 30, 120);
+    put('hx_one', 40, 200);
+    put('hx_cafe_chair', 600, 100);
+    put('hx_cafe_table', 600, 170);
+    put('wb_field_triple', 60, 620);
+    put('ic_vl45', 700, 560);
+    put('sch_able_mf_short', 640, 300);
+    render();
+  }
+
   function sample() {
     st.w = 600; st.d = 500; wIn.value = 600; dIn.value = 500;
     board.style.aspectRatio = '600 / 500';
