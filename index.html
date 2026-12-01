@@ -1625,7 +1625,7 @@ html.simfs-open,body.simfs-open{overflow:hidden}
  <button type="button" data-tab="bed">침대·매트</button>
  <button type="button" data-tab="cooler">쿨러</button>
  <button type="button" data-tab="box">박스</button>
- <button type="button" data-tab="tta">TTA·서브</button>
+ <button type="button" data-tab="tta" hidden>TTA·서브</button>
  <button type="button" data-tab="dock">도킹 부품</button>
  <button type="button" data-tab="tv">TV</button>
  <button type="button" data-tab="shelf">선반·랙</button>
@@ -7258,7 +7258,8 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       ['tv', '캠핑 TV · 모니터', '스탠바이미 · 무빙스타일 · AOC 포터블'],
       ['shelf', '선반 · 랙 · 트레이', '콤마나인 · 샤흐라자드 · 쿤스트바움'],
       ['stand', '받침대 · 스탠드', '콜맨 하이스탠드 · 곰지락 · 팬히터 받침대 — 쿨러·박스·난로를 올려 높입니다'],
-      ['tta', 'TTA · 서브(테이블 위)', 'TTA 클램프·유닛프레임·랜턴행거·윈드스크린·메쉬트레이 — 누르면 테이블 상판 위(y=table.h)에 얹힙니다'],
+      /* TTA는 일단 숨김 (보류) — 다시 보이려면 아래 줄 주석 해제 */
+      // ['tta', 'TTA · 서브(테이블 위)', 'TTA 클램프·유닛프레임·랜턴행거·윈드스크린·메쉬트레이 — 누르면 테이블 상판 위(y=table.h)에 얹힙니다'],
       ['dock', '도킹 부품 — 베스티블 · 커넥터', '텐트를 고른 뒤 누르면 그 텐트 앞에 붙습니다']
     ];
     var wrap = document.getElementById('simGearGroups');
