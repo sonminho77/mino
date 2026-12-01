@@ -952,6 +952,19 @@ footer .fin{color:#9A9A9A;border-top-color:rgba(255,255,255,.16)}
 article,details,summary,figure,.body,.meta,.ttl,.when{min-width:0}
 .gdet>summary,.copo-card,.row{max-width:100%}
 
+/* 장비 제원 아코디언: 좁은 화면에서는 제목·설명을 한 칸에 쌓고 화살표만 오른쪽에 */
+.row.gdet{display:block;width:100%}
+.row.gdet>summary{display:grid;grid-template-columns:6.4rem minmax(0,1fr) auto;gap:.85rem;align-items:start;
+  margin:0;padding:.72rem .95rem;cursor:pointer;list-style:none;max-width:100%}
+.row.gdet>summary>*{min-width:0}
+.row.gdet .body,.row.gdet .ttl,.row.gdet .meta{overflow-wrap:anywhere;word-break:break-word}
+@media (max-width:600px){
+  .row.gdet>summary{grid-template-columns:minmax(0,1fr) auto;gap:.12rem .5rem;padding:.7rem .85rem}
+  .row.gdet>summary .when{grid-column:1;grid-row:1}
+  .row.gdet>summary .body{grid-column:1;grid-row:2}
+  .row.gdet>summary .gcaret{grid-column:2;grid-row:1/span 2;align-self:center}
+}
+
 /* 카테고리별로 쓸모없는 필터 칩은 감춘다(소식·할인: 장비 제원·가이드) */
 body[data-page="c-news"] .chips .chip[data-kind="tag"][data-val="gear"],
 body[data-page="c-news"] .chips .chip[data-kind="tag"][data-val="guide"]{display:none}</style>
@@ -7755,11 +7768,16 @@ window.BOARD_SEED=[{"no": 3, "title": "IGT 유닛(버너·트레이·BBQ박스) 
   /* html{scroll-behavior:smooth} 때문에 behavior:'auto' 도 부드럽게 굴러간다.
      화면을 옮기는 순간은 한 번에 끝내야 깜박임·휙 지나감이 없다. */
   function jumpTo(y) {
-    var de = document.documentElement;
-    var prev = de.style.scrollBehavior;
+    var de = document.documentElement, bd = document.body;
+    if (jumpTo.prev === undefined) { jumpTo.prev = de.style.scrollBehavior; }
     de.style.scrollBehavior = 'auto';
+    if (bd) { bd.style.scrollBehavior = 'auto'; }
     window.scrollTo(0, Math.max(0, Math.round(y)));
-    de.style.scrollBehavior = prev;
+    clearTimeout(jumpTo.t);
+    jumpTo.t = setTimeout(function () {
+      de.style.scrollBehavior = jumpTo.prev;
+      if (bd) { bd.style.scrollBehavior = ''; }
+    }, 160);
   }
   function jumpToEl(el) {
     var off = (sbar ? sbar.getBoundingClientRect().height : 0) + 10;
