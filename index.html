@@ -1142,6 +1142,21 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       return 'rgb(' + Math.round(clamp(c.r * f, 0, 255)) + ',' + Math.round(clamp(c.g * f, 0, 255)) + ',' + Math.round(clamp(c.b * f, 0, 255)) + ')';
     }
     /* 사진에서 뽑은 색은 'rgb(r,g,b)' 문자열이라 shade() 대신 이걸 쓴다 */
+    function mixCol(a, b, t) {
+      function parse(c) {
+        var m = /^rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/.exec(c || '');
+        if (m) { return [+m[1], +m[2], +m[3]]; }
+        var h = (c || '#cccccc').replace('#', '');
+        if (h.length === 3) { h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2]; }
+        var n = parseInt(h, 16);
+        return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      }
+      var p1 = parse(a), p2 = parse(b);
+      return 'rgb(' + Math.round(p1[0] + (p2[0] - p1[0]) * t) + ',' +
+        Math.round(p1[1] + (p2[1] - p1[1]) * t) + ',' +
+        Math.round(p1[2] + (p2[2] - p1[2]) * t) + ')';
+    }
+
     function tint(col, f) {
       var m = /^rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/.exec(col || '');
       if (!m) { return shade(col || '#cfc6ab', f); }
@@ -1739,7 +1754,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       if (def.img) {
         sampleTone(def);
         var got = TONE_CACHE[def.img];
-        if (got) { return { cloth: tint(got, 1.1), trim: tint(got, 0.88) }; }
+        if (got) { return { cloth: mixCol(tint(got, 1.12), '#e9e2cf', 0.42), trim: tint(got, 0.88) }; }
       }
       var c = fallbackTone(def);
       return { cloth: c, trim: shade(c, 0.82) };
