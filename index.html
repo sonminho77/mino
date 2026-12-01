@@ -2747,7 +2747,16 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         if (def.sides >= 3) { tentPoly(g, def, w, d, h, def.sides, def.wall); }
         else if (fam === 'dome_sw') { tentDomeSquare(g, def, w, d, h); }
         else if (fam === 'cabin') {
-          if (def.axis === 'z') { tentCabinD(g, def, w, d, h); } else { tentCabin(g, w, d, h, def, false); }
+          // 용마루가 깊이(d) 방향이면 몸통을 돌려 세우고, 박공면(+z)에 출입문을 따로 붙인다.
+          if (def.axis === 'z') {
+            var g3 = grp();
+            tentCabin(g3, d, w, h, def, false);
+            g3.rotation.y = -Math.PI / 2;
+            g.add(g3);
+            var dw3 = Math.min(w * 0.46, 1.5), dh3 = h * 0.55;
+            g.add(at(bx(dw3, dh3, 0.03, DOOR === 'tpu' ? MAT.tpu : MAT.dark), 0, dh3 / 2, d / 2 + 0.02));
+            g.add(at(bx(dw3 * 0.9, dh3 * 0.9, 0.02, MAT.mesh), 0, dh3 * 0.47, d / 2 + 0.035));
+          } else { tentCabin(g, w, d, h, def, false); }
         }
         else if (fam === 'aprism') { tentCabin(g, w, d, h, def, true); }
         else if (fam === 'bell') { tentBell(g, w, d, h, def); }
