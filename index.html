@@ -7877,6 +7877,16 @@ window.BOARD_SEED=[{"no": 3, "title": "IGT 유닛(버너·트레이·BBQ박스) 
     if (!a || a.closest('.tabs')) { return; }
     var h = (a.getAttribute('href') || '').slice(1);
     if (!h) { return; }
+    /* 지금 보고 있는 페이지 안에 같은 id 의 소제목(#news·#gear·#camps·#setup …)이 있으면
+       그것으로 본다. 페이지 별명(ALIAS)과 이름이 겹쳐 페이지 맨 위로 튕기던 문제 방지 */
+    var inPage = document.getElementById(h);
+    if (inPage && inPage.closest && inPage.closest('.catsec') && inPage.closest('.catsec').classList.contains('is-active')) {
+      e.preventDefault();
+      if (location.hash !== '#' + h) { history.pushState(null, '', '#' + h); }
+      openAncestors(inPage);
+      jumpToEl(inPage);
+      return;
+    }
     var id = resolve(h);
     if (id) {
       e.preventDefault();
