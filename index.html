@@ -2786,7 +2786,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       /* 구조 해석은 2D와 같은 simTentKind를 쓴다 — 각수 → footprint(fp) → 패밀리.
          프로파일 fam이 fp와 어긋나는 모델(캠핑칸 블로우쉘터·버블쉘터·알페르그·커스텀쉘터,
          텐트마크디자인 서커스/판다 등)이 실제 구조대로 세워진다. */
-      var kd = simTentKind(def), k = kd.k;
+      var kd = (window.simTentKind || simTentKind)(def), k = kd.k;
       if (k === 'poly') { tentPoly(g, def, w, d, h, kd.n || def.sides || 6, def.wall); }
       else if (k === 'dome_square' || k === 'dome_std' || k === 'popup') { tentDomeSquare(g, def, w, d, h); }
       else if (k === 'dome_tapered') { tentTapered(g, def, w, d, h); }
@@ -4617,6 +4617,8 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
     if (f.indexOf('tunnel') === 0 || f === 'air_tunnel') { return { k: 'tunnel' }; }
     return { k: 'dome' };
   }
+  // 2D plan2d와 3D buildTent는 서로 다른 스코프다 — 구조 해석기는 창 전역으로 내보낸다.
+  window.simTentKind = simTentKind;
 
   function plan2d(def, w, d) {
     var s = def.fp || def.shape, out = { d: '', deco: '', fill: '' };
