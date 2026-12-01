@@ -872,8 +872,8 @@ label.ghost{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer}
  </label>
  <button type="button" class="simbtn" id="simRot15" disabled>+15°</button>
  <button type="button" class="simbtn" id="simDup" disabled>복제</button>
- <label class="simstand">받침·선반
- <select id="simStandSel" aria-label="난로 받침 테이블" disabled></select>
+ <label class="simstand"><span class="standlab">받침 테이블·선반</span>
+ <select id="simStandSel" aria-label="받침 테이블·스탠드" disabled></select>
  </label>
  <button type="button" class="simbtn danger" id="simDel" disabled>선택 삭제</button>
  <label>IGT·가변다리 <select id="simLeg" aria-label="다리 높이"></select></label>
@@ -4323,6 +4323,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         else if (def.cat === 'tv') { buildTV(g, def, w, d, h); }
         else if (def.cat === 'shelf') { buildShelf(g, def, w, d, h); }
         else if (def.cat === 'dock') { buildDockPart(g, def, w, d, h); }
+        else if (def.cat === 'stand') { buildTable(g, def, w, d, h); }
         else if (def.cat === 'tta') { buildTTA(g, def, w, d, h, liftOf(it, st)); }
         else if (def.cat === 'bed') { if (def.shape === 'cot') { buildCot(g, def, w, d, h); } else { buildAirMat(g, def, w, d, h); } }
         else if (def.cat === 'cooler') { buildCooler(g, def, w, d, h, true); }
@@ -5324,7 +5325,8 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       tent: ['#DDE6D6', '#3C5F49'], table: ['#EBD9BF', '#8A5A2B'], unit: ['#F0E4CF', '#9A6A34'],
       chair: ['#E4E1D6', '#5E6B58'], heater: ['#F0DCD1', '#8A4A2F'], cooler: ['#DCE7EE', '#33566B'],
       bed: ['#DFE7E4', '#3A5A54'],
-      box: ['#E6E0D1', '#6A6046'], garage: ['#E7E3D6', '#5F6B57'],
+      box: ['#E6E0D1', '#6A6046'], garage: ['#E7E3D6', '#5F6B57'], tta: ['#EDE7D6', '#6F6552'],
+      stand: ['#E3E4DE', '#54604F'],
       dock: ['#E0E8E3', '#3E6A57'], tv: ['#DDE3EA', '#41566B'], shelf: ['#E7E2D3', '#6B6046']
     };
     return m[def.cat] || ['#E4EBDF', '#2F4F3E'];
@@ -6269,6 +6271,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       ['box', '수납박스', '알루텍 · 백컨트리 · 토르'],
       ['tv', '캠핑 TV · 모니터', '스탠바이미 · 무빙스타일 · AOC 포터블'],
       ['shelf', '선반 · 랙 · 트레이', '콤마나인 · 샤흐라자드 · 쿤스트바움'],
+      ['stand', '받침대 · 스탠드', '콜맨 하이스탠드 · 곰지락 · 팬히터 받침대 — 쿨러·박스·난로를 올려 높입니다'],
       ['tta', 'TTA · 서브(테이블 위)', 'TTA 클램프·유닛프레임·랜턴행거·윈드스크린·메쉬트레이 — 누르면 테이블 상판 위(y=table.h)에 얹힙니다'],
       ['dock', '도킹 부품 — 베스티블 · 커넥터', '텐트를 고른 뒤 누르면 그 텐트 앞에 붙습니다']
     ];
@@ -6446,49 +6449,73 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
     }
   });
 
-  /* ---------------- 난로 받침 테이블·선반 ---------------- */
+  /* ---------------- 받침 테이블(선반) · 받침대(스탠드) ---------------- */
   var standSel = document.getElementById('simStandSel');
-  var STAND_KEYS = ['wb_stable_x', 'moon_field_rack', 'fg_stand', 'mm_shelf'];
-  function selectedStove() {
+  var STAND_TABLE_KEYS = ['wb_stable_x', 'moon_field_rack', 'fg_stand', 'mm_shelf'];
+  // 받침을 깔 수 있는 장비: 난로(화목난로 포함)·쿨러·박스·TV. 테이블·체어·매트·텐트는 제외.
+  var STAND_CATS = { heater: 1, cooler: 1, box: 1, tv: 1 };
+  function selectedStandable() {
     if (st.sel.length !== 1) { return null; }
     var it = find(st.sel[0]);
-    return (it && defOf(it).cat === 'heater') ? it : null;
+    if (!it) { return null; }
+    var d = defOf(it);
+    return (d && STAND_CATS[d.cat]) ? it : null;
   }
-  function standDefs() {
-    return STAND_KEYS.map(function (k) { return CAT[k]; }).filter(function (d) { return !!d; });
+  function isWoodStove(it) {
+    return !!(it && defOf(it) && defOf(it).shape === 'woodstove');
+  }
+  function standDefs(it) {
+    var out = [], seen = {};
+    if (isWoodStove(it)) {
+      STAND_TABLE_KEYS.forEach(function (k) { if (CAT[k]) { out.push(CAT[k]); seen[k] = 1; } });
+    }
+    GEAR.forEach(function (d) {
+      if (seen[d.key]) { return; }
+      if (d.cat === 'stand' || (d.cat === 'table' && d.shape === 'stand')) { out.push(d); seen[d.key] = 1; }
+    });
+    return out;
   }
   function pickStand(stove) {
-    var ss = sizeOf(stove), list = standDefs(), best = list[0] || null, cover = null;
+    var ss = sizeOf(stove), list = standDefs(stove), best = list[0] || null, cover = null;
     list.forEach(function (d) {
       if (d.w >= ss.w && d.d >= ss.d && (!cover || d.h < cover.h)) { cover = d; }
       if (!best || d.w * d.d > best.w * best.d) { best = d; }
     });
     return cover || best;
   }
+  var standListKey = '';
   function syncStandBtn() {
     if (!standSel) { return; }
-    if (!standSel.options.length) {
+    var sv = selectedStandable();
+    var list = sv ? standDefs(sv) : [];
+    var key = (isWoodStove(sv) ? 'w|' : 's|') + list.map(function (d) { return d.key; }).join(',');
+    if (key !== standListKey) {
+      standListKey = key;
+      while (standSel.firstChild) { standSel.removeChild(standSel.firstChild); }
       var o0 = document.createElement('option'); o0.value = ''; o0.textContent = '없음';
       standSel.appendChild(o0);
-      var oa = document.createElement('option'); oa.value = 'auto'; oa.textContent = '자동(난로 크기에 맞춤)';
+      var oa = document.createElement('option'); oa.value = 'auto';
+      oa.textContent = isWoodStove(sv) ? '자동(난로 크기에 맞춤)' : '자동(본체 크기에 맞춤)';
       standSel.appendChild(oa);
-      standDefs().forEach(function (d) {
+      list.forEach(function (d) {
         var op = document.createElement('option');
         op.value = d.key;
         op.textContent = d.name.replace(/\s*\(.*\)$/, '') + ' · ' + num(d.w) + '×' + num(d.d) + '·' + num(d.h) + 'cm';
         standSel.appendChild(op);
       });
     }
-    var sv = selectedStove();
     var cur = (sv && sv.stand) ? ((find(sv.stand) || {}).key || '') : '';
     standSel.disabled = !sv;
     standSel.value = cur;
+    var lab = standSel.parentNode && standSel.parentNode.querySelector('.standlab');
+    if (lab) { lab.textContent = isWoodStove(sv) ? '받침 테이블·선반' : '받침대(스탠드)'; }
     standSel.title = sv
-      ? '받침을 깔면 그 높이만큼 난로가 올라갑니다 — 화목난로·반사식·팬히터 모두 해당'
-      : '난로를 하나 선택하면 받침 테이블·선반을 고를 수 있습니다';
+      ? (isWoodStove(sv) ? '난로 아래에 받침 테이블·선반을 깔면 그 높이만큼 난로가 올라갑니다'
+        : '받침대를 고르면 그 높이만큼 본체가 올라가고 아래에 스탠드가 그려집니다')
+      : '난로·쿨러·박스·TV를 하나 선택하면 받침을 고를 수 있습니다';
   }
   function applyStand(key) {
-    var stove = selectedStove();
+    var stove = selectedStandable();
     if (!stove) { return; }
     if (stove.stand) {
       var si = find(stove.stand);
