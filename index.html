@@ -682,6 +682,8 @@ details.camp .detbody{margin-top:.4rem;background:transparent;border:0;padding:0
  <div class="sim3dbar" id="sim3dBar" hidden>
  <button type="button" class="simbtn" id="sim3dReset">시점 초기화</button>
  <button type="button" class="simbtn" id="sim3dTop">위에서 보기</button>
+ <button type="button" class="simbtn" id="sim3dFront">정면 보기</button>
+ <label class="simbtn ghost"><input type="checkbox" id="sim3dGhost"> 텐트 반투명</label>
  <span class="simbtn" style="pointer-events:none;opacity:.75">끌어서 회전 · 휠/핀치로 확대</span>
  </div>
  </div>
@@ -1400,7 +1402,7 @@ window.SIM_TENTS=[[1,"HMG","미드1","백패킹",271.0,137.0,137.0,"178593846018
       [/오렌지|orange|탠저린|레드|red|와인|버건디|brick/i, '#a85834'],
       [/핑크|pink|라벤더|퍼플|purple/i, '#c39a9a']
     ];
-    var TONE_CACHE = {}, TONE_PENDING = {}, TONE_VER = 0, SCENE = null;
+    var TONE_CACHE = {}, TONE_PENDING = {}, TONE_VER = 0, SCENE = null, GHOST = false;
 
     function hashStr(s) { var h = 0; for (var i = 0; i < s.length; i++) { h = (h * 31 + s.charCodeAt(i)) | 0; } return Math.abs(h); }
 
@@ -1462,6 +1464,29 @@ window.SIM_TENTS=[[1,"HMG","미드1","백패킹",271.0,137.0,137.0,"178593846018
       };
       im.onerror = function () { TONE_CACHE[url] = ''; delete TONE_PENDING[url]; };
       im.src = url;
+    }
+
+    function setGhost(on) {
+      if (GHOST === on && !on) { return; }
+      GHOST = on;
+      var k;
+      if (MAT.cloth) {
+        for (k in MAT.cloth) {
+          var m = MAT.cloth[k];
+          if (!m) { continue; }
+          m.transparent = on;
+          m.opacity = on ? 0.34 : 1;
+          m.depthWrite = !on;
+          m.needsUpdate = true;
+        }
+      }
+      [MAT.inner, MAT.mesh].forEach(function (mm) {
+        if (!mm) { return; }
+        mm.transparent = on;
+        mm.opacity = on ? 0.28 : 1;
+        mm.depthWrite = !on;
+        mm.needsUpdate = true;
+      });
     }
 
     function tentTone(def) {
@@ -2533,7 +2558,7 @@ window.SIM_TENTS=[[1,"HMG","미드1","백패킹",271.0,137.0,137.0,"178593846018
     function signature(it, st) {
       var d = defOf(it);
       return d.key + '|' + ((it.rot || 0) % 360) + '|' + hOf(it) + '|' + (d.cat === 'unit' ? liftOf(it, st) : 0) +
-        '|' + (d.cat === 'tent' ? TONE_VER : 0);
+        '|' + (d.cat === 'tent' ? TONE_VER : 0) + '|' + (d.cat === 'tent' && st.ghost ? 'g' : '');
     }
 
     function disposeGeo(o) {
@@ -2564,6 +2589,8 @@ window.SIM_TENTS=[[1,"HMG","미드1","백패킹",271.0,137.0,137.0,"178593846018
 
     function sync(scene) {
       var st = state();
+      SCENE = scene;
+      setGhost(!!(st && st.ghost));
       var W = st.w / 100, D = st.d / 100;
       if (!DECK || DECK.userData.w !== W || DECK.userData.d !== D) {
         if (DECK) { scene.remove(DECK); disposeGeo(DECK); }
@@ -2667,7 +2694,7 @@ window.SIM_TENTS=[[1,"HMG","미드1","백패킹",271.0,137.0,137.0,"178593846018
   });
   TENT_DEFS.forEach(function (d) { CAT[d.key] = d; });
 
-  var st = { w: 600, d: 500, mode: '2d', items: [], sel: [], group: false, seq: 1, legH: 400, labels: true };
+  var st = { w: 600, d: 500, mode: '2d', items: [], sel: [], group: false, seq: 1, legH: 400, labels: true, ghost: false };
   var drag = null, marq = null;
   var boardRect = null;
 
@@ -3578,7 +3605,7 @@ window.SIM_TENTS=[[1,"HMG","미드1","백패킹",271.0,137.0,137.0,"178593846018
       moved += Math.abs(dx) + Math.abs(dy);
       ptr = { x: e.clientX, y: e.clientY };
       orbit.theta -= dx * 0.008;
-      orbit.phi = clamp(orbit.phi + dy * 0.006, 0.1, 1.48);
+      orbit.phi = clamp(orbit.phi + dy * 0.006, 0.1, Math.PI * 0.492);
     });
     c3d.addEventListener('pointerup', function (e) {
       // 끌지 않고 눌렀다 떼면 그 장비를 고른다 (3D에서도 회전·복제·삭제 가능)
@@ -3650,6 +3677,13 @@ window.SIM_TENTS=[[1,"HMG","미드1","백패킹",271.0,137.0,137.0,"178593846018
     if (!orbit) { return; }
     orbit.phi = 0.12; orbit.theta = 0;
     orbit.r = Math.max(2.6, Math.max(st.w, st.d) / 100 * 1.42);
+  }
+  function front3d() {
+    if (!orbit) { return; }
+    // 정면(아이레벨)에서 바라보기 — phi 를 수평에 가깝게
+    orbit.phi = Math.PI * 0.485; orbit.theta = 0;
+    orbit.target.set(0, Math.min(0.9, Math.max(st.w, st.d) / 100 * 0.16), 0);
+    orbit.r = Math.max(2.6, Math.max(st.w, st.d) / 100 * 1.25);
   }
 
   /* fallback: 3D 모듈을 못 불러올 때의 아이소메트릭 캔버스 */
@@ -3856,8 +3890,17 @@ window.SIM_TENTS=[[1,"HMG","미드1","백패킹",271.0,137.0,137.0,"178593846018
     });
   }
   var r3 = document.getElementById('sim3dReset'), t3 = document.getElementById('sim3dTop');
+  var f3 = document.getElementById('sim3dFront');
+  var g3 = document.getElementById('sim3dGhost');
   if (r3) { r3.addEventListener('click', reset3d); }
   if (t3) { t3.addEventListener('click', top3d); }
+  if (f3) { f3.addEventListener('click', front3d); }
+  if (g3) {
+    g3.addEventListener('change', function () {
+      st.ghost = !!g3.checked;
+      if (st.mode === '3d') { render(); }
+    });
+  }
   window.addEventListener('resize', function () {
     if (st.mode === '3d' && rend3d && c3d) {
       var w = c3d.clientWidth, h = c3d.clientHeight;
