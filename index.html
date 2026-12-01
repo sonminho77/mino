@@ -1053,7 +1053,9 @@ body[data-page="c-camp"] .chips .chip[data-kind="region"][data-val="jp"]{display
 .simfsbody .simboard{flex:0 0 auto;max-height:100%}
 .simfsbody .simview3d{flex:1 1 auto;height:auto;min-height:0;width:100%}
 .simfsbody .simcaps{width:100%;max-height:24vh;flex:0 0 auto}
-body.simfs-open{overflow:hidden}
+/* 전체화면에서는 바 위쪽에 이미 드래그 버튼이 있으니 캔버스 위 플로팅 버튼은 감춘다 */
+.simfsbody .simdragbtn{display:none}
+html.simfs-open,body.simfs-open{overflow:hidden}
 </style>
 </head>
 <body data-page="c-home" class="no-tools">
@@ -6302,7 +6304,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
   function renderCaps() {
     if (!capsEl) { return; }
     capsEl.hidden = !st.cap;
-    if (!st.cap) { capsEl.innerHTML = ''; return; }
+    if (!st.cap) { capsEl.innerHTML = ''; if (bar3d) { bar3d.style.bottom = ''; } return; }
     if (!st.items.length) {
       capsEl.innerHTML = '<span class="caphead">장비 캡션 · 배치된 장비가 없습니다</span>';
       return;
@@ -6321,6 +6323,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         d.name + ' <b>' + num(sz.w) + '\u00d7' + num(sz.d) + '</b></span>';
     });
     capsEl.innerHTML = html;
+    if (bar3d) { bar3d.style.bottom = (st.cap && capsEl.offsetHeight) ? (capsEl.offsetHeight + 12) + 'px' : ''; }
   }
 
   function makeEl(it) {
@@ -7446,6 +7449,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
     fsNext = stageEl.nextSibling;
     fsWrap.hidden = false;
     document.body.classList.add('simfs-open');
+    document.documentElement.classList.add('simfs-open');
     fsBody.appendChild(stageEl);
     fsOpen = true;
     fsButtons();
@@ -7460,6 +7464,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
     if (fsHome) { fsHome.insertBefore(stageEl, fsNext); }
     fsWrap.hidden = true;
     document.body.classList.remove('simfs-open');
+    document.documentElement.classList.remove('simfs-open');
     board.style.width = '';
     board.style.height = '';
     board.style.aspectRatio = st.w + ' / ' + st.d;
