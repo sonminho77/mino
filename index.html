@@ -2197,85 +2197,6 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       return h;
     }
 
-    /* 용마루가 깊이(d) 방향으로 달리고 박공면이 정·후면인 캐빈 — 내셔널지오그래픽 캐빈하우스 계열 */
-    function tentCabinD(g, w, d, h, def) {
-      var pal = tentTone(def), cloth = clothMat(pal.cloth), trim = clothMat(pal.trim);
-      var band = clothMat(pal.cloth2 || tint(pal.cloth, 0.86));
-      var innerM = clothMat(pal.inner || '#3a3f33');
-      var wallH = h * Math.min(0.72, def.wall || 0.6), rise = h - wallH;
-      groundsheet(g, w, d, Math.min(w, d) * 0.1);
-      var body = bx(w, wallH, d, cloth);
-      body.position.y = wallH / 2;
-      g.add(body);
-      // 안쪽 이너
-      var inn = bx(w * 0.97, wallH * 0.98, d * 0.97, innerM);
-      inn.position.y = wallH * 0.49;
-      g.add(inn);
-      // 지붕 두 면 (x 방향으로 경사)
-      var slope = Math.sqrt(Math.pow(w / 2, 2) + rise * rise), ang = Math.atan2(rise, w / 2);
-      [1, -1].forEach(function (sd) {
-        var panel = bx(slope * 1.01, 0.028, d * 1.02, cloth);
-        panel.rotation.z = sd * ang;
-        panel.position.set(sd * w / 4, wallH + rise / 2 - 0.004, 0);
-        g.add(panel);
-      });
-      // 박공면 2 (정·후면)
-      [1, -1].forEach(function (sz) {
-        var shp = new T3.Shape();
-        shp.moveTo(-w / 2, 0); shp.lineTo(w / 2, 0); shp.lineTo(0, rise); shp.closePath();
-        var tri = new T3.Mesh(new T3.ShapeGeometry(shp), cloth);
-        tri.position.set(0, wallH, sz * (d / 2 - 0.004));
-        if (sz < 0) { tri.rotation.y = Math.PI; }
-        tri.castShadow = true; tri.receiveShadow = true;
-        g.add(tri);
-      });
-      // 용마루 폴
-      var ridge = cy(0.016, 0.016, d * 1.01, 8, MAT.steelDark);
-      ridge.rotation.x = Math.PI / 2;
-      ridge.position.set(0, h + 0.01, 0);
-      g.add(ridge);
-      // 지붕 이음 솔기
-      [0.32, 0.66].forEach(function (f) {
-        [1, -1].forEach(function (sd) {
-          g.add(rod([sd * w / 2 * f, wallH + rise * (1 - f), -d / 2], [sd * w / 2 * f, wallH + rise * (1 - f), d / 2], 0.005, trim));
-        });
-      });
-      // 정면 박공의 출입문
-      var dw = w * 0.42, dh = wallH * 0.88;
-      var dk = bx(dw, dh, 0.02, DOOR === 'tpu' ? MAT.tpu : MAT.dark);
-      dk.position.set(0, dh / 2, d / 2 + 0.006);
-      g.add(dk);
-      var dm = bx(dw * 0.92, dh * 0.9, 0.01, MAT.mesh);
-      dm.position.set(0, dh * 0.47, d / 2 + 0.014);
-      g.add(dm);
-      var dr = cy(0.032, 0.032, dw * 1.02, 10, trim);
-      dr.rotation.z = Math.PI / 2;
-      dr.position.set(0, dh + 0.02, d / 2 + 0.03);
-      g.add(dr);
-      // 측벽 창 2 + 후면 창
-      [1, -1].forEach(function (sd) {
-        var win = bx(0.02, wallH * 0.34, d * 0.36, MAT.mesh);
-        win.position.set(sd * (w / 2 + 0.008), wallH * 0.54, 0);
-        g.add(win);
-      });
-      var back = bx(w * 0.3, wallH * 0.32, 0.02, MAT.mesh);
-      back.position.set(0, wallH * 0.55, -d / 2 - 0.008);
-      g.add(back);
-      // 모서리 수직 폴 + 하단 스커트
-      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (c) {
-        g.add(rod([c[0] * (w / 2 - 0.01), 0.01, c[1] * (d / 2 - 0.01)],
-          [c[0] * (w / 2 - 0.01), wallH, c[1] * (d / 2 - 0.01)], 0.014, trim));
-      });
-      g.add(at(bx(w * 1.002, 0.05, d * 1.002, band), 0, 0.025, 0));
-      guys(g, [
-        [[-w / 2, wallH + rise * 0.7, -d / 2], [-w / 2 - 0.5, 0.02, -d / 2 - 0.35]],
-        [[w / 2, wallH + rise * 0.7, -d / 2], [w / 2 + 0.5, 0.02, -d / 2 - 0.35]],
-        [[-w / 2, wallH + rise * 0.7, d / 2], [-w / 2 - 0.5, 0.02, d / 2 + 0.35]],
-        [[w / 2, wallH + rise * 0.7, d / 2], [w / 2 + 0.5, 0.02, d / 2 + 0.35]]
-      ]);
-      return h;
-    }
-
     function tentCarbak(g, w, d, h, def) {
       var pal = tentTone(def), cloth = clothMat(pal.cloth), trim = clothMat(pal.trim);
       var wallH = h * 0.74, rx = w / 2, rz = d / 2;
@@ -7073,7 +6994,7 @@ window.BOARD_SEED=[{"no": 3, "title": "IGT 유닛(버너·트레이·BBQ박스) 
       return;
     }
     listEl.innerHTML = posts.map(function (p) {
-      var n = (p.comments || []).length;
+      var n = (p.comments || []).filter(function (c) { return String(c.body || '').trim() !== ''; }).length;
       return '<li class="reqrow' + (openNo === p.no ? ' on' : '') + '">' +
         '<span class="c-no">' + p.no + '</span>' +
         '<span class="c-cat">' + esc(p.cat) + '</span>' +
@@ -7089,7 +7010,9 @@ window.BOARD_SEED=[{"no": 3, "title": "IGT 유닛(버너·트레이·BBQ박스) 
   function renderDetail() {
     var p = find(openNo);
     if (!p) { detailEl.hidden = true; detailEl.innerHTML = ''; return; }
-    var cs = (p.comments || []).map(function (c) {
+    // 상태만 바꾼 운영자 호출이 남기는 빈 댓글은 화면에 보이지 않게 한다
+    var shownCs = (p.comments || []).filter(function (c) { return String(c.body || '').trim() !== ''; });
+    var cs = shownCs.map(function (c) {
       return '<li class="reqc' + (c.admin ? ' fromop' : '') + '"><div class="reqctop">' +
         (c.admin ? '<b class="reqopb">운영자</b>' : '<b>익명</b>') +
         '<span title="' + fmtFull(c) + '">' + esc(fmtDT(c)) + '</span>' +
@@ -7110,7 +7033,7 @@ window.BOARD_SEED=[{"no": 3, "title": "IGT 유닛(버너·트레이·BBQ박스) 
         : '<button type="button" class="reqbtn danger" data-act="del">글 삭제</button>') +
       '<button type="button" class="reqbtn" data-act="close">목록으로</button>' +
       '</div>' +
-      '<h4 class="reqch">댓글 <b>' + (p.comments || []).length + '</b></h4>' +
+      '<h4 class="reqch">댓글 <b>' + shownCs.length + '</b></h4>' +
       '<ul class="reqclist">' + (cs || '<li class="reqempty">첫 댓글을 남겨 보세요.</li>') + '</ul>' +
       '<form class="reqcform" id="reqCForm">' +
       '<textarea id="reqCBody" rows="2" placeholder="댓글을 남겨 주세요 (모두 익명) — 운영자 답글이면 아래 암호를 넣으세요"></textarea>' +
