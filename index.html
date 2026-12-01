@@ -542,6 +542,103 @@ details.camp .ctag{font-size:.66rem;font-weight:700;color:#5E6B58;background:var
 details.camp[open]{background:#FBF8F1}
 details.camp .detbody{margin-top:.4rem;background:transparent;border:0;padding:0;font-size:.78rem}
 
+/* ===== 기능 요청 게시판 ===== */
+.reqwrap{display:grid;gap:1rem;margin:.4rem 0 0}
+.reqform{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.9rem 1rem;
+  box-shadow:var(--shadow)}
+.reqrow{display:grid;grid-template-columns:minmax(0,1fr) 190px 150px;gap:.6rem}
+@media (max-width:720px){.reqrow{grid-template-columns:1fr}}
+.reqform label{display:flex;flex-direction:column;gap:.28rem;font-size:.74rem;font-weight:800;color:var(--muted)}
+.reqform input,.reqform select,.reqform textarea{font:inherit;font-size:.86rem;font-weight:500;color:var(--ink);
+  background:#fff;border:1px solid var(--line);border-radius:9px;padding:.45rem .6rem}
+.reqform textarea{resize:vertical;line-height:1.6}
+.reqbody{margin:.55rem 0 0}
+.reqactions{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin:.7rem 0 0}
+.reqhint{font-size:.72rem;color:var(--muted);line-height:1.5}
+.reqboard{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.reqhead,.reqrow{display:grid;grid-template-columns:56px 112px minmax(0,1fr) 76px 86px 84px;
+  gap:.5rem;align-items:center;padding:.55rem .8rem}
+.reqhead{background:var(--card-2);border-bottom:1px solid var(--line);font-size:.7rem;font-weight:800;
+  color:var(--muted);letter-spacing:.02em}
+.reqlist{list-style:none;margin:0;padding:0}
+.reqrow{border-top:1px solid var(--line-2);font-size:.84rem}
+.reqrow:first-child{border-top:0}
+.reqrow.on{background:#FBF8F1}
+.reqrow .c-no{font-size:.76rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.reqrow .c-cat{font-size:.72rem;color:#5E6B58}
+.reqopen{font:inherit;font-size:.86rem;font-weight:700;color:var(--forest-2);text-align:left;
+  background:none;border:0;padding:0;cursor:pointer}
+.reqopen:hover{text-decoration:underline}
+.cnum{color:#8A5327;font-weight:800;font-size:.78rem}
+.reqrow .c-who,.reqrow .c-date{font-size:.74rem;color:var(--muted)}
+.reqstate{font-style:normal;font-size:.66rem;font-weight:800;border-radius:999px;padding:.12rem .5rem;
+  border:1px solid var(--line);color:var(--muted);background:var(--card-2);white-space:nowrap}
+.reqstate.new{color:#8A5327;background:#FBF1E3;border-color:#EBD3B6}
+.reqstate.doing{color:#2F4F3E;background:var(--sage-l);border-color:#DCE4D3}
+.reqstate.done{color:#5E6B58;background:#EFF2EA;border-color:#DCE4D3}
+@media (max-width:720px){
+  .reqhead{display:none}
+  .reqrow{grid-template-columns:44px 1fr;grid-template-areas:"no title" "cat meta";row-gap:.15rem}
+  .reqrow .c-no{grid-area:no}
+  .reqrow .c-title{grid-area:title}
+  .reqrow .c-cat{grid-area:cat}
+  .reqrow .c-who,.reqrow .c-date,.reqrow .c-state{grid-area:meta;display:inline}
+  .reqrow .c-who::after{content:" · "}
+  .reqrow .c-date::after{content:" · "}
+}
+.reqdetail{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1rem 1.1rem}
+.reqdhead{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.reqdhead h3{margin:0;font-size:1rem;color:var(--forest)}
+.reqmeta{font-size:.74rem;color:var(--muted);margin:.3rem 0 .7rem}
+.reqdbody{font-size:.87rem;line-height:1.8;color:var(--ink-2)}
+.reqops{display:flex;flex-wrap:wrap;gap:.35rem;margin:.8rem 0 0}
+.reqbtn{font:inherit;font-size:.72rem;font-weight:700;color:var(--forest-2);background:var(--card-2);
+  border:1px solid var(--line);border-radius:999px;padding:.2rem .6rem;text-decoration:none;cursor:pointer}
+.reqbtn:hover{background:var(--sage-l)}
+.reqbtn.danger{color:#8A4A2F}
+.reqbtn.muted{color:var(--muted);cursor:default}
+.reqch{font-size:.84rem;color:var(--forest);margin:1.2rem 0 .5rem}
+.reqclist{list-style:none;margin:0 0 .7rem;padding:0;display:grid;gap:.4rem}
+.reqc{background:var(--card-2);border:1px solid var(--line-2);border-radius:10px;padding:.55rem .7rem}
+.reqctop{display:flex;align-items:center;gap:.5rem;font-size:.72rem;color:var(--muted)}
+.reqctop b{color:var(--forest-2)}
+.reqctop .reqbtn{margin-left:auto;padding:.1rem .45rem;font-size:.66rem}
+.reqc p{margin:.25rem 0 0;font-size:.84rem;line-height:1.7;color:var(--ink-2)}
+.reqcform{display:grid;gap:.4rem}
+.reqcform textarea{font:inherit;font-size:.84rem;border:1px solid var(--line);border-radius:9px;padding:.45rem .6rem}
+.reqcactions{display:flex;gap:.4rem;align-items:center}
+.reqcactions input{width:140px;font:inherit;font-size:.8rem;border:1px solid var(--line);
+  border-radius:9px;padding:.35rem .5rem}
+.reqempty{font-size:.82rem;color:var(--muted);background:var(--card-2);border:1px dashed var(--line);
+  border-radius:12px;padding:.9rem;text-align:center;list-style:none}
+
+
+/* ===== 큰 카테고리 + 소섹션 ===== */
+.catsec{margin:0 0 3.4rem}
+.catsec>h2{font-size:clamp(1.3rem,3.4vw,1.75rem);margin:0 0 .35rem}
+.catsec>.secdesc{margin:0 0 .2rem}
+.subtabs{display:flex;flex-wrap:wrap;gap:.32rem;margin:.9rem 0 1.1rem;padding:.5rem 0;
+  border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2)}
+.subtabs a{display:inline-flex;align-items:center;font-size:.78rem;font-weight:700;color:var(--forest-2);
+  background:var(--card);border:1px solid var(--line);border-radius:999px;padding:.3rem .72rem;
+  text-decoration:none;transition:background .15s,border-color .15s}
+.subtabs a:hover{background:var(--sage-l);border-color:#DCE4D3}
+.subsec{margin:2rem 0 0;scroll-margin-top:120px}
+.subsec>h2{font-size:clamp(1rem,2.6vw,1.16rem);margin:0 0 .3rem}
+.subsec>h2+.secdesc{font-size:.83rem;color:var(--muted);margin:0 0 .7rem;max-width:72ch}
+
+/* 행사 상세 카드 */
+details.evcard{background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:.55rem .75rem;margin:0 0 .4rem}
+details.evcard>summary{display:flex;flex-wrap:wrap;gap:.2rem .55rem;align-items:baseline;
+  cursor:pointer;list-style:none}
+details.evcard>summary::-webkit-details-marker{display:none}
+details.evcard>summary b{font-size:.9rem;color:var(--forest-2)}
+details.evcard>summary span{font-size:.74rem;color:var(--muted)}
+details.evcard[open]{background:#FBF8F1}
+details.evcard .detbody{margin-top:.5rem;background:transparent;border:0;padding:0}
+
+
 /* 탭 바 */
 .tabs{padding:.5rem 0 .1rem}
 .tabs a{font-size:.77rem;padding:.35rem .62rem}
