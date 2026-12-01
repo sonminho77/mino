@@ -5507,7 +5507,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
     if (A && B) {
       // 두 텐트를 커넥터 양쪽에 마주 보게 앉힌다 (문끼리 마주 봄)
       var bRot = rotNorm(anchor.rot + 180);
-      var bs = rotatedSize(B, bRot);
+      var bs = rotatedSize(defOf(B), bRot);         // B는 아이템이므로 정의(def)에서 크기를 읽는다
       var bcx = fc.x + n.x * (gap + bs.d / 2);
       var bcy = fc.y + n.y * (gap + bs.d / 2);
       B.rot = bRot;
