@@ -968,11 +968,22 @@ article,details,summary,figure,.body,.meta,.ttl,.when{min-width:0}
   .chips{flex-wrap:wrap;overflow-x:visible}
 }
 
-/* 카테고리별로 쓸모없는 필터 칩은 감춘다(소식·할인: 장비 제원·가이드) */
+/* 카테고리별로 쓸모없는 필터 칩은 감춘다 */
 body[data-page="c-news"] .chips .chip[data-kind="tag"][data-val="gear"],
-body[data-page="c-news"] .chips .chip[data-kind="tag"][data-val="guide"]{display:none}</style>
+body[data-page="c-news"] .chips .chip[data-kind="tag"][data-val="guide"],
+body[data-page="c-gear"] .chips .chip[data-kind="tag"][data-val="today"],
+body[data-page="c-gear"] .chips .chip[data-kind="tag"][data-val="soon"],
+body[data-page="c-gear"] .chips .chip[data-kind="tag"][data-val="cl"],
+body[data-page="c-gear"] .chips .chip[data-kind="tag"][data-val="guide"],
+body[data-page="c-camp"] .chips .chip[data-kind="tag"][data-val="today"],
+body[data-page="c-camp"] .chips .chip[data-kind="tag"][data-val="soon"],
+body[data-page="c-camp"] .chips .chip[data-kind="tag"][data-val="cl"],
+body[data-page="c-camp"] .chips .chip[data-kind="tag"][data-val="gear"]{display:none}
+/* 요리·핫아이템은 검색만 쓰므로 필터 칩 줄을 통째로 감춘다 */
+body[data-page="c-cook"] .chips,
+body[data-page="c-trend"] .chips{display:none}</style>
 </head>
-<body>
+<body data-page="c-home" class="no-tools">
 <a class="skip" href="#main">본문으로 바로 가기</a>
 <div id="progress" aria-hidden="true"></div>
 <header class="hero">
@@ -1285,11 +1296,25 @@ body[data-page="c-news"] .chips .chip[data-kind="tag"][data-val="guide"]{display
     toTop.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
   }
 
-  /* 이 페이지에서 감춘 칩이 켜져 있으면 필터를 풀어 준다(안 보이는 칩으로 목록이 비는 일 방지) */
+  /* 페이지별로 감춘 칩이 켜져 있으면 필터를 풀어 준다(안 보이는 칩으로 목록이 비는 일 방지)
+     HIDE_TAGS·NO_CHIPS·NO_TOOLS 는 <style> 의 body[data-page] 규칙과 같은 내용이다. */
+  var HIDE_TAGS = {
+    'c-news': ['gear', 'guide'],
+    'c-gear': ['today', 'soon', 'cl', 'guide'],
+    'c-camp': ['today', 'soon', 'cl', 'gear']
+  };
+  var NO_CHIPS = { 'c-cook': 1, 'c-trend': 1 };                  /* 칩 줄 전체를 감추는 메뉴 */
+  var NO_TOOLS = { 'c-home': 1, 'c-setup': 1, 'c-request': 1 };  /* 검색칸까지 감추는 메뉴 */
   document.addEventListener('pagechange', function (e) {
-    var id = e.detail && e.detail.id;
-    var hideTags = (id === 'c-news') ? ['gear', 'guide'] : [];
-    if (hideTags.indexOf(st.tag) > -1) { st.tag = 'all'; apply(); }
+    var id = (e.detail && e.detail.id) || '';
+    var hideAll = !!(NO_CHIPS[id] || NO_TOOLS[id]);
+    var hideTags = hideAll ? ['today', 'soon', 'cl', 'guide', 'gear'] : (HIDE_TAGS[id] || []);
+    var reset = false;
+    if (hideTags.indexOf(st.tag) > -1) { st.tag = 'all'; reset = true; }
+    if (hideAll && st.region !== 'all') { st.region = 'all'; reset = true; }
+    /* 검색칸이 아예 없는 메뉴로 옮기면 검색어도 풀어 준다 */
+    if (NO_TOOLS[id] && st.q) { st.q = ''; if (q) { q.value = ''; } reset = true; }
+    if (reset) { apply(); }
   });
 
   var raf = false;
@@ -7798,8 +7823,8 @@ window.BOARD_SEED=[{"no": 3, "title": "IGT 유닛(버너·트레이·BBQ박스) 
     ACTIVE = id;
     if (changed) {
       pages.forEach(function (p) { p.classList.toggle('is-active', p.id === id); });
-      /* 세팅·게시판은 검색·필터 칩이 쓸모없어 도구줄을 감춘다 */
-      document.body.classList.toggle('no-tools', id === 'c-setup' || id === 'c-request');
+      /* 홈·세팅·게시판은 검색·필터 칩이 쓸모없어 도구줄을 감춘다 */
+      document.body.classList.toggle('no-tools', id === 'c-home' || id === 'c-setup' || id === 'c-request');
       document.body.setAttribute('data-page', id);
       try { document.dispatchEvent(new CustomEvent('pagechange', { detail: { id: id } })); } catch (err) { }
       /* display:none 인 페이지 안의 lazy 이미지는 iOS Safari 에서 로드되지 않는다.
