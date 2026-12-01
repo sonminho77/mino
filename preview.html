@@ -2362,8 +2362,14 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         [1, -1].forEach(function (sd) {
           g.add(at(bx(w, railH, railW, MAT.steel), 0, h - railH / 2, sd * (d / 2 - railW / 2)));
         });
+        // 짧은 변(양쪽 끝단)은 검정 수지·다이캐스트 엔드캡 — 긴 변만 실버 알루미늄 레일
         [1, -1].forEach(function (sd) {
-          g.add(at(bx(railW, railH, d - railW * 2, MAT.steel), sd * (w / 2 - railW / 2), h - railH / 2, 0));
+          g.add(at(bx(railW + 0.006, railH + 0.004, d - railW * 2, MAT.blackSoft), sd * (w / 2 - railW / 2), h - railH / 2, 0));
+          g.add(at(bx(0.01, railH * 0.6, d - railW * 2.6, MAT.black), sd * (w / 2 + 0.002), h - railH / 2, 0));
+          // 엔드캡 상단 마감
+          [1, -1].forEach(function (zz) {
+            g.add(at(bx(railW + 0.012, 0.012, railW + 0.012, MAT.black), sd * (w / 2 - railW / 2), h - 0.006, zz * (d / 2 - railW / 2)));
+          });
         });
         // 코너 커넥터
         [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (c) {
