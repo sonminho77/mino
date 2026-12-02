@@ -4803,7 +4803,9 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       /* 블로우쉘터: 좌우 측면 가운데 맨 아래 아일렛 2개씩에서 폴 2개가 출발해
          한 개는 앞(+x)으로, 한 개는 뒤(-x)로 휘어 반대쪽 측면 아일렛에 꽂힌다(위에서 보면 렌즈형).
          두 폴 사이 지붕은 가운데가 솟은 봉우리, 앞·뒤 스커트는 팩으로 한 점에 당겨져 팽팽한 마름모 바닥. */
-      function blow() {
+      function blow(g0) {
+        /* 정면(문·창이 있는 앞 폴 아래 면)이 사이트의 앞(+z, 2D 아래쪽)을 보도록 90° 돌려 세운다 */
+        var g = grp(); g.rotation.y = -Math.PI / 2; g0.add(g);
         var rx = w / 2, rz = d / 2, B = rx * 0.7, Hp = h * 0.7, gap = 0.06;
         function poleAt(s, sx) {         // s ∈ [0,1] : -z 측면 → +z 측면
           var a = Math.sin(Math.PI * s);
@@ -4913,7 +4915,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       if (/^버블쉘터 S/.test(n)) { radial({ prof: 'flat', e: 0.5, open: 0.74 }); return true; }
       if (/^버블쉘터/.test(n)) { radial({ prof: 'flat', e: 0.5, scallop: 0.62, door: true }); return true; }
       if (/^오크벨/.test(n)) { radial({ prof: 'peak', e: 0.55, scallop: 0.5, door: true, visor: true }); return true; }
-      if (/^블로우/.test(n)) { blow(); return true; }
+      if (/^블로우/.test(n)) { blow(g); return true; }
       if (/^알페르그/.test(n)) { radial({ prof: 'peak', e: 0.5, open: 0.36, bays: 8, core: true }); return true; }
       if (/^(마카플러스|마카돔|루비)/.test(n)) {
         tentSPDome(g, def, w, d, h, { cloth: tone.cloth, red: false, dark: true, vest: /마카플러스/.test(n) ? 0.6 : (/마카돔/.test(n) ? 0.22 : 0.14) });
