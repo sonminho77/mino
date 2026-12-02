@@ -4155,6 +4155,30 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         for (var mj = 1; mj < 6; mj++) { g.add(at(bx(uw - 0.02, 0.002, 0.002, MAT.steelDim), cx, h - 0.003, -dd / 2 + dd * mj / 6)); }
         return;
       }
+      if (kind === 'gangyeom') {
+        /* 스노우피크 강염 스토브(기가파워 LI 스토브 GS-1000) + LI 스토브 IGT 조인트 키트(GP-040, 1.5유닛).
+           조인트 키트 = 1.5유닛 스텐 프레임 상판(가운데 원형 개구부), 스토브는 그 위에 얹힌다. */
+        var jr = Math.min(uw, dd) * 0.36;
+        // 조인트 프레임: 가운데 원형 구멍이 뚫린 스텐 판 (사각 테두리 4장으로 표현)
+        var side = (dd - 0.01 - jr * 2) / 2, sideX = (uw - jr * 2) / 2;
+        [1, -1].forEach(function (sz) { g.add(at(bx(uw, 0.012, side, MAT.steel), cx, h - 0.006, sz * (jr + side / 2))); });
+        [1, -1].forEach(function (sx) { g.add(at(bx(sideX, 0.012, jr * 2, MAT.steel), cx + sx * (jr + sideX / 2), h - 0.006, 0)); });
+        var ringJ = cy(jr, jr, 0.012, 32, MAT.steelDim, true); ringJ.position.set(cx, h - 0.006, 0); g.add(ringJ);
+        // 스토브 본체(아래로 들어간 바디) + 큰 버너 헤드
+        g.add(at(cy(jr * 0.92, jr * 0.8, 0.09, 28, MAT.steelDark), cx, h - 0.05, 0));
+        g.add(at(cy(jr * 0.55, jr * 0.6, 0.02, 28, MAT.black), cx, h + 0.004, 0));
+        g.add(at(cy(jr * 0.3, jr * 0.3, 0.012, 20, MAT.steelDim), cx, h + 0.016, 0));
+        // 큰 삼발이(4발) — 버너를 가로지르는 긴 냄비 받침
+        for (var ga = 0; ga < 4; ga++) {
+          var gan = ga * Math.PI / 2 + Math.PI / 4;
+          g.add(rod([cx + Math.cos(gan) * jr * 0.25, h + 0.012, Math.sin(gan) * jr * 0.25], [cx + Math.cos(gan) * jr * 1.05, h + 0.03, Math.sin(gan) * jr * 1.05], 0.005, MAT.black));
+          g.add(rod([cx + Math.cos(gan) * jr * 1.05, h + 0.03, Math.sin(gan) * jr * 1.05], [cx + Math.cos(gan) * jr * 1.05, h - 0.004, Math.sin(gan) * jr * 1.05], 0.005, MAT.black));
+        }
+        // 점화·밸브 손잡이 + 아래 가스 호스
+        g.add(at(bx(0.035, 0.022, 0.03, MAT.black), cx + uw / 2 - 0.03, h + 0.006, dd / 2 - 0.035));
+        g.add(rod([cx + jr * 0.8, h - 0.08, 0], [cx + uw / 2 + 0.05, h - 0.18, dd * 0.2], 0.006, MAT.black));
+        return;
+      }
       if (kind === 'burner' || kind === 'gangyeom' || kind === 'twin') {
         g.add(at(bx(uw, 0.012, dd - 0.01, MAT.steelDim), cx, h - 0.006, 0));                // 상판
         var nb = kind === 'twin' ? 2 : 1;
@@ -6014,7 +6038,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
   /* IGT 프레임 칸(유닛)에 끼우는 아이템 — u = 차지하는 유닛 수 */
   var IGT_UNITS = [
     { k: 'fb', n: '플랫버너', s: '플랫버너', u: 1, kind: 'burner', note: 'GS-450R' },
-    { k: 'gy', n: '강염버너 (조인트 사용)', s: '강염+조인트', u: 1.5, kind: 'gangyeom', note: 'GS-1000 + IGT 조인트' },
+    { k: 'gy', n: '강염 스토브 + IGT 조인트 키트', s: '강염 스토브', u: 1.5, kind: 'gangyeom', note: 'GS-1000 + GP-040' },
     { k: 'tw', n: '기가파워 투버너', s: '투버너', u: 2, kind: 'twin', note: 'GS-230' },
     { k: 'sp', n: '설봉원 그릴버너', s: '설봉원', u: 2, kind: 'grill', note: 'GS-355' },
     { k: 'bq', n: '리프트업 BBQ박스', s: 'BBQ박스', u: 2, kind: 'bbq', note: 'CK-160' },
@@ -7309,7 +7333,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         if (dark && q.o.col !== 'black') {
           var nb = q.o.kind === 'twin' ? 2 : 1;
           for (var bi = 0; bi < nb; bi++) {
-            var bcx = nb === 2 ? ux + uw * (bi ? 0.74 : 0.26) : (q.o.kind === 'gangyeom' ? rw + swu * q.from + swu * 0.5 : ux + uw / 2);
+            var bcx = nb === 2 ? ux + uw * (bi ? 0.74 : 0.26) : ux + uw / 2;
             body += '<circle cx="' + fmt(bcx) + '" cy="' + fmt(uy + uh / 2) + '" r="' + fmt(Math.min(uw / nb, uh) * 0.3) + '" fill="none" stroke="#111" stroke-width="1.2" vector-effect="non-scaling-stroke"/>';
           }
         }
