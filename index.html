@@ -4413,7 +4413,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       var wl = xR + hx, wr = hx - xR;                                // 릿지에서 좌·우 끝까지 거리
       function A(x) { var t = x < xR ? (xR - x) / wl : (x - xR) / wr; t = Math.min(1, t); return Math.pow(Math.max(0, 1 - Math.pow(t, 1.5)), isLong && x < xR ? 0.55 : 0.62); }
       function B(z) { var a = Math.abs(z); if (a <= zr) { return 1; } return Math.pow(Math.max(0, 1 - (a - zr) / (rz - zr)), 1.0); }
-      function Y(x, z) { return h * A(x) * Math.pow(B(z), 0.85 + 0.15 * (1 - A(x))); }
+      function Y(x, z) { return h * A(x) * Math.pow(B(z), 1.18); }   // 앞뒤 경사면은 살짝 오목 → 곧은 ㅅ 폴이 원단 위로 드러남
       function surf(x, z) { return [x, Y(x, z), z]; }
       function up(p, k) { return [p[0], p[1] + k, p[2]]; }
       groundsheet(g, w * 0.92, d * 0.9, 0.3);
@@ -4427,8 +4427,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         var e = [xR, top, sz * zr];
         [[-1, wl], [1, wr]].forEach(function (lr) {
           var fx = xR + lr[0] * legX, fz = sz * rz * 0.95, foot = [fx, 0.02, fz];
-          var mx = (e[0] + fx) / 2, mz = (e[2] + fz) / 2, mid = up(surf(mx, mz), 0.035);
-          stiff([e, mid, foot]);
+          stiff([e, foot]);                         // ㅅ 다리: 곧은 직선
         });
         g.add(at(new T3.Mesh(new T3.SphereGeometry(0.035, 10, 8), MAT.steelDark), e[0], e[1], e[2]));
       });
@@ -4437,11 +4436,11 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       var fd = legX * 0.22, sides = [xR + wr * 0.62, xR - wl * 0.55];
       function sidePath(sx, t) { var reach = Math.abs(sx - xR), sgn = sx > xR ? 1 : -1; return [xR + sgn * (fd + (reach - fd) * Math.sin(Math.PI * t)), rz * 0.95 * Math.cos(Math.PI * t)]; }
       sides.forEach(function (xs) {
-        var pts = []; for (var i = 0; i <= 20; i++) { var q = sidePath(xs, i / 20); pts.push(up(surf(q[0], q[1]), 0.028)); }
+        var pts = [0, 0.2, 0.5, 0.8, 1].map(function (t) { var q = sidePath(xs, t); return up(surf(q[0], q[1]), 0.08); });   // 제어점 5개 → 매끈한 한 줄
         pts[0][1] = 0.02; pts[pts.length - 1][1] = 0.02; stiff(pts, 0.016);
       });
       if (isLong) {                                   // 롱 Pro: 추가 칸 쪽 사이드 폴 1개 더 (옆면 아치)
-        var xe = xR - wl * 0.86, pe = []; for (var ie = 0; ie <= 14; ie++) { var z = -rz * 0.9 + rz * 1.8 * ie / 14; pe.push(up(surf(xe, z), 0.025)); }
+        var xe = xR - wl * 0.86, pe = [-0.9, -0.5, 0, 0.5, 0.9].map(function (k) { return up(surf(xe, rz * k), 0.04); });
         pe[0][1] = 0.02; pe[pe.length - 1][1] = 0.02; stiff(pe, 0.015); sides.push(xe);
       }
       // 정면 다이아몬드 입구: 위 = 릿지 앞끝, 좌우 = 사이드 폴 × ㅅ 다리 교차점, 아래 = 바닥 가운데
@@ -4462,7 +4461,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         var x = L[0] + (R[0] - L[0]) * u, z = L[1] + (R[1] - L[1]) * u; return surf(x, z);
       }
       g.add(surfMesh(function (u, v) { return up(dia(u, v), 0.008); }, 0, 1, 0, 1, 12, 16, [1, 1], DOOR === 'tpu' ? MAT.tpu : MAT.dark));
-      function edge(A, B) { var pts = []; for (var i = 0; i <= 8; i++) { var u = i / 8; pts.push(up(surf(A[0] + (B[0] - A[0]) * u, A[1] + (B[1] - A[1]) * u), 0.018)); } g.add(tube(pts, isLong ? 0.036 : 0.02, trimM, 10, 6)); }
+      function edge(A, B) { var pts = [0, 0.5, 1].map(function (u) { return up(surf(A[0] + (B[0] - A[0]) * u, A[1] + (B[1] - A[1]) * u), 0.022); }); g.add(tube(pts, isLong ? 0.036 : 0.02, trimM, 10, 6)); }
       edge(DB, DL); edge(DL, DT); edge(DT, DR); edge(DR, DB);   // 빨간(롱 Pro) 문 테두리 — 대표 포인트
       if (isLong) {
         var zl = []; for (var zi = 0; zi <= 8; zi++) { zl.push(up(dia(0.5, zi / 8 * 0.97), 0.02)); } g.add(tube(zl, 0.012, red, 10, 4));
