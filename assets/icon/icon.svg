@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2E5240"/><stop offset="1" stop-color="#1B3226"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#sky)"/>
+  <!-- 별 -->
+  <circle cx="362" cy="128" r="7" fill="#F3E7C9"/>
+  <circle cx="402" cy="178" r="4" fill="#F3E7C9" opacity=".8"/>
+  <circle cx="140" cy="140" r="4" fill="#F3E7C9" opacity=".7"/>
+  <!-- 뒷산 -->
+  <path d="M40 360 L170 214 L232 282 L300 196 L472 360 Z" fill="#4E7A5E"/>
+  <path d="M170 214 L196 243 L180 240 L166 252 L150 236 Z M300 196 L330 225 L310 222 L296 236 L280 220 Z" fill="#E9F0E4" opacity=".9"/>
+  <!-- 땅 -->
+  <rect x="40" y="356" width="432" height="60" rx="10" fill="#1B3226"/>
+  <!-- 텐트 -->
+  <path d="M256 196 L376 380 L136 380 Z" fill="#F3E7C9"/>
+  <path d="M256 196 L376 380 L316 380 Z" fill="#D9C79D"/>
+  <path d="M256 268 L292 380 L220 380 Z" fill="#1B3226"/>
+  <path d="M256 196 L256 172" stroke="#F3E7C9" stroke-width="8" stroke-linecap="round"/>
+  <!-- 모닥불 -->
+  <path d="M410 380 C398 360 412 348 418 334 C424 350 440 356 428 380 Z" fill="#F08A3C"/>
+  <path d="M418 380 C412 370 418 362 420 356 C424 364 430 370 424 380 Z" fill="#FFD27A"/>
+  <rect x="398" y="378" width="40" height="7" rx="3" fill="#8A5A35"/>
+</svg>
