@@ -4239,7 +4239,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       var isLong = /롱/.test(def.name || '');
       var cloth = clothMat(isLong ? '#8f7a63' : '#9a8370'), inner = clothMat('#4e4337'), ivory = clothMat('#d8d0c0');
       var red = clothMat('#a3262b'), trimM = isLong ? red : clothMat('#7a6a59'), alu = MAT.alu || MAT.steel;
-      var rx = w / 2, rz = d / 2, ts = 0.7;          // 어깨 높이비
+      var extL = isLong ? w * 0.24 : 0, rx = (w - extL) / 2, XB = extL / 2, rz = d / 2, ts = 0.7;   // 롱 Pro: 왼쪽(-x)에 한 칸 추가
       function sp(c, e) { return (c < 0 ? -1 : 1) * Math.pow(Math.abs(c), e); }
       function ring(th, sx, sz, n) { return [sx * sp(Math.cos(th), 2 / n), sz * sp(Math.sin(th), 2 / n)]; }
       function surf(th, t) {                         // t: 0 바닥 → ts 어깨 → 1 꼭대기
@@ -4247,12 +4247,12 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         if (t <= ts) {
           var u = t / ts, flare = 1 + 0.05 * Math.pow(1 - u, 6);   // 바닥 스커트가 살짝 벌어짐
           var sag = 1 - 0.025 * Math.sin(Math.PI * u);
-          return [(b[0] + (s2[0] - b[0]) * u) * flare * sag, h * ts * u, (b[1] + (s2[1] - b[1]) * u) * flare * sag];
+          return [XB + (b[0] + (s2[0] - b[0]) * u) * flare * sag, h * ts * u, (b[1] + (s2[1] - b[1]) * u) * flare * sag];
         }
         var v = (t - ts) / (1 - ts), k = Math.pow(Math.cos(v * Math.PI / 2), 0.8);
-        return [s2[0] * k, h * ts + h * (1 - ts) * Math.sin(v * Math.PI / 2), s2[1] * k];
+        return [XB + s2[0] * k, h * ts + h * (1 - ts) * Math.sin(v * Math.PI / 2), s2[1] * k];
       }
-      function off(p, k) { var L = Math.sqrt(p[0] * p[0] + p[2] * p[2]) || 0.001, f = (L + k) / L; return [p[0] * f, p[1] + k * 0.4, p[2] * f]; }
+      function off(p, k) { var dx = p[0] - XB, L = Math.sqrt(dx * dx + p[2] * p[2]) || 0.001, f = (L + k) / L; return [XB + dx * f, p[1] + k * 0.4, p[2] * f]; }
       groundsheet(g, w * 0.86, d * 0.86, 0.3);
       g.add(surfMesh(surf, 0, Math.PI * 2, 0, 1, 80, 32, [4, 2], cloth));
       var inn = surfMesh(surf, 0, Math.PI * 2, 0.02, 0.98, 40, 14, [3, 2], inner); inn.scale.set(0.985, 0.99, 0.985); g.add(inn);
@@ -4283,6 +4283,35 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       g.add(surfMesh(function (u, v) { var q = doorPt(0.15 + 0.7 * u, 0.02 + 0.85 * v); return [q[0] * 0.93, q[1], q[2] * 0.93]; }, 0, 1, 0, 1, 8, 8, [1, 1], ivory));   // 안쪽 이너(아이보리)
       var fr = []; for (var r = 0; r <= 30; r++) { var vv = r / 30, u2, v2; if (vv < 0.33) { u2 = 0; v2 = vv / 0.33 * 0.7; } else if (vv < 0.67) { var a2 = (vv - 0.33) / 0.34 * Math.PI; u2 = 0.5 - 0.5 * Math.cos(a2); v2 = 0.7 + 0.3 * Math.sin(a2); } else { u2 = 1; v2 = 0.7 - (vv - 0.67) / 0.33 * 0.7; } fr.push(off(doorPt(u2, v2 * 0.995), 0.014)); }
       g.add(tube(fr, isLong ? 0.02 : 0.012, trimM, 40, 5));
+      if (isLong) {                                 // 문 가운데 빨간 지퍼 선
+        var zl = []; for (var zi = 0; zi <= 10; zi++) { zl.push(off(doorPt(0.5, zi / 10 * 0.99), 0.016)); }
+        g.add(tube(zl, 0.012, red, 12, 4));
+        // 문 왼쪽 칸: 큰 메쉬 패널
+        g.add(surfMesh(function (u, v) {
+          var half = w * 0.13 * (1 - 0.35 * v), x = -w * 0.15 * 2 - half + 2 * half * u + w * 0.07;
+          return off(surf(Math.acos(Math.max(-1, Math.min(1, sp((x) / rx, 5.5 / 2)))), 0.06 + 0.56 * v), 0.006);
+        }, 0, 1, 0, 1, 10, 10, [1, 1], MAT.mesh));
+        // 폴이 지붕 가장자리와 만나는 곳의 빨간 챙(캡)
+        thF.concat([thF[0] + Math.PI, thF[1] + Math.PI]).forEach(function (th) {
+          g.add(surfMesh(function (u, v) { return off(surf(th + (u - 0.5) * 0.35, ts - 0.02 + v * 0.1), 0.035); }, 0, 1, 0, 1, 6, 3, [1, 1], red));
+        });
+        // ---- 왼쪽 추가 칸: 한 단 낮은 지붕 + 사이드 폴 1개 + 끝면 빨간 이중 아치 창
+        var xj = XB - rx * 0.62, xe = -w / 2, H0 = h * 0.8;
+        function ext(u, z) {                        // u: 0 본체 쪽 → 1 끝, z: -1~1
+          var Hh = H0 * (u < 0.72 ? 1 - 0.12 * u : (1 - 0.12 * 0.72) * (1 - (u - 0.72) / 0.28)), W = rz * (0.86 - 0.1 * u);
+          return [xj + (xe - xj) * u, Math.max(0.01, Hh * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(z), 2.6)), 0.5)), z * W];
+        }
+        g.add(surfMesh(function (u, v) { return ext(u, -1 + 2 * v); }, 0, 1, 0, 1, 18, 20, [2, 2], cloth));
+        var ep = []; for (var ek = 0; ek <= 20; ek++) { var q = ext(0.42, -1 + 2 * ek / 20); ep.push([q[0], q[1] + 0.025, q[2] * 1.02]); }
+        g.add(tube(ep, 0.015, alu, 30, 6));         // 추가 칸 사이드 폴
+        var vz = []; for (var vk = 0; vk <= 12; vk++) { var q2 = ext(0.08 + 0.34 * vk / 12, 0); vz.push([q2[0], q2[1] + 0.03, 0]); }
+        g.add(tube(vz, 0.03, red, 16, 6));          // 추가 칸 지붕 빨간 챙
+        [0.86, 0.66].forEach(function (sc, ai) {    // 끝면 이중 아치 창 (빨간 테두리)
+          var ar = []; for (var ak = 0; ak <= 24; ak++) { var zz = -sc + 2 * sc * ak / 24, uu = 0.74 + (1 - 0.74) * (1 - Math.pow(Math.max(0, 1 - Math.pow(Math.abs(zz) / sc, 2)), 0.5)) * 0.9 * (ai ? 1 : 1); var q3 = ext(Math.min(0.99, uu + 0.02), zz); ar.push([q3[0] - 0.01, q3[1] + 0.01, q3[2]]); }
+          g.add(tube(ar, ai ? 0.016 : 0.02, red, 30, 5));
+        });
+        g.add(surfMesh(function (u, v) { var zz = -0.62 + 1.24 * u, lim = Math.pow(Math.max(0, 1 - Math.pow(Math.abs(zz) / 0.62, 2)), 0.5), q4 = ext(0.76 + 0.22 * (1 - lim * v), zz); return [q4[0] - 0.006, q4[1], q4[2]]; }, 0, 1, 0, 1, 12, 8, [1, 1], MAT.mesh));
+      }
       // 좌우 면 큰 메쉬창
       [0, Math.PI].forEach(function (th) {
         g.add(surfMesh(function (u, v) { return off(surf(th + (u - 0.5) * 0.6 * (1 - 0.25 * v), 0.12 + 0.42 * v), 0.006); }, 0, 1, 0, 1, 10, 8, [1, 1], MAT.mesh));
@@ -4291,7 +4320,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       g.add(surfMesh(function (u, v) { return off(surf(-Math.PI / 2 + (u - 0.5) * 0.7, 0.15 + 0.45 * v), 0.006); }, 0, 1, 0, 1, 8, 6, [1, 1], MAT.mesh));
       g.add(surfMesh(function (u, v) { return off(surf(u * Math.PI * 2, 0.004 + v * 0.04), 0.004); }, 0, 1, 0, 1, 48, 2, [3, 1], inner));
       var gl = [];
-      thF.concat([thF[0] + Math.PI, thF[1] + Math.PI, 0, Math.PI]).forEach(function (th) { var a = surf(th, 0.72); gl.push([off(a, 0.03), [a[0] * 2.2, 0.02, a[2] * 2.2]]); });
+      thF.concat([thF[0] + Math.PI, thF[1] + Math.PI, 0, Math.PI]).forEach(function (th) { var a = surf(th, 0.72); gl.push([off(a, 0.03), [XB + (a[0] - XB) * 2.2, 0.02, a[2] * 2.2]]); });
       guys(g, gl);
     }
 
