@@ -4303,13 +4303,86 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         guys(g, gl);
       }
 
+      /* 블로우쉘터: 좌우 측면 가운데 맨 아래 아일렛 2개씩에서 폴 2개가 출발해
+         한 개는 앞(+x)으로, 한 개는 뒤(-x)로 휘어 반대쪽 측면 아일렛에 꽂힌다(위에서 보면 렌즈형).
+         두 폴 사이 지붕은 가운데가 솟은 봉우리, 앞·뒤 스커트는 팩으로 한 점에 당겨져 팽팽한 마름모 바닥. */
+      function blow() {
+        var rx = w / 2, rz = d / 2, B = rx * 0.7, Hp = h * 0.7, gap = 0.06;
+        function poleAt(s, sx) {         // s ∈ [0,1] : -z 측면 → +z 측면
+          var a = Math.sin(Math.PI * s);
+          return [sx * (gap + B * Math.pow(a, 0.6)), Hp * Math.pow(a, 1.0), -rz * 0.985 * Math.cos(Math.PI * s)];
+        }
+        // 각도별 폴 위치표 (θ = atan2(z, x))
+        var tab = [];
+        [1, -1].forEach(function (sx) { for (var i = 0; i <= 240; i++) { var p = poleAt(i / 240, sx); tab.push([Math.atan2(p[2], p[0]), Math.sqrt(p[0] * p[0] + p[2] * p[2]), p[1]]); } });
+        tab.sort(function (a, b) { return a[0] - b[0]; });
+        function poleP(th) {
+          while (th > Math.PI) { th -= 2 * Math.PI; } while (th < -Math.PI) { th += 2 * Math.PI; }
+          var lo = 0, hi = tab.length - 1;
+          if (th <= tab[0][0]) { return [tab[0][1], tab[0][2]]; } if (th >= tab[hi][0]) { return [tab[hi][1], tab[hi][2]]; }
+          while (hi - lo > 1) { var m = (lo + hi) >> 1; if (tab[m][0] <= th) { lo = m; } else { hi = m; } }
+          var A = tab[lo], C = tab[hi], f = (th - A[0]) / Math.max(1e-6, C[0] - A[0]);
+          return [A[1] + (C[1] - A[1]) * f, A[2] + (C[2] - A[2]) * f];
+        }
+        function groundR(th) {         // 앞뒤 팩 지점이 뾰족한 마름모(살짝 오목)
+          var c = Math.abs(Math.cos(th)), s = Math.abs(Math.sin(th)), p = 1.45;
+          return 1 / Math.pow(Math.pow(c / rx, p) + Math.pow(s / rz, p), 1 / p);
+        }
+        function at3(th, r, y) { return [r * Math.cos(th), y, r * Math.sin(th)]; }
+        function skirt(th, v) {         // v: 0 바닥 → 1 폴
+          var pp = poleP(th), rg = groundR(th);
+          var r = rg + (pp[0] - rg) * Math.pow(v, 0.85) - Math.sin(Math.PI * v) * 0.03 * (rg - pp[0]);
+          return at3(th, Math.max(r, pp[0]), pp[1] * v);
+        }
+        function roof(th, v) {          // v: 0 폴 → 1 꼭대기
+          var pp = poleP(th), u = 1 - v;
+          var f = 0.6 * (1 - Math.pow(u, 1.8)) + 0.4 * (1 - Math.pow(u, 0.45));   // 폴 근처는 둥글게, 꼭대기는 뾰족하게
+          return at3(th, pp[0] * u, pp[1] + (h - pp[1]) * f);
+        }
+        groundsheet(g, w * 0.7, d * 0.86, 0.3);
+        g.add(surfMesh(function (u, v) { return skirt(u, v); }, -Math.PI, Math.PI, 0, 1, 160, 10, [4, 1], cloth));
+        g.add(surfMesh(function (u, v) { return roof(u, v); }, -Math.PI, Math.PI, 0, 1, 160, 18, [4, 2], cloth));
+        function off(p, k) { var L = Math.sqrt(p[0] * p[0] + p[2] * p[2]) || 0.001, f = (L + k) / L; return [p[0] * f, p[1] + k * 0.6, p[2] * f]; }
+        // 폴 2개 + 클립
+        [1, -1].forEach(function (sx) {
+          var pts = []; for (var i = 0; i <= 48; i++) { pts.push(off(poleAt(i / 48, sx), 0.022)); }
+          g.add(tube(pts, 0.016, pole, 80, 6));
+          for (var c = 1; c < 12; c++) { var q = off(poleAt(c / 12, sx), 0.03); g.add(at(bx(0.035, 0.03, 0.035, pole), q[0], q[1], q[2])); }
+          // 아일렛 (측면 가운데 맨 아래)
+          [-1, 1].forEach(function (sz) { g.add(at(cy(0.022, 0.022, 0.012, 10, MAT.steel || pole), sx * gap, 0.01, sz * rz * 0.985)); });
+        });
+        // 앞·뒤 스커트 꼭짓점 팩 + 꼭짓점에서 올라가는 주름(텐션 라인)
+        [0, Math.PI].forEach(function (th) {
+          var gpt = at3(th, groundR(th), 0.0), pp = poleP(th);
+          var cr = []; for (var k = 0; k <= 10; k++) { cr.push(off(skirt(th, k / 10), 0.004)); }
+          g.add(tube(cr, 0.006, clothMat(tone.trim || tone.cloth), 16, 4));
+          g.add(rod([gpt[0] * 1.04, 0.1, gpt[2]], [gpt[0] * 1.07, -0.04, gpt[2]], 0.008, MAT.steel || pole));
+        });
+        // 앞 오른쪽 면 아치형 문 (지퍼 라인)
+        var d0 = 0.42, d1 = 1.12, dl = [];
+        for (var k2 = 0; k2 <= 30; k2++) {
+          var t = k2 / 30, th2 = d0 + (d1 - d0) * t, vv = 0.08 + 0.74 * Math.pow(Math.sin(Math.PI * t), 0.45);
+          dl.push(off(skirt(th2, vv), 0.006));
+        }
+        g.add(tube(dl, 0.007, MAT.steelDark, 40, 4));
+        // 꼭대기 벤트 캡
+        g.add(at(cy(0.04, 0.09, 0.12, 12, cloth), 0, h - 0.02, 0));
+        // 가이라인: 폴 꼭대기 앞뒤 + 대각
+        var gl = [];
+        [1, -1].forEach(function (sx) {
+          var top = poleAt(0.5, sx); gl.push([top, [sx * (rx + 1.2), 0.02, 0]]);
+          [0.25, 0.75].forEach(function (s) { var q = poleAt(s, sx); gl.push([q, [q[0] * 1.9, 0.02, q[2] * 1.7]]); });
+        });
+        guys(g, gl);
+      }
+
       if (/^오크돔/.test(n)) { loaf({ n: 2.9, lean: 0.17, rear: 1, arches: /Mini/.test(n) ? 3 : (/ L$/.test(n) ? 5 : 4), ridge: true, win: / L$/.test(n) ? 2 : 1 }); return true; }
       if (/^레귤러스/.test(n)) { loaf({ n: 2.0, rear: 0.74, arches: 3, win: 1, visor: true }); return true; }
       if (/^커스텀쉘터/.test(n)) { loaf({ n: 2.5, rear: 1, front: 'open', back: 'flat', arches: / S$/.test(n) ? 5 : 6, innerTent: true }); return true; }
       if (/^버블쉘터 S/.test(n)) { radial({ prof: 'flat', e: 0.5, open: 0.74 }); return true; }
       if (/^버블쉘터/.test(n)) { radial({ prof: 'flat', e: 0.5, scallop: 0.62, door: true }); return true; }
       if (/^오크벨/.test(n)) { radial({ prof: 'peak', e: 0.55, scallop: 0.5, door: true, visor: true }); return true; }
-      if (/^블로우/.test(n)) { radial({ prof: 'bell', e: 0.95, door: true, sweep: true }); return true; }
+      if (/^블로우/.test(n)) { blow(); return true; }
       if (/^알페르그/.test(n)) { radial({ prof: 'peak', e: 0.5, open: 0.36, bays: 8, core: true }); return true; }
       if (/^(마카플러스|마카돔|루비)/.test(n)) {
         tentSPDome(g, def, w, d, h, { cloth: tone.cloth, red: false, dark: true, vest: /마카플러스/.test(n) ? 0.6 : (/마카돔/.test(n) ? 0.22 : 0.14) });
