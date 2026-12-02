@@ -4294,7 +4294,219 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       }
     }
 
+    /* =========================================================== 테이블 (예시 사진 기준) */
+    var TABLE_SPEC = {
+      wb_stable_x: { top: 'silver', perf: 1, legs: 'panel', lc: 'silver' },
+      moon_field_rack: { top: 'mesh', rim: 'silver', legs: 'wire', lc: 'silver' },
+      fg_stand: { top: 'black', legs: 'box', lc: 'black' },
+      mm_shelf: { top: 'silver', legs: 'four', lc: 'silver', shelf: 'silver', ends: 'bamboo' },
+      kba_under_rack960: { top: 'wood', slats: 12, legs: 'floor', lc: 'wood' },
+      kba_db_stand: { top: 'wood', legs: 'splay4', lc: 'wood', basket: 1 },
+      kba_ef500: { top: 'wood', slats: 8, legs: 'x', lc: 'wood' },
+      kba_ef960: { top: 'wood', slats: 12, legs: 'splay4', lc: 'wood', shelf: 'slat' },
+      kba_mp_rack: { top: null, legs: 'rackx', lc: 'wood' },
+      kba_mp_table: { top: 'wood', slats: 5, legs: 'a', lc: 'silver' },
+      kba_ring_se: { top: 'wood', shape: 'oval', rim: 'silver', legs: 'floor', lc: 'silver' },
+      kba_mono_base: { top: null, legs: 'mono', lc: 'silver' },
+      kba_ember: { top: 'silver', legs: 'a', lc: 'silver' },
+      kba_und_table: { top: 'silver', rim: 'black', legs: 'four', lc: 'silver', shelf: 'silver' },
+      kba_triple_stand_mini: { top: null, legs: 'tri', lc: 'silver', pole: 1 },
+      kba_tri_round: { top: 'darkwood', shape: 'oval', legs: 'tri', lc: 'silver' },
+      kba_tri_circle270: { top: 'darkwood', shape: 'round', legs: 'tri', lc: 'silver' },
+      kba_tri_quad_se: { top: 'darkwood', legs: 'splay4', lc: 'silver', thin: 1, shelf: 'mesh' },
+      kba_tri_quad: { top: 'darkwood', legs: 'splay4', lc: 'silver', thin: 1 },
+      c9_rv1: { top: 'black', rim: 'silver', legs: 'c9', lc: 'silver' },
+      c9_rv1_low: { top: 'black', rim: 'silver', legs: 'c9', lc: 'silver' },
+      c9_sydney: { top: 'black', rim: 'silver', legs: 'c9', lc: 'silver' },
+      c9_macao_igt: { top: 'black', rim: 'silver', legs: 'c9', lc: 'silver', hole: 'igt' },
+      c9_canyon_rv: { top: 'black', rim: 'silver', legs: 'c9', lc: 'silver' },
+      c9_lens: { top: 'black', rim: 'silver', legs: 'c9', lc: 'silver' },
+      c9_macao3_plate: { top: 'black', legs: 'none' },
+      c9_rv1_plate: { top: 'silver', legs: 'none' },
+      c9_hanging_tray: { top: 'black', legs: 'none', lip: 1 },
+      sch_able_ext_igt: { top: 'silver', legs: 'four', lc: 'wood', shelf: 'basket', hole: 'igt' },
+      sch_able_mf_short: { top: 'oak', slats: 4, rim: 'silver', legs: 'four', lc: 'silver', thin: 1 },
+      sch_able_log: { top: 'silver', legs: 'x', lc: 'wood', log: 1 },
+      hx_cafe_table: { top: 'black', legs: 'hxx', lc: '#2fa3d3' },
+      hx_cafe_table_wide: { top: 'black', legs: 'hxx', lc: '#2fa3d3' },
+      hx_table_four: { top: 'blackfab', legs: 'hxx', lc: '#2fa3d3' },
+      hideoff_tube2p: { top: 'silver', rim: 'tube', legs: 'wire', lc: 'silver', cord: 1 },
+      hideoff_tube1p: { top: 'silver', shape: 'oval', rim: 'tube', legs: 'wire', lc: 'silver', cord: 1 },
+      hideoff_tube3p: { top: 'silver', rim: 'tube', legs: 'wire', lc: 'silver', cord: 1 },
+      hideoff_metalflat_lite: { top: 'silver', shape: 'rr', legs: 'wire', lc: 'silver', cord: 1 },
+      hideoff_chieftainx: { top: 'silver', slats: 6, legs: 'x', lc: 'silver' },
+      hideoff_bridge: { top: 'frame', legs: 'wire', lc: 'silver' },
+      hideoff_plate_o: { top: 'silver', perf: 1, legs: 'none' },
+      hideoff_mili1p_low: { top: 'black', legs: 'wire', lc: 'black' },
+      cargo_comfort4: { top: 'olive', legs: 'four', lc: 'black' },
+      mtr_maemo: { top: 'silver', rim: 'black', legs: 'c9', lc: 'black', shelf: 'mesh' },
+      mtr_nagi3: { top: 'black', legs: 'wire', lc: 'black', shelf: 'mesh' },
+      mtr_flex_fl: { top: 'black', legs: 'c9', lc: 'black', shelf: 'mesh', pole: 1 },
+      arbor_igt_l: { top: 'black', legs: 'c9', lc: 'black' },
+      kovea_mesh_igt3: { top: 'mesh', rim: 'black', legs: 'four', lc: 'black', pole: 1 },
+      kovea_duplex_igt: { top: 'black', legs: 'c9', lc: 'black', shelf: 'mesh', wings: 1 },
+      kovea_compact_black: { top: 'black', legs: 'a', lc: 'black' },
+      kovea_impact_fusion: { top: 'black', slats: 9, legs: 'four', lc: 'silver', shelf: 'mesh', bag: 1 },
+      kovea_wild_sts: { top: 'silver', hole: 'rect', legs: 'wire', lc: 'silver' },
+      kovea_one_plate: { top: 'black', hole: 'round', legs: 'wire', lc: 'black' },
+      moon_side_stainless: { top: 'silver', ends: 'wood', legs: 'x', lc: 'silver' },
+      moon_t380: { top: 'silver', legs: 'x', lc: 'silver' },
+      mw_ego: { top: 'olive', shape: 'rr', legs: 'four', lc: 'black', thin: 1, splay: 1 },
+      mw_soban: { top: 'black', legs: 'four', lc: 'black' }
+    };
+    function tMat(k) {
+      if (!k) { return null; }
+      var key = 'tm_' + k; if (MAT[key]) { return MAT[key]; }
+      var m;
+      if (k === 'silver') { m = new T3.MeshStandardMaterial({ color: 0xdcdfe1, metalness: 0.85, roughness: 0.3 }); }
+      else if (k === 'black') { m = new T3.MeshStandardMaterial({ color: 0x1e1f21, metalness: 0.35, roughness: 0.5 }); }
+      else if (k === 'blackfab') { m = new T3.MeshStandardMaterial({ map: fabricTex('#1d1e20', 'tc'), roughness: 0.9, side: T3.DoubleSide }); }
+      else if (k === 'olive') { m = new T3.MeshStandardMaterial({ color: 0x5b6446, metalness: 0.3, roughness: 0.55 }); }
+      else if (k === 'wood') { m = MAT.wood; }
+      else if (k === 'oak') { m = new T3.MeshStandardMaterial({ map: MAT.wood.map, color: 0xd9a56c, roughness: 0.6 }); }
+      else if (k === 'darkwood') { m = new T3.MeshStandardMaterial({ map: MAT.wood.map, color: 0x7a4f33, roughness: 0.6 }); }
+      else if (k === 'bamboo') { m = MAT.bamboo; }
+      else if (k === 'mesh') { m = new T3.MeshStandardMaterial({ color: 0x2a2c2e, metalness: 0.5, roughness: 0.6, transparent: true, opacity: 0.75, side: T3.DoubleSide }); }
+      else { m = frameMat(k); }
+      MAT[key] = m; return m;
+    }
+    function buildTableSpec(g, def, w, d, h, c) {
+      var top = tMat(c.top), lm = tMat(c.lc || 'silver'), t = 0.018, r = c.thin ? 0.006 : 0.011;
+      var plate = c.legs === 'none';
+      var ty = plate ? Math.max(h, 0.01) : h;
+      // ---- 상판
+      if (top) {
+        var meshTop;
+        if (c.top === 'frame') {
+          [-1, 1].forEach(function (sz) { g.add(at(bx(w, 0.012, 0.03, top || lm), 0, ty - 0.006, sz * (d / 2 - 0.015))); });
+          [-1, 1].forEach(function (sx) { g.add(at(bx(0.03, 0.012, d, lm), sx * (w / 2 - 0.015), ty - 0.006, 0)); });
+          g.add(at(bx(w * 0.3, 0.008, d * 0.9, lm), 0, ty - 0.004, 0));
+        } else if (c.slats) {
+          var n = c.slats, gap = 0.006, sw = (d - gap * (n - 1)) / n;
+          for (var i = 0; i < n; i++) { g.add(at(bx(w, t, sw, top), 0, ty - t / 2, -d / 2 + sw / 2 + i * (sw + gap))); }
+        } else if (c.shape === 'round') {
+          meshTop = cy(w / 2, w / 2, t, 40, top); meshTop.position.y = ty - t / 2; g.add(meshTop);
+        } else if (c.shape === 'oval' || c.shape === 'rr') {
+          meshTop = roundedBox(w, t, d, c.shape === 'oval' ? Math.min(w, d) / 2 : Math.min(w, d) * 0.22, top, 0.003); meshTop.position.y = ty - t; g.add(meshTop);
+        } else {
+          meshTop = roundedBox(w, t, d, 0.012, top, 0.003); meshTop.position.y = ty - t; g.add(meshTop);
+        }
+        if (c.perf) {                                             // 타공 무늬
+          var pm = tMat('black');
+          for (var px = -w * 0.38; px <= w * 0.38; px += w * 0.095) {
+            for (var pz = -d * 0.36; pz <= d * 0.36; pz += d * 0.18) { g.add(at(cy(0.006, 0.006, 0.002, 8, pm), px, ty + 0.0005, pz)); }
+          }
+        }
+        if (c.hole === 'round') { g.add(at(cy(Math.min(w, d) * 0.25, Math.min(w, d) * 0.25, 0.002, 32, tMat('black')), -w * 0.15, ty + 0.001, 0)); g.add(new T3.Mesh(new T3.TorusGeometry(Math.min(w, d) * 0.25, 0.004, 6, 40), tMat('silver')).translateX(-w * 0.15).translateY(ty + 0.002).rotateX(Math.PI / 2)); }
+        if (c.hole === 'igt') { g.add(at(bx(w * 0.3, 0.003, d * 0.8, tMat('black')), w * 0.3, ty + 0.001, 0)); [-1, 1].forEach(function (sz) { g.add(at(bx(w * 0.3, 0.006, 0.01, tMat('silver')), w * 0.3, ty + 0.002, sz * d * 0.4)); }); }
+        if (c.hole === 'rect') { g.add(at(bx(w * 0.3, 0.003, d * 0.45, tMat('black')), 0, ty + 0.001, 0)); }
+        if (c.rim) {                                              // 테두리 프레임/튜브
+          var rm = c.rim === 'tube' ? tMat('silver') : tMat(c.rim);
+          if (c.rim === 'tube') {
+            var rr2 = c.shape === 'oval' ? Math.min(w, d) / 2 : 0.04, pts = [], k2;
+            var hw = w / 2 + 0.006, hd = d / 2 + 0.006, rc = Math.min(rr2, hw, hd);
+            for (k2 = 0; k2 < 4; k2++) {
+              var cx2 = (k2 === 0 || k2 === 3 ? 1 : -1) * (hw - rc), cz2 = (k2 < 2 ? 1 : -1) * (hd - rc);
+              for (var a2 = 0; a2 <= 5; a2++) { var an = k2 * Math.PI / 2 + a2 / 5 * Math.PI / 2; pts.push([cx2 + Math.cos(an) * rc, ty - 0.004, cz2 + Math.sin(an) * rc]); }
+            }
+            edgeTube(g, pts, 0.008, rm, true);
+          } else {
+            [-1, 1].forEach(function (sz) { g.add(at(bx(w + 0.01, 0.026, 0.012, rm), 0, ty - 0.012, sz * (d / 2 + 0.002))); });
+            [-1, 1].forEach(function (sx) { g.add(at(bx(0.012, 0.026, d + 0.01, rm), sx * (w / 2 + 0.002), ty - 0.012, 0)); });
+          }
+        }
+        if (c.ends) { [-1, 1].forEach(function (sx) { g.add(at(bx(0.035, 0.03, d, tMat(c.ends)), sx * (w / 2 - 0.017), ty - 0.012, 0)); }); }
+        if (c.lip) { [-1, 1].forEach(function (sz) { g.add(at(bx(w, 0.02, 0.004, top), 0, ty + 0.008, sz * d / 2)); }); }
+        if (c.wings) { [-1, 1].forEach(function (sx) { g.add(at(bx(w * 0.18, 0.012, d * 0.9, top), sx * (w / 2 + w * 0.09), ty - 0.006, 0)); }); }
+      }
+      // ---- 다리
+      var lx = w / 2 - 0.035, lz = d / 2 - 0.035, under = ty - (top ? t : 0);
+      var foot = function (x, z) { g.add(at(cy(r * 1.5, r * 1.7, 0.016, 10, MAT.rubber), x, 0.008, z)); };
+      if (c.legs === 'four') {
+        [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (q) {
+          var bx0 = q[0] * lx, bz0 = q[1] * lz, fx = c.splay ? q[0] * (lx + 0.04) : bx0, fz = c.splay ? q[1] * (lz + 0.03) : bz0;
+          g.add(rod([bx0, under, bz0], [fx, 0.01, fz], r, lm)); foot(fx, fz);
+        });
+      } else if (c.legs === 'splay4' || c.legs === 'c9') {
+        [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (q) {
+          var bx0 = q[0] * (lx - 0.02), bz0 = q[1] * lz, fx = q[0] * (lx + (c.legs === 'c9' ? 0.0 : 0.04)), fz = q[1] * (lz + 0.02);
+          g.add(rod([bx0, under, bz0], [fx, 0.01, fz], c.legs === 'c9' ? 0.012 : r, lm)); foot(fx, fz);
+        });
+        if (c.legs === 'c9') {                                    // 양 끝 X 보강 + 옆 판
+          [-1, 1].forEach(function (sx) {
+            g.add(rod([sx * lx, under * 0.85, -lz], [sx * lx, under * 0.25, lz], 0.007, lm));
+            g.add(rod([sx * lx, under * 0.85, lz], [sx * lx, under * 0.25, -lz], 0.007, lm));
+          });
+        } else {
+          [-1, 1].forEach(function (sz) { g.add(rod([-lx, under * 0.3, sz * lz], [lx, under * 0.3, sz * lz], r * 0.8, lm)); });
+        }
+      } else if (c.legs === 'x') {
+        [-1, 1].forEach(function (sx) {
+          var x = sx * (lx - 0.02);
+          g.add(rod([x, under, lz], [x, 0.01, -lz], r, lm)); g.add(rod([x, under, -lz], [x, 0.01, lz], r, lm));
+          g.add(at(cy(0.009, 0.009, 0.02, 10, MAT.steelDark).rotateZ(Math.PI / 2), x, under / 2, 0));
+          g.add(rod([x, 0.01, -lz], [x, 0.01, -lz + 0.0001], r, lm));
+        });
+        g.add(rod([-lx, under * 0.5, 0], [lx, under * 0.5, 0], 0.005, lm));
+      } else if (c.legs === 'hxx') {
+        [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (q) {
+          var tp = [q[0] * w * 0.42, under, q[1] * d * 0.42], ft = [-q[0] * w * 0.34, 0.01, -q[1] * d * 0.34];
+          g.add(rod(tp, ft, 0.0095, lm)); foot(ft[0], ft[2]);
+        });
+        g.add(at(cy(0.03, 0.03, 0.03, 16, MAT.blackSoft), 0, under * 0.5, 0));
+      } else if (c.legs === 'a') {
+        [-1, 1].forEach(function (sx) {
+          [-1, 1].forEach(function (sz) { g.add(rod([sx * (lx - 0.03), under, sz * lz], [sx * (lx + 0.02), 0.01, sz * lz], r, lm)); foot(sx * (lx + 0.02), sz * lz); });
+          g.add(rod([sx * lx, under * 0.4, -lz], [sx * lx, under * 0.4, lz], r * 0.8, lm));
+        });
+      } else if (c.legs === 'wire') {
+        [-1, 1].forEach(function (sx) {
+          var xt = sx * (lx - 0.02), xb = sx * (lx + 0.01);
+          var pts = [[xt, under, -lz], [xb, 0.012, -lz * 0.9], [xb, 0.012, lz * 0.9], [xt, under, lz]];
+          edgeTube(g, pts, 0.0045, lm, false);
+          if (c.cord) { g.add(rod([xt, under - 0.01, -lz], [xb, 0.06, lz * 0.6], 0.003, tMat('#2c2c2c'))); }
+        });
+      } else if (c.legs === 'panel') {
+        [-1, 1].forEach(function (sx) {
+          g.add(at(bx(0.006, under, d * 0.92, lm), sx * (w / 2 - 0.02), under / 2, 0));
+          for (var sl = 0; sl < 4; sl++) { g.add(at(bx(0.008, under * 0.5, 0.012, tMat('black')), sx * (w / 2 - 0.02), under * 0.5, -d * 0.3 + sl * d * 0.2)); }
+        });
+      } else if (c.legs === 'box') {
+        g.add(at(bx(w, 0.012, d, lm), 0, 0.006, 0));
+        [-1, 1].forEach(function (sx) { g.add(at(bx(0.012, under, d, lm), sx * (w / 2 - 0.006), under / 2, 0)); });
+      } else if (c.legs === 'floor') {
+        [-1, 1].forEach(function (sx) { g.add(at(bx(0.03, Math.max(0.005, under), d * 0.9, lm), sx * (w / 2 - 0.05), Math.max(0.005, under) / 2, 0)); });
+      } else if (c.legs === 'tri') {
+        var tr = Math.min(w, d) * 0.5 + 0.04;
+        for (var ti = 0; ti < 3; ti++) { var ta = ti * Math.PI * 2 / 3 + Math.PI / 2; g.add(rod([0, under, 0], [Math.cos(ta) * tr, 0.01, Math.sin(ta) * tr], 0.005, lm)); }
+        if (c.pole) { g.add(rod([0, 0.1, 0], [0, h, 0], 0.008, lm)); g.add(at(cy(0.022, 0.022, 0.02, 16, lm), 0, h * 0.55, 0)); }
+      } else if (c.legs === 'mono') {
+        g.add(at(cy(w / 2, w / 2, 0.015, 32, tMat('black')), 0, 0.008, 0));
+        g.add(rod([0, 0.015, 0], [0, h, 0], 0.008, lm));
+      } else if (c.legs === 'rackx') {
+        [-1, 1].forEach(function (sx) {
+          var x = sx * (w / 2 - 0.03);
+          g.add(rod([x - 0.08 * sx, h, d / 2], [x, 0.01, -d / 2], 0.012, lm)); g.add(rod([x - 0.08 * sx, h, -d / 2], [x, 0.01, d / 2], 0.012, lm));
+        });
+        [-1, 1].forEach(function (sz) { g.add(rod([-w / 2 + 0.03, h * 0.55, sz * d * 0.2], [w / 2 - 0.03, h * 0.55, sz * d * 0.2], 0.01, lm)); });
+      }
+      // ---- 아래 선반·바스켓·폴
+      if (c.shelf && !plate) {
+        var sy = under * 0.32;
+        if (c.shelf === 'mesh') { g.add(at(bx(w * 0.86, 0.004, d * 0.8, tMat('mesh')), 0, sy, 0)); edgeTube(g, [[-w * 0.43, sy, -d * 0.4], [w * 0.43, sy, -d * 0.4], [w * 0.43, sy, d * 0.4], [-w * 0.43, sy, d * 0.4]], 0.004, tMat('black'), true); }
+        else if (c.shelf === 'slat') { for (var s2 = 0; s2 < 6; s2++) { g.add(at(bx(w * 0.86, 0.012, d * 0.11, tMat('wood')), 0, sy, -d * 0.35 + s2 * d * 0.14)); } }
+        else if (c.shelf === 'basket') { g.add(at(bx(w * 0.4, 0.12, d * 0.6, tMat('mesh')), -w * 0.15, under * 0.45, 0)); }
+        else { g.add(at(bx(w * 0.86, 0.006, d * 0.8, tMat('silver')), 0, sy, 0)); }
+      }
+      if (c.basket) { g.add(at(bx(w * 0.55, 0.12, d * 0.8, tMat('mesh')), 0, under - 0.08, 0)); }
+      if (c.pole && c.legs !== 'tri') { g.add(rod([-w / 2 + 0.03, under, -d / 2 + 0.03], [-w / 2 + 0.03, h + 0.45, -d / 2 + 0.03], 0.007, lm)); g.add(rod([-w / 2 + 0.03, h + 0.45, -d / 2 + 0.03], [-w / 2 + 0.12, h + 0.45, -d / 2 + 0.03], 0.005, lm)); }
+      if (c.bag) { g.add(at(roundedBox(0.16, under * 0.5, d * 0.7, 0.03, tMat('black'), 0.005), -w / 2 - 0.08, under * 0.45, 0)); }
+      if (c.log) { for (var lg2 = 0; lg2 < 5; lg2++) { var lgm = cy(0.035, 0.035, w * 0.8, 10, tMat('wood')); lgm.rotation.z = Math.PI / 2; lgm.position.set(0, 0.06 + (lg2 % 2) * 0.06, -0.06 + lg2 * 0.03); g.add(lgm); } }
+      blob(g, w, d);
+    }
+
     function buildTable(g, def, w, d, h) {
+      if (TABLE_SPEC[def.key]) { buildTableSpec(g, def, w, d, h, TABLE_SPEC[def.key]); return; }
       var shape = def.shape, topT = 0.024, y = h - topT;
       if (def.cat === 'stand' && buildStandModel(g, def, w, d, h)) { blob(g, w, d); return; }
       if (shape === 'stand') {
@@ -4509,36 +4721,30 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         return;
       }
       if (shape === 'jikaro') {
-        /* 지카로 테이블 — 가운데 600×600 사각 개구부를 둘러싼 스테인리스 상판 4장.
-           한 장은 오픈 멀티펑션처럼 등변사다리꼴(바깥변 w · 안쪽변 = 개구부 · 45° 빗변)이고
-           모서리 대각선에서 이웃 판과 맞닿는다. 다리는 네 모서리 이음부 아래. */
-        var hole = Math.min(w, d) * 0.536, hw = w / 2, hh = hole / 2, pt = 0.012;
-        var jkM = MAT.steel;
+        /* 지카로 테이블 — 가운데 사각 개구부, 바깥은 모서리를 깎은 8각. 스텐 상판 4장(사다리꼴, 45° 이음),
+           다리는 판마다 휜 스텐 와이어 다리 2개. */
+        var hole = Math.min(w, d) * 0.536, hw = w / 2, hh = hole / 2, pt = 0.012, cc = w * 0.17;
+        var jkM = new T3.MeshStandardMaterial({ color: 0xe3e6e8, metalness: 0.85, roughness: 0.3 });
         for (var jq = 0; jq < 4; jq++) {
-          var trap = [[-hw, hw], [hw, hw], [hh, hh], [-hh, hh]];      // 앞쪽(+z) 판, 회전해서 4장
-          var pm = extrudeXZ(trap.map(function (q) { return [q[0] * 0.995, q[1]]; }), pt, 0, jkM);
+          var poly = [[-hh, hh], [hh, hh], [hw - cc / 2, hw - cc / 2], [hw - cc, hw], [-(hw - cc), hw], [-(hw - cc / 2), hw - cc / 2]];
+          var pm = extrudeXZ(poly, pt, 0, jkM);
           var pg = new T3.Group(); pg.add(pm); pm.position.y = h - pt;
-          // 바깥·안쪽 접힌 테두리(스텐 립)
-          pg.add(at(bx(w * 0.995, 0.03, 0.006, MAT.steelDim), 0, h - 0.016, hw - 0.003));
-          pg.add(at(bx(hole, 0.022, 0.006, MAT.steelDim), 0, h - 0.012, hh + 0.003));
-          // 상판 미끄럼 방지 엠보 라인 2줄
-          [0.34, 0.66].forEach(function (f) {
-            var zz = hh + (hw - hh) * f, half = zz;               // 45° 빗변 → 그 깊이의 반폭 = z
-            pg.add(at(bx(half * 2 - 0.05, 0.0012, 0.004, MAT.steelDim), 0, h + 0.0006, zz));
+          pg.add(at(bx((hw - cc) * 2, 0.026, 0.006, MAT.steelDim), 0, h - 0.015, hw - 0.003));          // 바깥 접힘
+          pg.add(at(bx(hole, 0.02, 0.006, MAT.steelDim), 0, h - 0.012, hh + 0.003));                    // 안쪽 접힘
+          for (var em = 1; em <= 4; em++) {                                                         // 엠보 라인
+            var zz = hh + (hw - hh) * em / 5;
+            pg.add(at(bx(Math.min(zz * 2, (hw - cc) * 2 + (hw - zz) * 2) - 0.06, 0.0012, 0.004, MAT.steelDim), 0, h + 0.0006, zz));
+          }
+          // 휜 와이어 다리 2개 (판 바깥쪽 아래)
+          [-1, 1].forEach(function (sx) {
+            var x0 = sx * (hw - cc) * 0.62, zt = hw - 0.04;
+            edgeTube(pg, [[x0 - 0.06, h - 0.02, zt], [x0 - 0.07, 0.03, zt + 0.03], [x0 - 0.04, 0.008, zt + 0.04], [x0 + 0.04, 0.008, zt + 0.04], [x0 + 0.07, 0.03, zt + 0.03], [x0 + 0.06, h - 0.02, zt]], 0.005, MAT.steel, false);
           });
           pg.rotation.y = jq * Math.PI / 2;
           g.add(pg);
         }
-        // 모서리 대각선 이음새
         [[1, 1], [-1, 1], [1, -1], [-1, -1]].forEach(function (sd) {
-          g.add(rod([sd[0] * hh, h + 0.001, sd[1] * hh], [sd[0] * hw, h + 0.001, sd[1] * hw], 0.0035, MAT.steelDark));
-        });
-        // 다리 4 (모서리 이음부 아래) + 바닥 쪽 가로 보강
-        var lp = hw - 0.06;
-        [[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(function (sd) {
-          g.add(at(cy(0.014, 0.014, h - 0.03, 10, MAT.steelDark), sd[0] * lp, (h - 0.03) / 2, sd[1] * lp));
-          g.add(at(cy(0.02, 0.022, 0.02, 10, MAT.rubber), sd[0] * lp, 0.01, sd[1] * lp));
-          g.add(at(bx(0.06, 0.008, 0.06, MAT.steelDim), sd[0] * lp, h - 0.03, sd[1] * lp));
+          g.add(rod([sd[0] * hh, h + 0.001, sd[1] * hh], [sd[0] * (hw - cc / 2), h + 0.001, sd[1] * (hw - cc / 2)], 0.003, MAT.steelDark));
         });
         blob(g, w, d);
         return;
@@ -7187,21 +7393,13 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         break;
       }
       case 'jikaro': {
-        /* 지카로 테이블(112×112) — 600×600 개구부를 둘러싼 등변사다리꼴 스텐 상판 4장(45° 모서리 이음). */
-        var oh = Math.min(w, d) * 0.536, i0x = cx - oh / 2, i1x = cx + oh / 2, i0y = cy - oh / 2, i1y = cy + oh / 2;
-        out.d = 'M0 0L' + fmt(w) + ' 0L' + fmt(w) + ' ' + fmt(d) + 'L0 ' + fmt(d) + 'Z' +
+        /* 지카로 테이블 — 모서리를 깎은 8각 바깥 + 가운데 사각 개구부, 상판 4장(45° 이음) */
+        var oh = Math.min(w, d) * 0.536, i0x = cx - oh / 2, i1x = cx + oh / 2, i0y = cy - oh / 2, i1y = cy + oh / 2, jc = w * 0.17;
+        out.d = 'M' + fmt(jc) + ' 0L' + fmt(w - jc) + ' 0L' + fmt(w) + ' ' + fmt(jc) + 'L' + fmt(w) + ' ' + fmt(d - jc) + 'L' + fmt(w - jc) + ' ' + fmt(d) + 'L' + fmt(jc) + ' ' + fmt(d) + 'L0 ' + fmt(d - jc) + 'L0 ' + fmt(jc) + 'Z' +
           'M' + fmt(i0x) + ' ' + fmt(i0y) + 'L' + fmt(i0x) + ' ' + fmt(i1y) + 'L' + fmt(i1x) + ' ' + fmt(i1y) + 'L' + fmt(i1x) + ' ' + fmt(i0y) + 'Z';
         out.fill = '#E3E4E1';
-        // 모서리 대각 이음새 4개
-        out.deco += L2(0, 0, i0x, i0y, 0.7, 1.1) + L2(w, 0, i1x, i0y, 0.7, 1.1) + L2(0, d, i0x, i1y, 0.7, 1.1) + L2(w, d, i1x, i1y, 0.7, 1.1);
-        // 판마다 엠보 라인 2줄
-        [0.34, 0.66].forEach(function (f) {
-          var t = oh / 2 + (w / 2 - oh / 2) * f;
-          out.deco += L2(cx - t + 2, cy - t, cx + t - 2, cy - t, 0.3, 0.5) + L2(cx - t + 2, cy + t, cx + t - 2, cy + t, 0.3, 0.5) +
-                      L2(cx - t, cy - t + 2, cx - t, cy + t - 2, 0.3, 0.5) + L2(cx + t, cy - t + 2, cx + t, cy + t - 2, 0.3, 0.5);
-        });
+        out.deco += L2(jc / 2, jc / 2, i0x, i0y, 0.7, 1.1) + L2(w - jc / 2, jc / 2, i1x, i0y, 0.7, 1.1) + L2(jc / 2, d - jc / 2, i0x, i1y, 0.7, 1.1) + L2(w - jc / 2, d - jc / 2, i1x, i1y, 0.7, 1.1);
         out.deco += R2(i0x, i0y, oh, oh, 0, 0.55, 1);
-        [[6, 6], [w - 6, 6], [6, d - 6], [w - 6, d - 6]].forEach(function (q) { out.deco += C2(q[0], q[1], 1.3, 0.6, 1) + LEGDOT(q[0], q[1]); });
         break;
       }
       case 'cafe': {
