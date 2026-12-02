@@ -1243,9 +1243,10 @@ html.simfs-open,body.simfs-open{overflow:hidden}
  <div class="simtools" id="simTools2">
  <button type="button" class="simbtn" id="simRot" disabled>90° 회전</button>
  <label class="simrot">각도
- <input type="range" id="simRotDeg" min="0" max="359" step="1" value="0" disabled aria-label="선택한 장비 각도">
- <input type="number" id="simRotNum" min="0" max="359" step="1" value="0" disabled aria-label="각도 직접 입력">°
+ <input type="range" id="simRotDeg" min="-180" max="180" step="1" value="0" disabled aria-label="선택한 장비 각도">
+ <input type="number" id="simRotNum" min="-180" max="180" step="1" value="0" disabled aria-label="각도 직접 입력">°
  </label>
+ <button type="button" class="simbtn" id="simRotM15" disabled>−15°</button>
  <button type="button" class="simbtn" id="simRot15" disabled>+15°</button>
  <button type="button" class="simbtn" id="simDup" disabled>복제</button>
  <label class="simstand"><span class="standlab">받침 테이블·선반</span>
@@ -7386,7 +7387,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
           var stIt = find(it.stand);
           txt += ' · 받침 <b>' + (stIt ? defOf(stIt).name : '') + '</b>';
         }
-        if (it.rot) { txt += ' · 회전 ' + fmt(((it.rot || 0) % 360)) + '°'; }
+        if (it.rot) { txt += ' · 회전 ' + fmt(rotDisp(it.rot)) + '°'; }
       }
     } else if (st.sel.length > 1) {
       txt += ' · <b>' + st.sel.length + '개 묶음 선택</b>';
@@ -7450,6 +7451,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
     var anySel = st.sel.length > 0;
     var curRot = st.sel.length === 1 ? (((find(st.sel[0]) || {}).rot || 0) % 360)
       : (st.sel.length > 1 && rotSnap ? rotSnap.deg : 0);
+    curRot = rotDisp(curRot);
     if (rSlider) {
       rSlider.disabled = !anySel;
       if (document.activeElement !== rSlider) { rSlider.value = String(Math.round(curRot)); }
@@ -7459,6 +7461,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       if (document.activeElement !== rNum) { rNum.value = String(Math.round(curRot)); }
     }
     if (r15) { r15.disabled = !anySel; }
+    var rm15 = document.getElementById('simRotM15'); if (rm15) { rm15.disabled = !anySel; }
     var rBtn = document.getElementById('simRot');
     if (rBtn) { rBtn.disabled = !anySel; }
     syncStandBtn();
@@ -7499,6 +7502,8 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
     return tents.length ? tents[tents.length - 1] : null;
   }
   function rotNorm(r) { return ((r || 0) % 360 + 360) % 360; }
+  /* 화면 표시용 각도: -180 ~ +180 (저장은 0~359 그대로) */
+  function rotDisp(r) { var v = rotNorm(Math.round(r || 0)); return v > 180 ? v - 360 : v; }
   function findItemByKey(key) {
     for (var i = st.items.length - 1; i >= 0; i--) { if (st.items[i].key === key) { return st.items[i]; } }
     return null;
@@ -8371,7 +8376,10 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       var t = e.target.closest ? e.target.closest('button') : null;
       if (!t) { return; }
       if (t.id === 'simRot') { rotateSel(); }
-      if (t.id === 'simRot15') { setRot(((st.sel.length === 1 ? ((find(st.sel[0]) || {}).rot || 0) : 0) + 15)); }
+      if (t.id === 'simRot15' || t.id === 'simRotM15') {
+        var base = st.sel.length === 1 ? ((find(st.sel[0]) || {}).rot || 0) : (rotSnap && rotSnap.key === selKey() ? rotSnap.deg : 0);
+        setRot(base + (t.id === 'simRot15' ? 15 : -15));
+      }
       if (t.id === 'simDup') { dupSel(); }
       if (t.id === 'simDel') { removeIds(st.sel.slice()); }
     });
@@ -8388,7 +8396,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
   if (rotNum) {
     rotNum.addEventListener('change', function () {
       if (!st.sel.length) { return; }
-      var v = ((parseInt(rotNum.value, 10) || 0) % 360 + 360) % 360;
+      var v = rotDisp(parseInt(rotNum.value, 10) || 0);
       rotNum.value = String(v);
       setRot(v);
       if (rotRange) { rotRange.value = String(v); }
