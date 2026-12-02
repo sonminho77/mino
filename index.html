@@ -891,6 +891,9 @@ details.evcard .detbody{margin-top:.5rem;background:transparent;border:0;padding
 .simstage{position:relative;border-radius:12px;overflow:hidden}
 .simboard{position:relative;background:#FBF8F1;border:1px solid var(--line);border-radius:12px;overflow:hidden;touch-action:none;min-height:240px;cursor:crosshair}
 .simdeck{position:absolute;inset:0;background-image:linear-gradient(to right,rgba(110,143,120,.10) 1px,transparent 1px),linear-gradient(to bottom,rgba(110,143,120,.10) 1px,transparent 1px);background-size:10% 10%}
+.simboard[data-ground=grass]{background:#8FA867}.simboard[data-ground=grass] .simdeck{background-color:#8FA867;background-image:radial-gradient(rgba(60,90,30,.22) 1px,transparent 1.3px),linear-gradient(to right,rgba(255,255,255,.14) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,.14) 1px,transparent 1px);background-size:9px 9px,10% 10%,10% 10%}
+.simboard[data-ground=gravel]{background:#B5B2AB}.simboard[data-ground=gravel] .simdeck{background-color:#B5B2AB;background-image:radial-gradient(rgba(70,68,64,.35) 1.2px,transparent 1.6px),radial-gradient(rgba(255,255,255,.45) 1px,transparent 1.4px),linear-gradient(to right,rgba(60,60,60,.12) 1px,transparent 1px),linear-gradient(to bottom,rgba(60,60,60,.12) 1px,transparent 1px);background-size:7px 7px,11px 11px,10% 10%,10% 10%;background-position:0 0,3px 5px,0 0,0 0}
+.simboard[data-ground=masato]{background:#DCC6A0}.simboard[data-ground=masato] .simdeck{background-color:#DCC6A0;background-image:radial-gradient(rgba(120,90,55,.28) .8px,transparent 1.2px),radial-gradient(rgba(255,250,240,.6) .8px,transparent 1.2px),linear-gradient(to right,rgba(110,80,50,.12) 1px,transparent 1px),linear-gradient(to bottom,rgba(110,80,50,.12) 1px,transparent 1px);background-size:5px 5px,8px 8px,10% 10%,10% 10%;background-position:0 0,2px 3px,0 0,0 0}
 .simdeck::after{content:'';position:absolute;inset:0;background-image:linear-gradient(to right,rgba(47,79,62,.16) 1px,transparent 1px),linear-gradient(to bottom,rgba(47,79,62,.16) 1px,transparent 1px);background-size:100% 100%;pointer-events:none}
 .simempty{position:absolute;left:12%;right:12%;top:50%;transform:translateY(-50%);margin:0;text-align:center;font-size:.77rem;color:var(--muted);line-height:1.6;pointer-events:none}
 .simitems{position:absolute;inset:0}
@@ -1601,8 +1604,9 @@ html.simfs-open,body.simfs-open{overflow:hidden}
 <div class="simwrap">
  <div class="simpanel">
  <div class="simtools" id="simTools1">
- <label>데크 가로 <input type="number" id="simW" value="600" min="100" max="2000" step="10" inputmode="numeric"> cm</label>
+ <label>사이트 가로 <input type="number" id="simW" value="600" min="100" max="2000" step="10" inputmode="numeric"> cm</label>
  <label>세로 <input type="number" id="simD" value="500" min="100" max="2000" step="10" inputmode="numeric"> cm</label>
+ <label>바닥 <select id="simGround" aria-label="바닥 재질"><option value="deck">데크</option><option value="grass">잔디</option><option value="gravel">파쇄석</option><option value="masato">마사토</option></select></label>
  <span class="simseg" role="group" aria-label="보기 전환">
  <button type="button" id="sim2d" class="on" aria-pressed="true">2D 평면</button>
  <button type="button" id="sim3d" aria-pressed="false">3D 입체</button>
@@ -1631,6 +1635,8 @@ html.simfs-open,body.simfs-open{overflow:hidden}
  <button type="button" class="simbtn danger" id="simDel" disabled>선택 삭제</button>
  <label>IGT·가변다리 <select id="simLeg" aria-label="다리 높이"></select></label>
  <span class="simslide" id="simSlideBox" hidden><span class="standlab">IGT 슬라이드</span>
+ <button type="button" class="simbtn on" data-slside="f">앞면</button>
+ <button type="button" class="simbtn" data-slside="b">뒷면</button>
  <button type="button" class="simbtn" data-sl="h">+ 하프</button>
  <button type="button" class="simbtn" data-sl="l">+ 롱</button>
  <button type="button" class="simbtn" data-sl="z" id="simSlideZ">+ 라운지</button>
@@ -1977,7 +1983,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
 
   function makeEngine(T3, ctx) {
     var state = ctx.state, sizeOf = ctx.sizeOf, defOf = ctx.defOf, hOf = ctx.hOf;
-    var slideInfo = ctx.slideInfo || function () { return { front: 0, back: 0, list: [] }; }, SLIDES = ctx.SLIDES || {};
+    var slideInfo = ctx.slideInfo || function () { return { front: 0, back: 0, F: [], B: [], list: [] }; }, SLIDES = ctx.SLIDES || {}, slideLay = ctx.slideLay || function () { return []; }, slideArc = ctx.slideArc || function () { return [[0, 0], [0, 0]]; };
 
     var TEX = {}, MAT = {}, ITEMS = {}, DECK = null, SUN = null, FLAMES = [], GLOWS = [];
     var D2R = Math.PI / 180;
@@ -2308,6 +2314,72 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       }
       TEX.grass = tex(c, 1, 1);
       return TEX.grass;
+    }
+
+    /* 사이트 바닥 — 잔디(밝고 촘촘한 캠핑장 잔디), 파쇄석(회색 각진 자갈), 마사토(황갈색 모래흙) */
+    function siteGrassTex() {
+      if (TEX.sgrass) { return TEX.sgrass; }
+      var s = 512, c = cv(s, s), x = c.getContext('2d'), i;
+      x.fillStyle = '#6d8a45'; x.fillRect(0, 0, s, s);
+      for (i = 0; i < 260; i++) {
+        var gx = Math.random() * s, gy = Math.random() * s, gr = 6 + Math.random() * 14;
+        var gg = x.createRadialGradient(gx, gy, 0, gx, gy, gr);
+        gg.addColorStop(0, Math.random() > 0.5 ? 'rgba(150,176,92,0.22)' : 'rgba(58,82,34,0.2)');
+        gg.addColorStop(1, 'rgba(0,0,0,0)');
+        x.fillStyle = gg; x.fillRect(gx - gr, gy - gr, gr * 2, gr * 2);
+      }
+      for (i = 0; i < 16000; i++) {
+        var px = Math.random() * s, py = Math.random() * s, len = 2 + Math.random() * 5;
+        x.strokeStyle = 'rgba(' + (90 + Math.random() * 70 | 0) + ',' + (122 + Math.random() * 60 | 0) + ',' + (48 + Math.random() * 36 | 0) + ',' + (0.4 + Math.random() * 0.5) + ')';
+        x.lineWidth = 1;
+        x.beginPath(); x.moveTo(px, py); x.lineTo(px + (Math.random() - 0.5) * 2.5, py - len); x.stroke();
+      }
+      TEX.sgrass = tex(c, 1, 1);
+      return TEX.sgrass;
+    }
+    function gravelTex() {
+      if (TEX.gravel) { return TEX.gravel; }
+      var s = 512, c = cv(s, s), x = c.getContext('2d'), i, k;
+      x.fillStyle = '#7d7b76'; x.fillRect(0, 0, s, s);
+      for (i = 0; i < 2600; i++) {                     // 각진 쇄석 조각
+        var cx0 = Math.random() * s, cy0 = Math.random() * s, r0 = 3 + Math.random() * 7, n = 4 + (Math.random() * 3 | 0);
+        var tone = 95 + Math.random() * 95 | 0, warm = Math.random() * 10 | 0;
+        x.fillStyle = 'rgb(' + (tone + warm) + ',' + (tone + warm / 2 | 0) + ',' + tone + ')';
+        x.beginPath();
+        for (k = 0; k < n; k++) {
+          var a = k / n * 6.283 + Math.random() * 0.6, rr = r0 * (0.6 + Math.random() * 0.5);
+          var qx = cx0 + Math.cos(a) * rr, qy = cy0 + Math.sin(a) * rr * 0.8;
+          if (k) { x.lineTo(qx, qy); } else { x.moveTo(qx, qy); }
+        }
+        x.closePath(); x.fill();
+        x.strokeStyle = 'rgba(30,30,30,0.35)'; x.lineWidth = 0.8; x.stroke();
+        x.fillStyle = 'rgba(255,255,255,0.18)';           // 윗면 하이라이트
+        x.fillRect(cx0 - r0 * 0.3, cy0 - r0 * 0.4, r0 * 0.5, r0 * 0.25);
+      }
+      grain(x, s, s, 12);
+      TEX.gravel = tex(c, 1, 1);
+      return TEX.gravel;
+    }
+    function masatoTex() {
+      if (TEX.masato) { return TEX.masato; }
+      var s = 512, c = cv(s, s), x = c.getContext('2d'), i;
+      x.fillStyle = '#c3a57c'; x.fillRect(0, 0, s, s);
+      for (i = 0; i < 180; i++) {                      // 얼룩(다진 흙)
+        var mx = Math.random() * s, my = Math.random() * s, mr = 10 + Math.random() * 30;
+        var mg = x.createRadialGradient(mx, my, 0, mx, my, mr);
+        mg.addColorStop(0, Math.random() > 0.5 ? 'rgba(214,190,150,0.25)' : 'rgba(150,120,84,0.2)');
+        mg.addColorStop(1, 'rgba(0,0,0,0)');
+        x.fillStyle = mg; x.fillRect(mx - mr, my - mr, mr * 2, mr * 2);
+      }
+      for (i = 0; i < 22000; i++) {                    // 굵은 모래 알갱이(석영·장석)
+        var t = Math.random();
+        x.fillStyle = t < 0.18 ? 'rgba(245,238,225,0.7)' : (t < 0.4 ? 'rgba(110,84,58,0.45)' : 'rgba(176,146,106,0.5)');
+        var sz = 0.8 + Math.random() * 1.8;
+        x.fillRect(Math.random() * s, Math.random() * s, sz, sz);
+      }
+      grain(x, s, s, 10);
+      TEX.masato = tex(c, 1, 1);
+      return TEX.masato;
     }
 
     function envTex() {
@@ -4592,7 +4664,13 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         g.add(at(bx(0.03, 0.008, 0.012, MAT.steel), px, h - 0.014, -d / 2 + 0.004));
         g.add(at(bx(0.012, 0.026, 0.01, MAT.steelDim), px, h - 0.028, -d / 2 - 0.01));
       });
-      legs4(g, w, d, h, 0.05, 0.015);
+      // 다리 2개 — 후크 반대쪽(앞) 긴 변 양 끝. 뒤쪽은 IGT 레일에 후크로 걸린다.
+      [-1, 1].forEach(function (sx) {
+        var lx = sx * (w / 2 - 0.05), lz = d / 2 - 0.05;
+        g.add(at(bx(0.034, 0.004, 0.034, MAT.steelDim), lx, h - 0.046, lz));
+        g.add(at(cy(0.013, 0.013, h - 0.07, 10, MAT.steel), lx, (h - 0.07) / 2 + 0.02, lz));
+        g.add(at(cy(0.022, 0.024, 0.026, 12, MAT.rubber), lx, 0.012, lz));
+      });
       blob(g, w, d);
     }
 
@@ -5705,24 +5783,56 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
 
     /* ================================================================ DECK */
     function buildDeck(scene, st) {
-      var W = st.w / 100, D = st.d / 100;
+      var W = st.w / 100, D = st.d / 100, GR = st.ground || 'deck';
       var g = new T3.Group();
-      var dt = deckTex().clone();
-      dt.needsUpdate = true;
-      dt.wrapS = dt.wrapT = T3.RepeatWrapping;
-      dt.repeat.set(W / 1.1, D / 1.1);
-      var slab = bx(W, 0.1, D, new T3.MeshStandardMaterial({ map: dt, roughness: 0.88, metalness: 0.02 }));
-      slab.position.y = -0.05;
-      slab.receiveShadow = true;
-      g.add(slab);
-      // 데크 테두리 목재
-      var edgeM = new T3.MeshStandardMaterial({ color: 0x7c5a37, roughness: 0.85 });
-      [[1, 0], [-1, 0]].forEach(function (sd) {
-        g.add(at(bx(0.04, 0.12, D + 0.08, edgeM), sd[0] * (W / 2 + 0.02), -0.05, 0));
-      });
-      [[0, 1], [0, -1]].forEach(function (sd) {
-        g.add(at(bx(W, 0.12, 0.04, edgeM), 0, -0.05, sd[1] * (D / 2 + 0.02)));
-      });
+      if (GR === 'deck') {
+        var dt = deckTex().clone();
+        dt.needsUpdate = true;
+        dt.wrapS = dt.wrapT = T3.RepeatWrapping;
+        dt.repeat.set(W / 1.1, D / 1.1);
+        var slab = bx(W, 0.1, D, new T3.MeshStandardMaterial({ map: dt, roughness: 0.88, metalness: 0.02 }));
+        slab.position.y = -0.05;
+        slab.receiveShadow = true;
+        g.add(slab);
+        // 데크 테두리 목재
+        var edgeM = new T3.MeshStandardMaterial({ color: 0x7c5a37, roughness: 0.85 });
+        [[1, 0], [-1, 0]].forEach(function (sd) {
+          g.add(at(bx(0.04, 0.12, D + 0.08, edgeM), sd[0] * (W / 2 + 0.02), -0.05, 0));
+        });
+        [[0, 1], [0, -1]].forEach(function (sd) {
+          g.add(at(bx(W, 0.12, 0.04, edgeM), 0, -0.05, sd[1] * (D / 2 + 0.02)));
+        });
+      } else {
+        // 잔디·파쇄석·마사토 사이트 — 지면과 거의 같은 높이, 구획만 살짝 표시
+        var st0 = GR === 'gravel' ? gravelTex() : (GR === 'masato' ? masatoTex() : siteGrassTex());
+        var stt = st0.clone();
+        stt.needsUpdate = true;
+        stt.wrapS = stt.wrapT = T3.RepeatWrapping;
+        var rep = GR === 'grass' ? 1.4 : 0.9;           // 텍스처 1장 = 1.4m / 0.9m
+        stt.repeat.set(W / rep, D / rep);
+        var site = new T3.Mesh(new T3.PlaneGeometry(W, D), new T3.MeshStandardMaterial({ map: stt, roughness: 1, metalness: 0 }));
+        site.rotation.x = -Math.PI / 2;
+        site.position.y = GR === 'gravel' ? 0.004 : 0.002;
+        site.receiveShadow = true;
+        g.add(site);
+        if (GR === 'gravel') {                          // 파쇄석 사이트: 낮은 경계목(침목)
+          var tM = new T3.MeshStandardMaterial({ color: 0x5d4a36, roughness: 0.95 });
+          [[1, 0], [-1, 0]].forEach(function (sd) { g.add(at(bx(0.1, 0.06, D + 0.2, tM), sd[0] * (W / 2 + 0.05), 0.01, 0)); });
+          [[0, 1], [0, -1]].forEach(function (sd) { g.add(at(bx(W, 0.06, 0.1, tM), 0, 0.01, sd[1] * (D / 2 + 0.05))); });
+        } else if (GR === 'masato') {                   // 마사토: 가장자리가 잔디로 번지는 다진 흙 — 얇은 둔덕
+          var mM = new T3.MeshStandardMaterial({ color: 0xa88b64, roughness: 1 });
+          [[1, 0], [-1, 0]].forEach(function (sd) { g.add(at(bx(0.06, 0.02, D + 0.12, mM), sd[0] * (W / 2 + 0.03), 0, 0)); });
+          [[0, 1], [0, -1]].forEach(function (sd) { g.add(at(bx(W, 0.02, 0.06, mM), 0, 0, sd[1] * (D / 2 + 0.03))); });
+        } else {                                        // 잔디 사이트: 구획 로프 + 모서리 말뚝
+          var rM = new T3.MeshStandardMaterial({ color: 0xe9e2cf, roughness: 0.8 });
+          var corners = [[-W / 2, -D / 2], [W / 2, -D / 2], [W / 2, D / 2], [-W / 2, D / 2]];
+          corners.forEach(function (c0, ci) {
+            var c1 = corners[(ci + 1) % 4];
+            g.add(rod([c0[0], 0.03, c0[1]], [c1[0], 0.03, c1[1]], 0.004, rM));
+            g.add(at(cy(0.018, 0.018, 0.08, 8, MAT.bamboo || rM), c0[0], 0.04, c0[1]));
+          });
+        }
+      }
       // 잔디
       var gt = grassTex().clone();
       gt.needsUpdate = true;
@@ -5735,7 +5845,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       g.add(grass);
       scene.add(g);
       DECK = g;
-      DECK.userData.w = W; DECK.userData.d = D;
+      DECK.userData.w = W; DECK.userData.d = D; DECK.userData.gr = GR;
       updateSun(scene, W, D);
     }
 
@@ -5818,11 +5928,28 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
             buildTable(tgp, def, w, d, h);
             var z0 = (sli.back - sli.front) / 200;
             tgp.position.z = z0; g.add(tgp);
-            sli.list.forEach(function (k, ix) {
-              var sd = SLIDES[k], sw = sd.w / 100, sdd = sd.d / 100;
-              var cz = ix === 0 ? z0 + d / 2 + sdd / 2 : z0 - d / 2 - sdd / 2;
-              g.add(at(bx(sw, 0.033, sdd, MAT.bamboo), 0, h - 0.0165, cz));
-              [-1, 1].forEach(function (sx) { g.add(at(bx(0.02, 0.026, 0.03, MAT.steelDim), sx * sw * 0.36, h - 0.0165, cz + (ix === 0 ? -1 : 1) * (sdd / 2 - 0.015))); });
+            [['F', 1], ['B', -1]].forEach(function (sideDef) {
+              slideLay(def, sli[sideDef[0]]).forEach(function (q) {
+                var sgn = sideDef[1], sw = q.w / 100, sdd = q.d / 100;
+                var cx = (q.x + q.w / 2 - def.w / 2) / 100, edge = z0 + sgn * d / 2;
+                if (q.k === 'z') {                              // 라운지: 살짝 반원 슬랩
+                  var sh = new T3.Shape(), pts = slideArc(sw, sdd, 26);
+                  sh.moveTo(pts[0][0], sgn * pts[0][1]);
+                  pts.slice(1).forEach(function (pt) { sh.lineTo(pt[0], sgn * pt[1]); });
+                  sh.lineTo(pts[0][0], sgn * pts[0][1]);
+                  var sm = new T3.Mesh(new T3.ExtrudeGeometry(sh, { depth: 0.033, bevelEnabled: false }), MAT.bamboo);
+                  sm.rotation.x = Math.PI / 2; sm.position.set(cx, h, edge);
+                  sm.castShadow = true; sm.receiveShadow = true; g.add(sm);
+                  // 곡선 가운데 브래킷 + 다리 1개 (멀티펑션처럼 꽂는 방식)
+                  var lz = edge + sgn * (sdd - 0.045), lh = h - 0.033;
+                  g.add(at(bx(0.06, 0.012, 0.05, MAT.alu), cx, lh - 0.006, lz));
+                  g.add(at(cy(0.011, 0.011, lh - 0.012, 16, MAT.alu), cx, (lh - 0.012) / 2, lz));
+                  g.add(at(cy(0.014, 0.014, 0.018, 12, MAT.black), cx, 0.009, lz));
+                } else {
+                  g.add(at(bx(sw, 0.033, sdd, MAT.bamboo), cx, h - 0.0165, edge + sgn * sdd / 2));
+                }
+                [-1, 1].forEach(function (sx) { g.add(at(bx(0.02, 0.026, 0.03, MAT.steelDim), cx + sx * sw * 0.36, h - 0.0165, edge + sgn * 0.015)); });
+              });
             });
           } else { buildTable(g, def, w, d, h); }
         }
@@ -5852,7 +5979,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       DOOR = (st && st.door) || 'skin';
       setGhost(!!(st && st.ghost));
       var W = st.w / 100, D = st.d / 100;
-      if (!DECK || DECK.userData.w !== W || DECK.userData.d !== D) {
+      if (!DECK || DECK.userData.w !== W || DECK.userData.d !== D || DECK.userData.gr !== (st.ground || 'deck')) {
         if (DECK) { scene.remove(DECK); disposeGeo(DECK); }
         buildDeck(scene, st);
       }
@@ -6005,7 +6132,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
   });
   TENT_DEFS.forEach(function (d) { CAT[d.key] = d; });
 
-  var st = { w: 600, d: 500, mode: '2d', items: [], sel: [], group: false, seq: 1, legH: 400, labels: true, ghost: false, tentLock: true, door: 'skin', dragOn: false, cap: false };
+  var st = { w: 600, d: 500, mode: '2d', items: [], sel: [], group: false, seq: 1, legH: 400, labels: true, ghost: false, tentLock: true, door: 'skin', ground: 'deck', dragOn: false, cap: false };
   var drag = null, marq = null;
   var boardRect = null;
 
@@ -6016,14 +6143,48 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
   /* 스노우피크 IGT 2·3·4유닛 슬라이드 옵션: 첫 번째는 앞(+y), 두 번째는 뒤(-y) 긴 변에 붙는다(선택순) */
   var SLIDES = { h: { n: '슬라이드 하프', w: 42.3, d: 22 }, l: { n: '슬라이드 롱', w: 54.8, d: 22 }, z: { n: '라운지 슬라이드', w: 107.5, d: 36.4 } };
   function isIgtSlide(def) { return !!def && def.brand === '스노우피크' && /^igt[234]$/.test(def.key); }
-  function slideMax(def) { return def && def.key === 'igt2' ? 1 : 2; }
-  function slideInfo(it) {
-    var out = { front: 0, back: 0, list: [] }, c = defOf(it);
-    if (!c || !isIgtSlide(c) || !it.sl || !it.sl.length) { return out; }
-    out.list = it.sl.filter(function (k) { return SLIDES[k] && (k !== 'z' || c.key === 'igt4'); }).slice(0, slideMax(c));
-    if (out.list[0]) { out.front = SLIDES[out.list[0]].d; }
-    if (out.list[1]) { out.back = SLIDES[out.list[1]].d; }
+  function slideCap(def) { return def && def.key === 'igt2' ? 1 : 2; }   // 한 면당 최대 개수
+  /* it.sl: 2글자 코드 배열 — 면('f' 앞 / 'b' 뒤) + 종류('h' 하프 / 'l' 롱 / 'z' 라운지).
+     구버전 저장본(한 글자 'h','l','z')은 첫째를 앞, 둘째를 뒤로 읽는다. */
+  function slideCodes(raw) {
+    if (!raw) { return []; }
+    var arr = Array.isArray(raw) ? raw : String(raw).match(/[fb][hlz]|[hlz]/g) || [];
+    var out = [], legacy = 0;
+    arr.forEach(function (c) {
+      c = String(c);
+      if (c.length > 1 && (c.charAt(0) === 'f' || c.charAt(0) === 'b') && SLIDES[c.charAt(1)]) { out.push(c.charAt(0) + c.charAt(1)); }
+      else if (SLIDES[c]) { out.push((legacy++ === 0 ? 'f' : 'b') + c); }
+    });
     return out;
+  }
+  function slideInfo(it) {
+    var out = { front: 0, back: 0, F: [], B: [], list: [] }, c = defOf(it);
+    if (!c || !isIgtSlide(c)) { return out; }
+    var cap = slideCap(c);
+    slideCodes(it && it.sl).forEach(function (code) {
+      var side = code.charAt(0), k = code.charAt(1);
+      if (k === 'z' && c.key !== 'igt4') { return; }
+      var box = side === 'f' ? out.F : out.B;
+      if (box.length < cap) { box.push(k); out.list.push(code); }
+    });
+    out.F.forEach(function (k) { out.front = Math.max(out.front, SLIDES[k].d); });
+    out.B.forEach(function (k) { out.back = Math.max(out.back, SLIDES[k].d); });
+    return out;
+  }
+  /* 라운지 슬라이드는 바깥쪽 변이 살짝 반원(얕은 타원 호)으로 부푼다.
+     반환: 직선 변(y=0) 가운데를 원점으로 한 [-w/2,0] → 바깥 → [+w/2,0] 윤곽점 */
+  function slideArc(wv, dv, n) {
+    var pts = [], i;
+    for (i = 0; i <= n; i++) { var t = Math.PI * (1 - i / n); pts.push([Math.cos(t) * wv / 2, Math.sin(t) * dv]); }
+    return pts;
+  }
+  /* 한 면에 놓인 슬라이드들을 가로 가운데 기준으로 나란히 배치 */
+  function slideLay(def, kinds) {
+    var tot = 0, x, arr = [];
+    kinds.forEach(function (k) { tot += SLIDES[k].w; });
+    x = (def.w - tot) / 2;
+    kinds.forEach(function (k) { arr.push({ k: k, x: x, w: SLIDES[k].w, d: SLIDES[k].d }); x += SLIDES[k].w; });
+    return arr;
   }
   function sizeOf(it) {
     var si = slideInfo(it);
@@ -6068,6 +6229,9 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
   function R2(x, y, w, h, r, o, sw) {
     return '<rect x="' + fmt(x) + '" y="' + fmt(y) + '" width="' + fmt(w) + '" height="' + fmt(h) + '" rx="' + fmt(r) +
       '" fill="none" stroke="currentColor" stroke-width="' + (sw || 0.7) + '" opacity="' + (o == null ? 0.35 : o) + '"/>';
+  }
+  function LEGDOT(cx, cy) {   // 다리 위치 표시 — 빨간 점
+    return '<circle cx="' + fmt(cx) + '" cy="' + fmt(cy) + '" r="1.9" fill="#E0322B" stroke="#fff" stroke-width="0.5"/>';
   }
   function C2(cx, cy, r, o, sw) {
     return '<circle cx="' + fmt(cx) + '" cy="' + fmt(cy) + '" r="' + fmt(r) + '" fill="none" stroke="currentColor" stroke-width="' +
@@ -6778,7 +6942,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         [0.22, 0.78].forEach(function (fy) {
           var by = d - cr * fy;
           out.deco += R2(cfDx - 1.6, by - 1.6, 3.2, 3.2, 0.5, 0.72, 0.95);
-          out.deco += C2(cfDx, by, 0.85, 0.55, 0.85);
+          out.deco += C2(cfDx, by, 0.85, 0.55, 0.85) + LEGDOT(cfDx, by);
         });
         // 각인 — 원호 쪽, 후크 변 가까이 (R은 왼쪽 아래 / L은 오른쪽 아래)
         var lgX = cl ? w * 0.78 : w * 0.22, lgY = d * 0.84, lgD = cl ? -1 : 1;
@@ -6815,7 +6979,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
           var ang = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
           var g = '<g transform="rotate(' + fmt(ang) + ' ' + fmt(mx) + ' ' + fmt(my) + ')">';
           if (bracket) {
-            g += R2(mx - 1.9, my + 0.1, 3.8, 3.8, 0.6, 0.8, 1.1) + C2(mx, my + 2.0, 1.0, 0.6, 0.9);
+            g += R2(mx - 1.9, my + 0.1, 3.8, 3.8, 0.6, 0.8, 1.1) + C2(mx, my + 2.0, 1.0, 0.6, 0.9) + LEGDOT(mx, my + 2.0);
           } else {
             g += R2(mx - 1.8, my + 0.1, 3.6, 2.6, 0.5, 0.85, 1.1) +
                  L2(mx, my + 2.7, mx, my + 3.2, 0.8, 1.3) + C2(mx, my + 2.7, 0.55, 0.6, 0.8);
@@ -6859,9 +7023,9 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
             mX + Math.cos(mA) * 0.9, mY + Math.sin(mA) * 0.9, 0.5, 0.26);
         }
         out.deco += L2(mX + 1.6, mY, mX + 5.6, mY, 0.45, 0.26);
-        // 다리 4 (모서리)
-        [[3.4, 3.4], [w - 3.4, 3.4], [3.4, d - 3.4], [w - 3.4, d - 3.4]].forEach(function (q) {
-          out.deco += C2(q[0], q[1], 1.5, 0.6, 0.9);
+        // 다리 2 — 후크 반대쪽(앞) 긴 변 양 끝 (뒤쪽은 IGT 레일에 걸림)
+        [[3.4, d - 3.4], [w - 3.4, d - 3.4]].forEach(function (q) {
+          out.deco += C2(q[0], q[1], 1.5, 0.6, 0.9) + LEGDOT(q[0], q[1]);
         });
         break;
       }
@@ -7175,11 +7339,22 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       '<path d="' + p.d + '" fill="' + (isKK(def) ? kkFill(def) : (p.fill || col[0])) + '" stroke="' + col[1] + '" stroke-width="1.1" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>' +
       '<g clip-path="url(#' + uid + ')" fill="none" stroke="' + col[1] + '" vector-effect="non-scaling-stroke">' + p.deco + '</g>';
     var slideSvg = '';
-    si.list.forEach(function (k, idx) {
-      var sl = SLIDES[k], sx = (def.w - sl.w) / 2, sy = idx === 0 ? si.back + def.d : si.back - sl.d;
-      slideSvg += '<rect x="' + fmt(sx) + '" y="' + fmt(sy) + '" width="' + fmt(sl.w) + '" height="' + fmt(sl.d) +
-        '" rx="1" fill="#F2E3C4" stroke="' + col[1] + '" stroke-width="1" vector-effect="non-scaling-stroke"/>' +
-        '<text x="' + fmt(def.w / 2) + '" y="' + fmt(sy + sl.d / 2 + 1.6) + '" font-size="4" text-anchor="middle" fill="' + col[1] + '" opacity=".8">' + sl.n.replace('슬라이드 ', '') + '</text>';
+    [['F', 1], ['B', 0]].forEach(function (sideDef) {
+      slideLay(def, si[sideDef[0]]).forEach(function (q) {
+        var isF = !!sideDef[1], sgn = isF ? 1 : -1, cx = q.x + q.w / 2;
+        var baseY = isF ? si.back + def.d : si.back;          // 테이블에 닿는 직선 변
+        var shape;
+        if (q.k === 'z') {                                     // 라운지: 살짝 반원
+          var dd = slideArc(q.w, q.d, 22).map(function (pt) { return fmt(cx + pt[0]) + ',' + fmt(baseY + sgn * pt[1]); });
+          shape = '<path d="M' + dd.join('L') + 'Z" fill="#F2E3C4" stroke="' + col[1] + '" stroke-width="1" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>' +
+            LEGDOT(cx, baseY + sgn * (q.d - 4.5));          // 곡선 가운데 다리 1개
+        } else {
+          shape = '<rect x="' + fmt(q.x) + '" y="' + fmt(isF ? baseY : baseY - q.d) + '" width="' + fmt(q.w) + '" height="' + fmt(q.d) +
+            '" rx="1" fill="#F2E3C4" stroke="' + col[1] + '" stroke-width="1" vector-effect="non-scaling-stroke"/>';
+        }
+        slideSvg += shape + '<text x="' + fmt(cx) + '" y="' + fmt(baseY + sgn * q.d * (q.k === 'z' ? 0.42 : 0.5) + 1.6) +
+          '" font-size="4" text-anchor="middle" fill="' + col[1] + '" opacity=".8">' + SLIDES[q.k].n.replace('슬라이드 ', '') + '</text>';
+      });
     });
     if (si.list.length) { body = '<g transform="translate(0,' + fmt(si.back) + ')">' + body + '</g>' + slideSvg; }
     return '<svg viewBox="0 0 ' + W + ' ' + D + '" preserveAspectRatio="none" aria-hidden="true">' + g + body + '</g></svg>';
@@ -7261,7 +7436,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       var c = defOf(st.items[i]);
       kw += c.kw || 0;
     }
-    var txt = '배치 <b>' + st.items.length + '</b>개 · 데크 ' + st.w + '×' + st.d + 'cm';
+    var txt = '배치 <b>' + st.items.length + '</b>개 · ' + ({ grass: '잔디', gravel: '파쇄석', masato: '마사토' }[st.ground] || '데크') + ' ' + st.w + '×' + st.d + 'cm';
     if (kw > 0) { txt += ' · 난로 출력 합계 <b>' + fmt(kw) + 'kW</b>'; }
     if (st.sel.length === 1) {
       var it = find(st.sel[0]);
@@ -7300,14 +7475,19 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       var itS = st.sel.length === 1 ? find(st.sel[0]) : null, dS = itS ? defOf(itS) : null;
       slBox.hidden = !(dS && isIgtSlide(dS));
       if (!slBox.hidden) {
-        var curS = slideInfo(itS), mx = slideMax(dS), full = curS.list.length >= mx;
+        var curS = slideInfo(itS), cap = slideCap(dS);
+        var sideBox = slideSide === 'f' ? curS.F : curS.B, full = sideBox.length >= cap;
+        slBox.querySelectorAll('[data-slside]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-slside') === slideSide); });
         slBox.querySelectorAll('[data-sl]').forEach(function (b) {
           var k = b.getAttribute('data-sl');
-          b.disabled = k === '-' ? !curS.list.length : (full || (k === 'z' && dS.key !== 'igt4'));
+          b.disabled = k === '-' ? !sideBox.length : (full || (k === 'z' && dS.key !== 'igt4'));
         });
         var zb = document.getElementById('simSlideZ'); if (zb) { zb.hidden = dS.key !== 'igt4'; }
         var inf = document.getElementById('simSlideInfo');
-        if (inf) { inf.textContent = (curS.list.length ? curS.list.map(function (k) { return SLIDES[k].n.replace('슬라이드 ', ''); }).join(' → ') : '없음') + ' (최대 ' + mx + '개)'; }
+        if (inf) {
+          var nm = function (arr) { return arr.length ? arr.map(function (k) { return SLIDES[k].n.replace('슬라이드 ', ''); }).join(' + ') : '없음'; };
+          inf.textContent = '앞 ' + nm(curS.F) + ' · 뒤 ' + nm(curS.B) + ' (면당 최대 ' + cap + '개)';
+        }
       }
     }
     var rSlider = document.getElementById('simRotDeg');
@@ -7890,7 +8070,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
     if (T3.SRGBColorSpace) { rend3d.outputColorSpace = T3.SRGBColorSpace; }
     scene3d = new T3.Scene();
     cam3d = new T3.PerspectiveCamera(40, w / h, 0.05, 400);
-    ENG = window.SIM3D(T3, { state: function () { return st; }, sizeOf: sizeOf, defOf: defOf, hOf: hOf, slideInfo: slideInfo, SLIDES: SLIDES });
+    ENG = window.SIM3D(T3, { state: function () { return st; }, sizeOf: sizeOf, defOf: defOf, hOf: hOf, slideInfo: slideInfo, SLIDES: SLIDES, slideLay: slideLay, slideArc: slideArc });
     ENG.init(scene3d);
     orbit = { theta: -0.9, phi: 0.88, r: 10, target: new T3.Vector3(0, 0, 0) };
     window.__simView = function (o) { if (o) { for (var k in o) { if (k === 'target') { orbit.target.set(o.target[0], o.target[1], o.target[2]); } else { orbit[k] = o[k]; } } } return { theta: orbit.theta, phi: orbit.phi, r: orbit.r }; };
@@ -8269,17 +8449,23 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       render();
     });
   }
+  var slideSide = 'f';                       // 슬라이드를 붙일 면 (앞/뒤)
   var slideBoxEl = document.getElementById('simSlideBox');
   if (slideBoxEl) {
     slideBoxEl.addEventListener('click', function (e) {
+      var sb = e.target.closest ? e.target.closest('[data-slside]') : null;
+      if (sb) { slideSide = sb.getAttribute('data-slside'); render(); return; }
       var b = e.target.closest ? e.target.closest('[data-sl]') : null;
       if (!b || b.disabled || st.sel.length !== 1) { return; }
       var it = find(st.sel[0]), dd = it && defOf(it);
       if (!dd || !isIgtSlide(dd)) { return; }
-      var k = b.getAttribute('data-sl');
-      var old = sizeOf(it), cur = (it.sl || []).slice();
-      if (k === '-') { cur.pop(); }
-      else if (cur.length < slideMax(dd) && (k !== 'z' || dd.key === 'igt4')) { cur.push(k); }
+      var k = b.getAttribute('data-sl'), cur = slideCodes(it.sl);
+      var mine = cur.filter(function (c) { return c.charAt(0) === slideSide; });
+      if (k === '-') {
+        if (!mine.length) { return; }
+        var last = cur.lastIndexOf(mine[mine.length - 1]);
+        cur.splice(last, 1);
+      } else if (mine.length < slideCap(dd) && (k !== 'z' || dd.key === 'igt4')) { cur.push(slideSide + k); }
       it.sl = cur;
       var nw = sizeOf(it);
       it.x = clamp(it.x, 0, Math.max(0, st.w - nw.w));
@@ -8289,6 +8475,15 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
   }
   if (wIn) { wIn.addEventListener('change', setDeck); }
   if (dIn) { dIn.addEventListener('change', setDeck); }
+  var groundSel = document.getElementById('simGround');
+  function syncGround() {
+    if (!/^(deck|grass|gravel|masato)$/.test(st.ground || '')) { st.ground = 'deck'; }
+    var gs = document.getElementById('simGround');
+    if (gs) { gs.value = st.ground; }
+    board.setAttribute('data-ground', st.ground);
+  }
+  if (groundSel) { groundSel.addEventListener('change', function () { st.ground = groundSel.value; syncGround(); render(); }); }
+  syncGround();
   if (snapIn) { snapIn.addEventListener('change', function () { }); }
   /* 텐트 이동 토글 — 기본 OFF(텐트 고정)라서 텐트 위에서도 빈 곳 끌기로 묶음을 고를 수 있다.
      버튼을 켜면 2D에서 텐트를 끌어 옮길 수 있고(터치 포함), 다시 누르면 고정된다. */
@@ -8592,7 +8787,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
   function snapshot(name) {
     var idx = {}; st.items.forEach(function (it, i) { idx[it.id] = i; });
     return {
-      name: name || defaultName(), at: Date.now(), w: st.w, d: st.d, door: st.door,
+      name: name || defaultName(), at: Date.now(), w: st.w, d: st.d, door: st.door, ground: st.ground,
       items: st.items.map(function (it) {
         return { key: it.key, x: it.x, y: it.y, rot: it.rot || 0, h: it.h == null ? null : it.h,
           legH: it.legH || 0, sl: (it.sl || []).join(''), dock: it.dockTo ? idx[it.dockTo] : -1, stand: it.stand ? idx[it.stand] : -1 };
@@ -8601,7 +8796,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
   }
   function applySnap(sn) {
     if (!sn || !sn.items) { return; }
-    st.w = sn.w || st.w; st.d = sn.d || st.d; st.door = sn.door || 'skin';
+    st.w = sn.w || st.w; st.d = sn.d || st.d; st.door = sn.door || 'skin'; st.ground = sn.ground || 'deck'; syncGround();
     if (wIn) { wIn.value = st.w; }
     if (dIn) { dIn.value = st.d; }
     board.style.aspectRatio = st.w + ' / ' + st.d;
@@ -8610,7 +8805,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
     sn.items.forEach(function (x) {
       if (!CAT[x.key]) { return; }
       var it = { id: 'i' + (st.seq++), key: x.key, x: x.x, y: x.y, rot: x.rot || 0,
-        h: x.h == null ? null : x.h, legH: x.legH || 0, sl: String(x.sl || '').split('').filter(function (k) { return SLIDES[k]; }) };
+        h: x.h == null ? null : x.h, legH: x.legH || 0, sl: slideCodes(x.sl) };
       st.items.push(it); made.push(it);
     });
     sn.items.forEach(function (x, i) {
