@@ -3848,70 +3848,88 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
 
 
     /* ============================================ HILLEBERG — 아틀라스(대형 돔 쉘터)
-       공식 설치 설명서 기준: 흰 표시 긴 폴 2개(768cm)가 길이 방향 메인 아치, 빨간 표시 폴 2개(668cm)가
-       텐트 위를 대각으로 넘어 교차, 620cm 폴이 가운데를 가로질러 꼭대기에서 함께 교차한다.
-       입구는 앞뒤 양 끝(공식 "Dual entrances") — 앞은 열린 모습, 뒤는 닫힌 문(지퍼 선).
-       메인 아치 다리 2개가 입구 양옆을 이루고, 옆면 아래에 둥근 환기구. 이너 없는 Basic 모습. */
+       폴 3개가 좌우 측면 허브(가운데 높이)를 공유한다 — 하나는 수직, 둘은 앞/뒤로 기울어
+       측면에서 보면 허브에서 6갈래 '*' 모양으로 교차한다(공식 설치 설명서: 긴 폴로 세우고
+       나머지 폴을 대각으로 넘겨 교차). 원단은 폴에서 멀어질수록 살짝 안으로 처져 면이 생긴다.
+       입구는 앞뒤 양 끝(공식 "Dual entrances") — 앞은 열린 모습, 뒤는 닫힌 문. 둥근 아래 환기구. */
     function tentAtlas(g, def, w, d, h) {
       var pal = tentTone(def), cloth = clothMat(pal.cloth), lining = clothMat(tint(pal.cloth, 1.45)), dark = MAT.steelDark;
       var rx = w / 2, rz = d / 2, wl = 0.3, hw = h * 0.42;
       function sp(cv, e) { return (cv < 0 ? -1 : 1) * Math.pow(Math.abs(cv), e); }
-      function plan(th) { return [sp(Math.cos(th), 0.72), sp(Math.sin(th), 0.72)]; }   // 둥근 사각(팔각에 가까움)
+      function plan(th) { return [sp(Math.cos(th), 0.72), sp(Math.sin(th), 0.72)]; }
       function fOf(t) { return t <= wl ? 1 - 0.07 * (t / wl) : 0.93 * Math.pow(Math.cos((t - wl) / (1 - wl) * Math.PI / 2), 0.66); }
       function yOf(t) { return t <= wl ? hw * (t / wl) : hw + (h - hw) * Math.sin((t - wl) / (1 - wl) * Math.PI / 2); }
-      function surf(th, t) { var pl = plan(th), f = fOf(t); return [rx * f * pl[0], yOf(t), rz * f * pl[1]]; }
-      function heightAt(x, z) {        // 평면 위 점의 지붕 높이
+      function base(th, t) { var pl = plan(th), f = fOf(t); return [rx * f * pl[0], yOf(t), rz * f * pl[1]]; }
+      function heightAt(x, z) {
         var th = Math.atan2(z, x), pl = plan(th), R = Math.sqrt(Math.pow(rx * pl[0], 2) + Math.pow(rz * pl[1], 2)) || 0.001;
         var rho = Math.sqrt(x * x + z * z) / R, lo = 0, hi = 1;
         if (rho >= 1) { return 0; }
         for (var it = 0; it < 30; it++) { var mid = (lo + hi) / 2; if (fOf(mid) > rho) { lo = mid; } else { hi = mid; } }
         return yOf((lo + hi) / 2);
       }
-      function pole(x0, z0, x1, z1, r) {          // 평면 직선 경로를 따라 지붕 위로 넘어가는 폴
-        var pts = [];
-        for (var i = 0; i <= 40; i++) {
-          var u = i / 40, x = x0 + (x1 - x0) * u, z = z0 + (z1 - z0) * u, y = heightAt(x * 0.985, z * 0.985);
-          pts.push([x * 1.0, y + 0.03, z * 1.0]);
+      // ---- 폴 3개 (원단보다 먼저 계산)
+      var yh = h * 0.48, poles = [], P = [];
+      function inside(px, py, pz) { return py >= 0 && py <= heightAt(px, pz); }
+      function hit(dx, dy, dz) {
+        var lo = 0, hi = Math.max(rx, rz, h) * 1.6;
+        for (var it = 0; it < 32; it++) { var m = (lo + hi) / 2; if (inside(dx * m, yh + dy * m, dz * m)) { lo = m; } else { hi = m; } }
+        return [dx * lo, yh + dy * lo, dz * lo];
+      }
+      [0, 0.9, -0.9].forEach(function (al) {
+        var best = [], seg = [];
+        for (var i = 0; i <= 140; i++) {
+          var ph = -Math.PI + 2 * Math.PI * i / 140;
+          var q = hit(Math.cos(ph) * Math.sin(al), Math.cos(ph) * Math.cos(al), Math.sin(ph));
+          if (q[1] > 0.01) { seg.push(q); } else { if (seg.length > best.length) { best = seg; } seg = []; }
         }
-        g.add(tube(pts, r, dark, 60, 6));
+        if (seg.length > best.length) { best = seg; }
+        poles.push(best); P = P.concat(best);
+      });
+      function surf(th, t) {           // 폴에서 멀수록 안으로 처지는 원단
+        var q = base(th, t), dm = 9;
+        for (var i = 0; i < P.length; i += 2) { var dx = q[0] - P[i][0], dy = q[1] - P[i][1], dz = q[2] - P[i][2], dd = dx * dx + dy * dy + dz * dz; if (dd < dm) { dm = dd; } }
+        var k = Math.min(1, Math.sqrt(dm) / 0.75), edge = Math.sin(Math.PI * Math.min(1, t / 0.35) / 2);
+        var sg = 1 - 0.065 * k * k * edge;
+        return [q[0] * sg, q[1] * (1 - 0.03 * k * k * edge), q[2] * sg];
       }
       var dA = Math.atan2(0.2 * d, rx * 0.95), doorTop = 0.84;
-      function topOf(th, c) { var q = Math.min(1, Math.abs(th - c) / (dA * 0.985)); return doorTop * Math.pow(Math.max(0, 1 - Math.pow(q, 4)), 0.5); }
+      function topOf(th, c) { var qq = Math.min(1, Math.abs(th - c) / (dA * 0.985)); return doorTop * Math.pow(Math.max(0, 1 - Math.pow(qq, 4)), 0.5); }
       groundsheet(g, w * 0.88, d * 0.88, Math.min(w, d) * 0.3);
-      // 바깥 원단: 앞(+x) 입구 칸을 비우고 입구 위쪽만 덮는다
-      g.add(surfMesh(surf, dA, Math.PI * 2 - dA, 0, 1, 96, 30, [4, 2], cloth));
+      // 바깥 원단 (앞 입구 칸 비움)
+      g.add(surfMesh(surf, dA, Math.PI * 2 - dA, 0, 1, 110, 34, [4, 2], cloth));
       g.add(surfMesh(function (u, v) { var th = -dA + 2 * dA * u, t0 = topOf(th, 0); return surf(th, t0 + (1 - t0) * v); }, 0, 1, 0, 1, 20, 14, [1, 1], cloth));
-      // 안감(밝은 면) — 열린 입구로 보인다
-      var inn = surfMesh(surf, 0, Math.PI * 2, 0, 0.995, 72, 24, [3, 2], lining); inn.scale.set(0.98, 0.985, 0.98); g.add(inn);
-      // 뒤(-x) 입구: 닫힌 문 — 지퍼 테두리
+      var inn = surfMesh(surf, 0, Math.PI * 2, 0, 0.995, 72, 24, [3, 2], lining); inn.scale.set(0.975, 0.98, 0.975); g.add(inn);
+      // 뒤 입구: 닫힌 문 지퍼 테두리
       var zp = []; for (var zi = 0; zi <= 24; zi++) { var th2 = Math.PI - dA + 2 * dA * zi / 24, p2 = surf(th2, topOf(th2, Math.PI)); zp.push([p2[0] * 1.004, p2[1] + 0.004, p2[2] * 1.004]); }
       g.add(tube(zp, 0.008, clothMat(tint(pal.cloth, 0.6)), 36, 4));
-      // 폴: 길이 방향 메인 아치 2개(흰 표시) — 다리가 앞뒤 입구 양옆
-      var zm = d * 0.2;
-      [-1, 1].forEach(function (sz) { pole(-rx * 0.96, sz * zm, rx * 0.96, sz * zm, 0.018); });
-      // 대각 교차 폴 2개(빨간 표시) + 가운데 가로 폴(620cm)
-      var cx = rx * 0.68, cz = rz * 0.68;
-      pole(-cx, -cz, cx, cz, 0.015); pole(-cx, cz, cx, -cz, 0.015);
-      pole(0, -rz * 0.96, 0, rz * 0.96, 0.015);
-      // 입구 위 짧은 처마 폴(212cm)
+      // 폴 튜브 + 클립
+      var feet = [];
+      poles.forEach(function (pts) {
+        var out = pts.map(function (q) { var L = Math.sqrt(q[0] * q[0] + q[2] * q[2]) || 0.001, k = (L + 0.025) / L; return [q[0] * k, q[1] + 0.02, q[2] * k]; });
+        out.unshift([out[0][0], 0.01, out[0][2]]); out.push([out[out.length - 1][0], 0.01, out[out.length - 1][2]]);
+        g.add(tube(out, 0.017, dark, 140, 6));
+        for (var c = 8; c < out.length - 8; c += 10) { g.add(at(bx(0.032, 0.032, 0.032, dark), out[c][0], out[c][1] + 0.01, out[c][2])); }
+        feet.push(out[0]); feet.push(out[out.length - 1]);
+      });
+      [-1, 1].forEach(function (sz) { var hq = hit(0, 0, sz); g.add(at(cy(0.055, 0.055, 0.03, 12, dark), 0, hq[1], sz * (Math.abs(hq[2]) + 0.05))); });
+      // 입구 위 짧은 처마 폴
       var ex = []; for (var ei = 0; ei <= 10; ei++) { var th3 = -dA * 1.1 + 2.2 * dA * ei / 10, p3 = surf(th3, doorTop + 0.05); ex.push([p3[0] * 1.03, p3[1] + 0.02, p3[2] * 1.03]); }
       g.add(tube(ex, 0.011, dark, 16, 5));
       // 둥근 아래 환기구 (양옆)
       [Math.PI / 2, -Math.PI / 2].forEach(function (thv) {
-        var pv = surf(thv + 0.35, 0.22), n = [pv[0], 0, pv[2]], L = Math.sqrt(n[0] * n[0] + n[2] * n[2]);
+        var pv = surf(thv + 0.45, 0.2), L = Math.sqrt(pv[0] * pv[0] + pv[2] * pv[2]);
         var pos = [pv[0] * (1 + 0.012 / L), pv[1], pv[2] * (1 + 0.012 / L)];
         var vent = new T3.Mesh(new T3.CircleGeometry(0.085, 22), clothMat(tint(pal.cloth, 0.7)));
         vent.position.set(pos[0], pos[1], pos[2]); vent.lookAt(pos[0] * 2, pos[1], pos[2] * 2); g.add(vent);
         var vr = new T3.Mesh(new T3.TorusGeometry(0.085, 0.016, 6, 22), clothMat(tint(pal.cloth, 0.85)));
         vr.position.copy(vent.position); vr.lookAt(pos[0] * 2, pos[1], pos[2] * 2); g.add(vr);
       });
-      // 하단 스커트, 말뚝 고리, 가이라인
+      // 스커트, 말뚝 고리, 가이라인
       g.add(surfMesh(function (u, v) { var p4 = surf(dA + u * (Math.PI * 2 - 2 * dA), 0.004 + v * 0.03); return [p4[0] * 1.004, p4[1], p4[2] * 1.004]; }, 0, 1, 0, 1, 48, 2, [3, 1], clothMat(tint(pal.cloth, 0.75))));
-      var gl = [], feet = [[-rx * 0.96, -zm], [-rx * 0.96, zm], [rx * 0.96, -zm], [rx * 0.96, zm], [-cx, -cz], [cx, cz], [-cx, cz], [cx, -cz], [0, -rz * 0.96], [0, rz * 0.96]];
-      feet.forEach(function (f) {
-        g.add(at(bx(0.05, 0.02, 0.05, dark), f[0], 0.01, f[1]));
-        var y = heightAt(f[0] * 0.7, f[1] * 0.7); gl.push([[f[0] * 0.7, y, f[1] * 0.7], [f[0] * 1.8, 0.02, f[1] * 1.8]]);
-      });
+      var gl = [];
+      feet.forEach(function (f) { g.add(at(bx(0.05, 0.02, 0.05, dark), f[0], 0.01, f[2])); });
+      [-1, 1].forEach(function (sz) { var hq = hit(0, 0, sz); gl.push([[0, hq[1], hq[2]], [0, 0.02, sz * (rz + 1.4)]]); });
+      [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function (c) { var p5 = surf(Math.atan2(c[1], c[0]), 0.62); gl.push([p5, [p5[0] * 2, 0.02, p5[2] * 2]]); });
       guys(g, gl);
     }
 
