@@ -1129,6 +1129,8 @@ body[data-page="c-camp"] .chips .chip[data-kind="region"][data-val="jp"]{display
 html.simfs-open,body.simfs-open{overflow:hidden}
 .simfspal{position:absolute;top:3rem;right:.5rem;bottom:.5rem;width:min(380px,92vw);z-index:5;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.16);display:flex;flex-direction:column;overflow:hidden}
 .simfspal[hidden]{display:none !important}
+.simfsopts{flex:0 0 auto}
+.simfsopts .simtools{margin:0;padding:.35rem .45rem;background:#fff;border:1px solid var(--line);border-radius:10px;font-size:.72rem;max-height:30vh;overflow:auto}
 .simfspalhead{display:flex;align-items:center;justify-content:space-between;padding:.45rem .6rem;border-bottom:1px solid var(--line);font-size:.8rem}
 .simfspal .simpalette{flex:1;max-height:none;overflow:auto;margin:0;border:0;border-radius:0;padding:.5rem}
 </style>
@@ -1231,7 +1233,6 @@ html.simfs-open,body.simfs-open{overflow:hidden}
  <button type="button" class="simbtn" id="simFullBtn" title="캔버스를 화면 가득 열어 배치합니다">전체화면</button>
  <label class="simsnap"><input type="checkbox" id="simSnap" checked> 10cm 스냅</label>
  <button type="button" class="simbtn" id="simTentMove" aria-pressed="false" title="누르면 2D에서 텐트를 눌러 고르거나 끌어 옮길 수 있습니다">텐트선택/이동</button>
- <button type="button" class="simbtn" id="simCapBtn" aria-pressed="false" title="데크에 놓인 텐트·장비의 이름과 크기를 캔버스 아래에 모아 보여줍니다">장비 캡션</button>
  <button type="button" class="simbtn" id="simGroup" aria-pressed="false">묶음 선택</button>
  <button type="button" class="simbtn" id="simSample">예시 배치</button>
  <button type="button" class="simbtn" id="simDock">도킹 예시</button>
@@ -1295,7 +1296,6 @@ html.simfs-open,body.simfs-open{overflow:hidden}
  </label>
  <span class="simbtn" style="pointer-events:none;opacity:.75">끌어서 회전 · 우클릭/Shift 끌기 이동 · 휠/핀치 확대</span>
  </div>
- <div class="simcaps" id="simCaps" hidden></div>
  </div>
  <p class="simreadout" id="simReadout">배치 <b>0</b>개 · 데크 600×500cm</p>
  <div class="simlegend">
@@ -1350,10 +1350,10 @@ html.simfs-open,body.simfs-open{overflow:hidden}
   </span>
   <button type="button" class="simbtn" id="fsDrag" aria-pressed="false">드래그 OFF</button>
   <button type="button" class="simbtn" id="fsMove" aria-pressed="false">텐트선택/이동</button>
-  <button type="button" class="simbtn" id="fsCap" aria-pressed="false">장비 캡션</button>
   <button type="button" class="simbtn" id="fsPalBtn" aria-pressed="false" aria-controls="simFsPal">장비 목록</button>
   <button type="button" class="simbtn danger" id="fsClose" aria-label="전체화면 닫기">✕ 닫기</button>
  </div>
+ <div class="simfsopts" id="simFsOpts"></div>
  <div class="simfsbody" id="simFsBody"></div>
  <aside class="simfspal" id="simFsPal" hidden aria-label="장비 목록(전체화면)"><div class="simfspalhead"><b>장비 목록</b><button type="button" class="simbtn" id="fsPalClose" aria-label="장비 목록 닫기">✕</button></div></aside>
 </div>
@@ -8508,7 +8508,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
 
   var fsWrap = document.getElementById('simFull');
   var fsBody = document.getElementById('simFsBody');
-  var fsHome = null, fsNext = null, fsOpen = false, fsPalHome = null, fsPalNext = null;
+  var fsHome = null, fsNext = null, fsOpen = false, fsPalHome = null, fsPalNext = null, fsOptHome = null, fsOptNext = null;
   function setFsPal(on) {
     var pane = document.getElementById('simFsPal'), b = document.getElementById('fsPalBtn');
     if (pane) { pane.hidden = !on; }
@@ -8553,6 +8553,8 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
     fsBody.appendChild(stageEl);
     var palEl = document.getElementById('simPalette'), fsPal = document.getElementById('simFsPal');
     if (palEl && fsPal && palEl.parentNode !== fsPal) { fsPalHome = palEl.parentNode; fsPalNext = palEl.nextSibling; fsPal.appendChild(palEl); }
+    var optEl = document.getElementById('simTools2'), fsOpts = document.getElementById('simFsOpts');
+    if (optEl && fsOpts && optEl.parentNode !== fsOpts) { fsOptHome = optEl.parentNode; fsOptNext = optEl.nextSibling; fsOpts.appendChild(optEl); }
     fsOpen = true;
     fsButtons();
     if (st.mode === '2d') { fitFs(); }
@@ -8566,6 +8568,8 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
     if (fsHome) { fsHome.insertBefore(stageEl, fsNext); }
     var palEl2 = document.getElementById('simPalette');
     if (palEl2 && fsPalHome) { fsPalHome.insertBefore(palEl2, fsPalNext); }
+    var optEl2 = document.getElementById('simTools2');
+    if (optEl2 && fsOptHome) { fsOptHome.insertBefore(optEl2, fsOptNext); }
     setFsPal(false);
     fsWrap.hidden = true;
     document.body.classList.remove('simfs-open');
