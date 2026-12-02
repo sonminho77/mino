@@ -1232,7 +1232,7 @@ html.simfs-open,body.simfs-open{overflow:hidden}
  <button type="button" id="sim3d" aria-pressed="false">3D 입체</button>
  </span>
  <button type="button" class="simbtn" id="simFullBtn" title="캔버스를 화면 가득 열어 배치합니다">전체화면</button>
- <label class="simsnap"><input type="checkbox" id="simSnap" checked> 10cm 스냅</label>
+ <label class="simsnap"><input type="checkbox" id="simSnap" checked> 5cm 스냅·자석 정렬</label>
  <button type="button" class="simbtn" id="simTentMove" aria-pressed="false" title="누르면 2D에서 텐트를 눌러 고르거나 끌어 옮길 수 있습니다">텐트선택/이동</button>
  <button type="button" class="simbtn" id="simGroup" aria-pressed="false">묶음 선택</button>
  <button type="button" class="simbtn" id="simSample">예시 배치</button>
@@ -6078,7 +6078,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
     if (it.h != null) { return it.h; }
     return c.h || 0;
   }
-  function snapV(v) { return (snapIn && snapIn.checked) ? Math.round(v / 10) * 10 : Math.round(v); }
+  function snapV(v) { return (snapIn && snapIn.checked) ? Math.round(v / 5) * 5 : Math.round(v); }
   function find(id) {
     for (var i = 0; i < st.items.length; i++) { if (st.items[i].id === id) { return st.items[i]; } }
     return null;
@@ -7687,7 +7687,25 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       });
       var sdx = clamp(dx, minDx, maxDx), sdy = clamp(dy, minDy, maxDy);
       if (snapIn && snapIn.checked) {
-        sdx = Math.round(sdx / 10) * 10; sdy = Math.round(sdy / 10) * 10;
+        sdx = Math.round(sdx / 5) * 5; sdy = Math.round(sdy / 5) * 5;
+        /* 자석 정렬 — 다른 장비와 가운데·가장자리가 4cm 안으로 들어오면 딱 맞춘다 (칸 단위로 안 맞는 센터 정렬용) */
+        var ids = drag.starts.map(function (q) { return q.id; }), gx0 = Infinity, gx1 = -Infinity, gy0 = Infinity, gy1 = -Infinity;
+        drag.starts.forEach(function (q) {
+          var it0 = find(q.id); if (!it0) { return; }
+          var z0 = sizeOf(it0);
+          gx0 = Math.min(gx0, q.x); gx1 = Math.max(gx1, q.x + z0.w); gy0 = Math.min(gy0, q.y); gy1 = Math.max(gy1, q.y + z0.d);
+        });
+        var bestX = null, bestY = null, TH = 4;
+        st.items.forEach(function (o) {
+          if (ids.indexOf(o.id) >= 0) { return; }
+          var od = defOf(o); if (!od || od.cat === 'tent') { return; }
+          var oz = sizeOf(o), ox = [o.x, o.x + oz.w / 2, o.x + oz.w], oy = [o.y, o.y + oz.d / 2, o.y + oz.d];
+          var mx = [gx0 + sdx, (gx0 + gx1) / 2 + sdx, gx1 + sdx], my = [gy0 + sdy, (gy0 + gy1) / 2 + sdy, gy1 + sdy];
+          mx.forEach(function (a) { ox.forEach(function (b) { var df = b - a; if (Math.abs(df) <= TH && (bestX === null || Math.abs(df) < Math.abs(bestX))) { bestX = df; } }); });
+          my.forEach(function (a) { oy.forEach(function (b) { var df = b - a; if (Math.abs(df) <= TH && (bestY === null || Math.abs(df) < Math.abs(bestY))) { bestY = df; } }); });
+        });
+        if (bestX !== null) { sdx = clamp(sdx + bestX, minDx, maxDx); }
+        if (bestY !== null) { sdy = clamp(sdy + bestY, minDy, maxDy); }
       }
       drag.starts.forEach(function (s) {
         var it = find(s.id); if (!it) { return; }
