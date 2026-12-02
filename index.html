@@ -3543,11 +3543,75 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       guys(g, gl);
     }
 
+
+    /* ============================================ SNOW PEAK — 리빙쉘(Living Shell) 계열
+       둥근 사각 평면, 네 면이 안쪽으로 기울어진 사다리꼴 벽 + 낮고 둥근 지붕,
+       지붕 X 크로스 폴, 면마다 아치형 문 프레임(롱 Pro는 빨간 프레임)과 큰 문·메쉬창. */
+    function tentLivingShell(g, def, w, d, h) {
+      var isLong = /롱/.test(def.name || '');
+      var cloth = clothMat('#8f7a63'), inner = clothMat('#5a4c3f'), red = clothMat('#a3262b');
+      var alu = MAT.alu || MAT.steel, frameM = isLong ? red : alu;
+      var rx = w / 2, rz = d / 2, n = 8, tw = 0.62;
+      function sp(c, e) { return (c < 0 ? -1 : 1) * Math.pow(Math.abs(c), e); }
+      function surf(th, t) {
+        var r;
+        if (t <= tw) { r = 1 - 0.36 * (t / tw); }
+        else { var u = (t - tw) / (1 - tw); r = 0.64 * Math.pow(Math.max(0, 1 - u), 0.85); }
+        var y = h * (t <= tw ? t : tw + (1 - tw) * Math.sin((t - tw) / (1 - tw) * Math.PI / 2));
+        return [rx * r * sp(Math.cos(th), 2 / n), y, rz * r * sp(Math.sin(th), 2 / n)];
+      }
+      function off(p, k) {
+        var L = Math.sqrt(p[0] * p[0] + p[2] * p[2]) || 0.001, f = (L + k) / L;
+        return [p[0] * f, p[1] + k * 0.5, p[2] * f];
+      }
+      groundsheet(g, w * 0.92, d * 0.92, 0.3);
+      g.add(surfMesh(surf, 0, Math.PI * 2, 0, 1, 72, 26, [4, 2], cloth));
+      var inn = surfMesh(surf, 0, Math.PI * 2, 0.03, 0.98, 40, 14, [3, 2], inner);
+      inn.scale.set(0.985, 0.99, 0.985); g.add(inn);
+      // 지붕 X 크로스 폴 (모서리 → 꼭대기 → 반대 모서리)
+      [Math.PI / 4, 3 * Math.PI / 4].forEach(function (th) {
+        var pts = [], i;
+        for (i = 0; i <= 16; i++) { pts.push(off(surf(th, i / 16 * 0.995), 0.02)); }
+        for (i = 16; i >= 0; i--) { pts.push(off(surf(th + Math.PI, i / 16 * 0.995), 0.02)); }
+        g.add(tube(pts, 0.014, alu, 64, 6));
+      });
+      // 면마다 아치형 문 프레임 + 문/창 패널 (+z 정면은 큰 문 개방)
+      [[Math.PI / 2, 'door'], [0, 'mesh'], [Math.PI, 'mesh'], [-Math.PI / 2, 'mesh']].forEach(function (f) {
+        var thc = f[0], dth = (Math.abs(Math.sin(thc)) > 0.5) ? 0.30 * (rx / Math.max(rx, rz)) + 0.06 : 0.30;
+        var top = 0.74;
+        function arch(sv) { return [thc + (sv - 0.5) * 2 * dth, top * Math.pow(Math.sin(Math.PI * sv), 0.55)]; }
+        var pts = []; for (var i = 0; i <= 24; i++) { var a = arch(i / 24); pts.push(off(surf(a[0], a[1]), 0.022)); }
+        g.add(tube(pts, 0.013, frameM, 48, 6));
+        var m = f[1] === 'door' ? (DOOR === 'tpu' ? MAT.tpu : MAT.dark) : MAT.mesh;
+        g.add(surfMesh(function (u, v) {
+          var th = thc + (u - 0.5) * 2 * dth * 0.86, lim = top * 0.94 * Math.pow(Math.max(0.02, Math.sin(Math.PI * (0.07 + u * 0.86))), 0.55);
+          return off(surf(th, 0.03 + (lim - 0.03) * v), 0.006);
+        }, 0, 1, 0, 1, 16, 10, [1, 1], m));
+      });
+      // 롱 Pro: 앞쪽(+x)으로 빼낸 처마 타프 패널
+      if (isLong) {
+        var ex = Math.min(1.2, w * 0.22);
+        g.add(surfMesh(function (u, v) {
+          var z = (u - 0.5) * d * 0.62, top = surf(0, 0.74);
+          return [top[0] + v * ex, top[1] * (1 - 0.45 * v), z];
+        }, 0, 1, 0, 1, 8, 6, [2, 1], cloth));
+        [-1, 1].forEach(function (sz) { g.add(rod([rx * 0.7 + ex, 0.02, sz * d * 0.31], [rx * 0.7 + ex, h * 0.74 * 0.55, sz * d * 0.31], 0.012, alu)); });
+      }
+      // 하단 스커트 + 가이라인
+      g.add(surfMesh(function (u, v) { return off(surf(u * Math.PI * 2, 0.005 + v * 0.03), 0.004); }, 0, 1, 0, 1, 48, 2, [4, 1], inner));
+      var gl = [];
+      [Math.PI / 4, 3 * Math.PI / 4, 5 * Math.PI / 4, 7 * Math.PI / 4, 0, Math.PI].forEach(function (th) {
+        var a = surf(th, 0.7); gl.push([a, [a[0] * 1.9, 0.02, a[2] * 1.9]]);
+      });
+      guys(g, gl);
+    }
+
     function buildTent(g, def, w, d, h) {
       /* 구조 해석은 2D와 같은 simTentKind를 쓴다 — 각수 → footprint(fp) → 패밀리.
          프로파일 fam이 fp와 어긋나는 모델(캠핑칸 블로우쉘터·버블쉘터·알페르그·커스텀쉘터,
          텐트마크디자인 서커스/판다 등)이 실제 구조대로 세워진다. */
       if (def.brand === '스노우피크' && /^랜드록/.test(def.name || '')) { tentLandlock(g, def, w, d, h); blob(g, w, d); return; }
+      if (def.brand === '스노우피크' && /^리빙쉘/.test(def.name || '')) { tentLivingShell(g, def, w, d, h); blob(g, w, d); return; }
       var kd = (window.simTentKind || simTentKind)(def), k = kd.k;
       if (k === 'poly') { tentPoly(g, def, w, d, h, kd.n || def.sides || 6, def.wall); }
       else if (k === 'dome_square' || k === 'dome_std' || k === 'popup') { tentDomeSquare(g, def, w, d, h); }
