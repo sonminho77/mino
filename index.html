@@ -7256,7 +7256,10 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
        Roadie 24 = 위 스텐 스윙 핸들 / Haul = 뒤 바퀴 + 접이식 손잡이. */
     function buildYetiCooler(g, def, w, d, h) {
       var key = def.key, roadie = /roadie/.test(key), haul = /haul/.test(key);
-      var shell = new T3.MeshStandardMaterial({ color: 0xf1efe8, roughness: 0.62, metalness: 0.02 });
+      /* 예시 사진 색: 툰드라 35·65·105·110 화이트, 45 울트라바이올렛, 75 탄, 홀 레드, 로디 24 다크 차콜 */
+      var shellC = { yeti_tundra45: 0x5a4fd2, yeti_tundra75: 0xcdbf9b, yeti_haul: 0xc41230, yeti_roadie24: 0x3a3532 }[key] || 0xf1efe8;
+      var shell = new T3.MeshStandardMaterial({ color: shellC, roughness: 0.62, metalness: 0.02 });
+      var shellDk = new T3.MeshStandardMaterial({ color: new T3.Color(shellC).multiplyScalar(0.8), roughness: 0.7, metalness: 0.02 });
       var r = Math.min(w, d) * 0.16, lidH = Math.max(0.06, h * 0.17), bodyH = h - lidH - 0.006;
       var body = roundedBox(w, bodyH, d, r, shell, 0.012); body.position.y = 0; g.add(body);
       var lid = roundedBox(w * 1.01, lidH, d * 1.01, r, shell, 0.014); lid.position.y = bodyH + 0.006; g.add(lid);
@@ -7275,8 +7278,12 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       });
       // 전면 무지 배지 플레이트(브랜드 자리 — 글자 없음)
       g.add(at(roundedBox(w * 0.22, h * 0.08, 0.008, 0.01, new T3.MeshStandardMaterial({ color: 0xd8d4c8, roughness: 0.5 }), 0.002), 0, bodyH * 0.6, d / 2 + 0.003));
-      // 몸통 아래 몰드 라인
-      g.add(at(bx(w * 0.96, 0.006, d * 0.96, new T3.MeshStandardMaterial({ color: 0xdcd9cf, roughness: 0.7 })), 0, bodyH * 0.16, 0));
+      // 앞면 아래쪽 큰 오목 패널(툰드라 특유의 넓은 U자 몰드) + 몸통 아래 몰드 라인
+      if (!roadie) {
+        var rp = roundedBox(w * 0.74, bodyH * 0.6, 0.008, 0.035, shellDk, 0.002); rp.position.set(0, bodyH * 0.08, d / 2 + 0.002); g.add(rp);
+        var rp2 = roundedBox(w * 0.7, bodyH * 0.56, 0.008, 0.03, shell, 0.002); rp2.position.set(0, bodyH * 0.1, d / 2 + 0.005); g.add(rp2);
+      }
+      g.add(at(bx(w * 0.96, 0.006, d * 0.96, shellDk), 0, bodyH * 0.16, 0));
       if (roadie) {
         // 스텐 스윙 핸들 (뚜껑 위로 넘어가는 U자)
         [-1, 1].forEach(function (sd) {
@@ -7309,6 +7316,111 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       blob(g, w, d);
     }
 
+    /* ============ 아이스코 냉장고(예시 사진 기준)
+       VL: 무광 검정 바디(VL45 올리브) + 둥근 모서리 범퍼, 뚜껑 바깥은 바디색, 오른쪽 아래 조작부·통풍 그릴, VL75는 뚜껑 2개
+       APL: 브러시드 알루미늄 + 가로 리브 + 크롬 모서리 가드(55는 검정 가드·검정 뚜껑 테), 앞 은색 래치 2개, 오른쪽 아래 압축기 통풍
+       GO20: 둥근 블루그레이 수지 바디, 왼쪽 2/3은 진한 뚜껑, 오른쪽 1/3 윗면은 조작 패널, 앞 오른쪽 통풍 그릴 */
+    function buildIceco(g, def, w, d, h) {
+      var k = def.key, vl = /ic_vl/.test(k), apl = /ic_apl/.test(k), go = /ic_go/.test(k);
+      var bodyC = k === 'ic_vl45' ? 0x5d6a55 : (go ? 0x6a7c8f : 0x1b1c1e);
+      var body = apl ? new T3.MeshStandardMaterial({ map: brushedTex(), color: 0xc9ced1, metalness: 0.85, roughness: 0.3 }) : new T3.MeshStandardMaterial({ color: bodyC, roughness: go ? 0.45 : 0.6, metalness: go ? 0.1 : 0.15 });
+      var dark = new T3.MeshStandardMaterial({ color: 0x141516, roughness: 0.55, metalness: 0.2 });
+      var guard = apl ? (/55/.test(k) ? dark : new T3.MeshStandardMaterial({ color: 0xe4e7e9, metalness: 0.95, roughness: 0.15 })) : dark;
+      var r = Math.min(w, d) * (go ? 0.14 : 0.05), lidH = h * 0.14, bodyH = h - lidH;
+      g.add(roundedBox(w, bodyH, d, r, body, 0.006));
+      // 뚜껑(VL75는 가운데서 둘로 나뉨)
+      var lidM = go ? new T3.MeshStandardMaterial({ color: 0x3f4c59, roughness: 0.45, metalness: 0.1 }) : body;
+      if (go) {
+        var lw = w * 0.64; var L1 = roundedBox(lw, lidH, d * 0.98, r * 0.6, lidM, 0.006); L1.position.set(-w / 2 + lw / 2 + 0.005, bodyH, 0); g.add(L1);
+        var P = roundedBox(w - lw - 0.02, lidH * 0.9, d * 0.98, r * 0.6, body, 0.006); P.position.set(w / 2 - (w - lw - 0.02) / 2 - 0.005, bodyH, 0); g.add(P);
+        g.add(at(bx((w - lw) * 0.6, 0.004, d * 0.3, MAT.black), w / 2 - (w - lw) / 2, bodyH + lidH * 0.9 + 0.002, 0));          // 조작 패널
+        g.add(at(bx(w * 1.004, 0.016, d * 1.004, MAT.blackSoft), 0, bodyH - 0.004, 0));                                         // 앞 어두운 띠
+        for (var gi = 0; gi < 7; gi++) { g.add(at(bx(0.006, bodyH * 0.4, 0.004, MAT.black), w * 0.22 + gi * 0.018, bodyH * 0.32, d / 2 + 0.002)); }
+        [-1].forEach(function (sx) { g.add(at(bx(0.006, 0.035, d * 0.3, MAT.black), sx * (w / 2 + 0.002), bodyH * 0.62, 0)); });
+      } else if (/vl75/.test(k)) {
+        [-1, 1].forEach(function (sx) { var L = roundedBox(w * 0.495, lidH, d, r, lidM, 0.006); L.position.set(sx * w * 0.2525, bodyH, 0); g.add(L); });
+      } else {
+        var L0 = roundedBox(w, lidH, d, r, lidM, 0.006); L0.position.y = bodyH; g.add(L0);
+      }
+      g.add(at(bx(w * 1.006, 0.008, d * 1.006, MAT.rubber), 0, bodyH + 0.002, 0));       // 개스킷 라인
+      if (!go) {
+        // 네 모서리 세로 가드 + 위·아래 모서리 캡
+        [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (c) {
+          g.add(at(roundedBox(0.05, h * 1.005, 0.05, 0.012, guard, 0.002), c[0] * (w / 2 - 0.02), 0, c[1] * (d / 2 - 0.02)));
+        });
+        g.add(at(bx(w * 1.01, 0.022, d * 1.01, dark), 0, 0.011, 0));                     // 바닥 범퍼
+        // 오른쪽 아래 압축기 통풍 그릴(앞·옆) + 조작부
+        for (var vi = 0; vi < 8; vi++) { g.add(at(bx(0.004, bodyH * 0.3, 0.006, MAT.black), w / 2 - 0.05 - vi * 0.014, bodyH * 0.2, d / 2 + 0.002)); }
+        for (var vj = 0; vj < 6; vj++) { g.add(at(bx(0.004, 0.006, d * 0.5, MAT.black), w / 2 + 0.002, bodyH * (0.12 + vj * 0.045), 0)); }
+        g.add(at(bx(0.11, 0.05, 0.006, MAT.black), w / 2 - 0.12, bodyH * 0.5, d / 2 + 0.004));
+        g.add(at(bx(0.06, 0.018, 0.003, new T3.MeshBasicMaterial({ color: 0x7dd3fc })), w / 2 - 0.12, bodyH * 0.52, d / 2 + 0.008));
+        // 옆 손잡이(검정 들어올림 손잡이)
+        [-1, 1].forEach(function (sx) { g.add(at(roundedBox(0.03, 0.05, d * 0.32, 0.01, dark, 0.002), sx * (w / 2 + 0.012), bodyH * 0.72, 0)); });
+      }
+      if (apl) {
+        // 가로 리브(엠보) + 앞 은색 래치 2개
+        for (var ri = 0; ri < 5; ri++) {
+          var yy = bodyH * (0.22 + ri * 0.13);
+          var ribM = new T3.MeshStandardMaterial({ map: brushedTex(), color: 0x8e959a, metalness: 0.9, roughness: 0.28 });
+          g.add(at(roundedBox(w * 0.84, 0.012, 0.01, 0.004, ribM, 0.001), -w * 0.03, yy, d / 2 + 0.003));
+          g.add(at(roundedBox(0.01, 0.012, d * 0.78, 0.004, ribM, 0.001), -w / 2 - 0.003, yy, 0));
+        }
+        [-1, 1].forEach(function (sx) {
+          g.add(at(bx(0.05, 0.07, 0.012, MAT.steel), sx * w * 0.28, bodyH - 0.02, d / 2 + 0.008));
+          g.add(at(bx(0.06, 0.012, 0.014, MAT.steel), sx * w * 0.28, bodyH + lidH * 0.4, d / 2 + 0.006));
+        });
+      }
+      blob(g, w, d);
+    }
+
+    /* 소프트 쿨러(예티 호퍼 플립·밤켈): 위로 갈수록 살짝 좁아지는 말랑한 몸통, 윗면 둘레 방수 지퍼,
+       위 손잡이 스트랩, 양옆 어깨끈 고리, 앞면 세로 히치포인트 웨빙(호퍼) / 가로 지퍼 포켓(밤켈) */
+    function buildSoftCooler(g, def, w, d, h) {
+      var k = def.key, hop = /yeti_flip/.test(k);
+      var col = { yeti_flip18: '#4b4e51', yeti_flip12: '#d9d1c1', bamkel_24: '#b4895f', bamkel_36: '#5d6061' }[k] || '#555';
+      var fm = new T3.MeshStandardMaterial({ map: fabricTex(col, 'tc'), roughness: 0.85, metalness: 0.02, side: T3.DoubleSide });
+      var web = new T3.MeshStandardMaterial({ color: hop ? 0x2b2d2f : 0x151617, roughness: 0.9 });
+      var taper = 0.86, rr = Math.min(w, d) * 0.12;
+      function S(u, v) {    // u: 둘레 각, v: 0 바닥 → 1 윗면
+        var k2 = 1 - (1 - taper) * v, c = Math.cos(u), s = Math.sin(u), e = 0.18;
+        var x = (c < 0 ? -1 : 1) * Math.pow(Math.abs(c), e) * w / 2 * k2, z = (s < 0 ? -1 : 1) * Math.pow(Math.abs(s), e) * d / 2 * k2;
+        var bulge = 1 + 0.025 * Math.sin(Math.PI * v);
+        return [x * bulge, h * 0.94 * v, z * bulge];
+      }
+      g.add(surfMesh(S, 0, Math.PI * 2, 0, 1, 64, 12, [3, 2], fm));
+      // 윗면(살짝 볼록) + 바닥
+      g.add(surfMesh(function (u, v) { var p = S(u, 1); return [p[0] * (1 - v), h * 0.94 + 0.02 * Math.sin(Math.PI * (1 - v) * 0.5) * v, p[2] * (1 - v)]; }, 0, Math.PI * 2, 0, 1, 48, 4, [2, 2], fm));
+      g.add(surfMesh(function (u, v) { var p = S(u, 0); return [p[0] * (1 - v), 0.004, p[2] * (1 - v)]; }, 0, Math.PI * 2, 0, 1, 32, 2, [1, 1], web));
+      // 윗면 둘레 지퍼(앞쪽 U자)
+      var zp = []; for (var zi = 0; zi <= 40; zi++) { var u = Math.PI * 0.05 + Math.PI * 0.9 * zi / 40, p = S(u, 1); zp.push([p[0] * 0.9, h * 0.945 + 0.006, p[2] * 0.9]); }
+      g.add(tube(zp, 0.006, MAT.black, 60, 5));
+      // 위 손잡이 스트랩(앞·뒤로 넘어가는 아치)
+      var hz = d * 0.36 * taper, ht = h * 0.94;
+      [-1, 1].forEach(function (sx) {
+        if (!hop && sx < 0) { return; }
+        var x0 = hop ? sx * w * 0.08 : 0;
+        g.add(tube([[x0 - 0.05, ht, -hz], [x0 - 0.05, ht + 0.07, -hz * 0.3], [x0 - 0.05, ht + 0.07, hz * 0.3], [x0 - 0.05, ht, hz]].map(function (q) { return [q[0] + (hop ? 0.05 : 0), q[1], q[2]]; }), 0.011, web, 24, 6));
+      });
+      if (!hop) {   // 밤켈: 양쪽 가로 손잡이 2개
+        [-1, 1].forEach(function (sz) { g.add(tube([[-w * 0.25, ht, sz * hz * 0.55], [-w * 0.15, ht + 0.06, sz * hz * 0.55], [w * 0.15, ht + 0.06, sz * hz * 0.55], [w * 0.25, ht, sz * hz * 0.55]], 0.01, web, 24, 6)); });
+      }
+      // 양옆 어깨끈 고리
+      [-1, 1].forEach(function (sx) { var p = S(sx > 0 ? 0 : Math.PI, 0.86); g.add(at(bx(0.012, 0.05, 0.04, web), p[0] + sx * 0.006, p[1], 0)); });
+      if (hop) {
+        // 앞면 세로 히치포인트 웨빙 2줄(가로 띠 칸) + 옆면도
+        [-1, 1].forEach(function (sx) {
+          for (var wi = 0; wi < 4; wi++) { var v = 0.3 + wi * 0.13, p = S(Math.PI / 2, v); g.add(at(bx(0.06, 0.018, 0.006, web), sx * w * 0.24 * (1 - (1 - taper) * v), p[1], p[2] + 0.004)); }
+        });
+        var bp = S(Math.PI / 2, 0.12); g.add(at(bx(w * 0.18, h * 0.07, 0.004, new T3.MeshStandardMaterial({ color: 0x9a9da0, roughness: 0.6 })), 0, bp[1], bp[2] + 0.003));
+      } else {
+        // 밤켈: 앞 가로 지퍼 포켓 + 무지 패치
+        var pv = 0.5, pp = S(Math.PI / 2, pv);
+        g.add(at(bx(w * 0.62, 0.008, 0.006, MAT.black), 0, pp[1] + h * 0.12, pp[2] + 0.004));
+        g.add(at(bx(w * 0.22, h * 0.05, 0.004, web), 0, pp[1] + h * 0.22, pp[2] + 0.002));
+      }
+      blob(g, w, d);
+    }
+
     function buildCooler(g, def, w, d, h, isCooler) {
       var key = def.key, brand = def.brand;
       var soft = /yeti_flip|bamkel/.test(key);
@@ -7317,6 +7429,8 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       var icApl = /^ic_/.test(key) || /아이스코/.test(brand);           // 아이스코는 전 모델 알루미늄 바디
       var yetiHard = /^yeti_(tundra|roadie|haul)/.test(key);
       if (yetiHard) { buildYetiCooler(g, def, w, d, h); return; }
+      if (/^ic_/.test(key)) { buildIceco(g, def, w, d, h); return; }
+      if (soft) { buildSoftCooler(g, def, w, d, h); return; }
       if (/^sch_igt_stenbox|^sch_fold_basket/.test(key)) {              // 샤흐라자드 IGT 스텐박스·메쉬 바스켓 — 위가 열린 얇은 스텐 상자
         var basket = /basket/.test(key), sm = basket ? MAT.perf : new T3.MeshStandardMaterial({ map: brushedTex(), color: 0xc9ced1, metalness: 0.85, roughness: 0.3 });
         g.add(at(bx(w, 0.004, d, sm), 0, 0.002, 0));
