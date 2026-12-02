@@ -7407,14 +7407,14 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
     var out = { front: 0, back: 0, F: [], B: [], list: [] }, c = defOf(it);
     if (!c || !isIgtSlide(c)) { return out; }
     var cap = slideCap(c);
-    var seenZ = false;
     slideCodes(it && it.sl).forEach(function (code) {
       var side = code.charAt(0), k = code.charAt(1);
-      if (k === 'z') {
-        if (c.key !== 'igt4' || seenZ) { return; }
-        seenZ = true;
-      }
       var box = side === 'f' ? out.F : out.B;
+      if (box.indexOf('z') >= 0) { return; }                       // 라운지가 있는 면은 그 한 장으로 끝(4유닛 폭을 다 씀)
+      if (k === 'z') {
+        if (c.key !== 'igt4' || box.length) { return; }            // 라운지: 4유닛만, 면마다 1장(앞 1 · 뒤 1)
+        box.push(k); out.list.push(code); return;
+      }
       if (box.length < cap) { box.push(k); out.list.push(code); }
     });
     out.F.forEach(function (k) { out.front = Math.max(out.front, SLIDES[k].d); });
@@ -8919,10 +8919,10 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         var curS = slideInfo(itS), cap = slideCap(dS);
         var sideBox = slideSide === 'f' ? curS.F : curS.B, full = sideBox.length >= cap;
         slBox.querySelectorAll('[data-slside]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-slside') === slideSide); });
-        var anyHasZ = curS.list.some(function (cd) { return cd.charAt(1) === 'z'; });
+        var sideZ = sideBox.indexOf('z') >= 0;
         slBox.querySelectorAll('[data-sl]').forEach(function (b) {
           var k = b.getAttribute('data-sl');
-          b.disabled = k === '-' ? !sideBox.length : (full || (k === 'z' && (dS.key !== 'igt4' || anyHasZ)));
+          b.disabled = k === '-' ? !sideBox.length : (full || sideZ || (k === 'z' && (dS.key !== 'igt4' || sideBox.length > 0)));
         });
         var zb = document.getElementById('simSlideZ'); if (zb) { zb.hidden = dS.key !== 'igt4'; }
         var inf = document.getElementById('simSlideInfo');
@@ -9978,8 +9978,8 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         var last = cur.lastIndexOf(mine[mine.length - 1]);
         cur.splice(last, 1);
       } else {
-        var anyHasZ = cur.some(function (cd) { return cd.charAt(1) === 'z'; });
-        if (mine.length < slideCap(dd) && (k !== 'z' || (dd.key === 'igt4' && !anyHasZ))) { cur.push(slideSide + k); }
+        var mineZ = mine.some(function (cd) { return cd.charAt(1) === 'z'; });
+        if (!mineZ && mine.length < slideCap(dd) && (k !== 'z' || (dd.key === 'igt4' && !mine.length))) { cur.push(slideSide + k); }
       }
       it.sl = cur;
       var nw = sizeOf(it);
