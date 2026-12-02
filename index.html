@@ -6717,7 +6717,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       var sw = portable ? w : w * 0.98, sd = Math.max(d * 0.06, 0.03);
       var sy = portable ? h / 2 : h - screenH / 2;
       // 화면 본체 (얇은 베젤 + 발광 패널 + 후면 하우징)
-      var body = roundedBox(sw, screenH, sd, 0.012, MAT.blackSoft, 0.004);
+      var body = roundedBox(sw, screenH, sd, 0.012, (lg || sam) ? MAT.ivory : MAT.blackSoft, 0.004);   // 스탠바이미·무빙스타일은 흰 바디
       body.position.set(0, sy, 0);
       g.add(body);
       var scr = new T3.Mesh(new T3.PlaneGeometry(sw * 0.955, screenH * 0.9), MAT.screen);
@@ -6743,18 +6743,16 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       } else if (lg) {
         // 스탠바이미 무빙 스탠드 — 굵은 기둥 + 넓은 바닥 + 손잡이
         var colH = h - screenH % 1;
-        g.add(at(bx(0.05, h - screenH * 0.02, 0.05, MAT.ivoryDark), 0, (h - screenH * 0.02) / 2, -sd * 0.3));
-        g.add(at(bx(w * 0.62, 0.02, d * 0.5, MAT.steelDim), 0, 0.012, d * 0.02));
-        [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (c) {
-          g.add(at(cy(0.016, 0.018, 0.014, 8, MAT.rubber), c[0] * w * 0.27, 0.007, d * 0.02 + c[1] * d * 0.2));
-        });
+        g.add(at(cy(0.022, 0.026, h - screenH * 0.6, 16, MAT.ivory), 0, (h - screenH * 0.6) / 2, -sd * 0.3));            // 흰 원기둥
+        g.add(at(cy(Math.min(w, d) * 0.42, Math.min(w, d) * 0.44, 0.05, 40, MAT.ivory), 0, 0.025, 0)); // 둥근 흰 받침(바퀴 내장)
+        g.add(at(cy(Math.min(w, d) * 0.43, Math.min(w, d) * 0.43, 0.004, 40, MAT.ivoryDark), 0, 0.05, 0));
         // 배터리·포터백 힌트
         g.add(at(bx(w * 0.12, screenH * 0.28, 0.024, MAT.blackSoft), -w * 0.4, sy - screenH * 0.1, -sd / 2 - 0.014));
         g.add(rod([-w * 0.1, sy - screenH * 0.55, -sd * 0.4], [w * 0.1, sy - screenH * 0.55, -sd * 0.4], 0.008, MAT.steelDark));
       } else if (sam) {
         // 무빙스타일 — 원형 베이스 + 기둥 + 캐스터
-        g.add(at(cy(d * 0.42, d * 0.42, 0.02, 24, MAT.steelDim), 0, 0.012, 0));
-        g.add(at(cy(0.028, 0.03, h - screenH * 0.55, 12, MAT.steelDark), 0, (h - screenH * 0.55) / 2, 0));
+        g.add(at(cy(Math.max(d * 0.48, 0.2), Math.max(d * 0.5, 0.21), 0.045, 36, MAT.ivory), 0, 0.0225, 0));
+        g.add(at(cy(0.024, 0.028, h - screenH * 0.55, 14, MAT.ivory), 0, (h - screenH * 0.55) / 2, 0));
         for (var wi = 0; wi < 4; wi++) {
           var wa = Math.PI / 4 + wi * Math.PI / 2;
           var cw = cy(0.022, 0.022, 0.02, 10, MAT.rubber);
