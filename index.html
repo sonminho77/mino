@@ -1273,6 +1273,7 @@ html.simfs-open,body.simfs-open{overflow:hidden}
  <button type="button" class="simbtn" id="simSave">세팅 저장</button>
  <select id="simSaved" aria-label="저장한 세팅"></select>
  <button type="button" class="simbtn" id="simLoad">불러오기</button>
+ <button type="button" class="simbtn" id="simOverwrite" title="고른 저장 세팅을 지금 배치로 덮어씁니다">덮어쓰기</button>
  <button type="button" class="simbtn danger" id="simSavedDel">저장 삭제</button>
  <button type="button" class="simbtn" id="simShot">세팅 사진 저장</button>
  </div>
@@ -8978,11 +8979,32 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       var nm = window.prompt('세팅 이름', defaultName());
       if (nm === null) { return; }
       nm = (nm || '').trim() || defaultName();
-      var list2 = readSaves();
+      var list2 = readSaves(), same = -1;
+      list2.forEach(function (x, i) { if (same < 0 && x.name === nm) { same = i; } });
+      if (same >= 0) {
+        if (!window.confirm('"' + nm + '" 이름의 세팅이 이미 있습니다. 덮어쓸까요?\n(취소하면 새로 하나 더 저장합니다)')) { same = -1; }
+        else { list2.splice(same, 1); }
+      }
       list2.unshift(snapshot(nm));
       writeSaves(list2.slice(0, 30));
       fillSaved();
       if (saveSel) { saveSel.value = '0'; }
+    });
+  }
+  var owBtn = document.getElementById('simOverwrite');
+  if (owBtn) {
+    owBtn.addEventListener('click', function () {
+      var list2 = readSaves();
+      var i = parseInt(saveSel && saveSel.value, 10) || 0;
+      if (!list2[i]) { window.alert('덮어쓸 저장 세팅이 없습니다. 먼저 "세팅 저장"을 눌러 주세요.'); return; }
+      var nm = list2[i].name;
+      if (!window.confirm('"' + nm + '"을(를) 지금 배치로 덮어쓸까요?')) { return; }
+      list2.splice(i, 1);
+      list2.unshift(snapshot(nm));
+      writeSaves(list2);
+      fillSaved();
+      if (saveSel) { saveSel.value = '0'; }
+      owBtn.textContent = '덮어씀'; setTimeout(function () { owBtn.textContent = '덮어쓰기'; }, 1500);
     });
   }
   var loadBtn = document.getElementById('simLoad');
