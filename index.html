@@ -4172,7 +4172,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
        직사각 이너(욕조형 바닥색) 위로 X 허브 폴 + 짧은 브로우 폴, 플라이는 긴 옆면(±z)으로 전실이 뾰족하게 나가고
        +z 전실 문 한쪽을 말아 올려 이너가 보인다. o.vaxis='x'면 전실이 끝면(터널형 틴드하임). */
     function tentMSR(g, def, w, d, h, o) {
-      var fly = clothMat(o.fly), floor = clothMat(o.floor), innerM = clothMat(o.inner || '#e4e6e3');
+      var fly = clothMat(o.fly), fly2 = o.fly2 ? clothMat(o.fly2) : null, floor = clothMat(o.floor), innerM = clothMat(o.inner || '#e4e6e3');
       var poleM = MAT.alu || MAT.steel, tipM = clothMat(o.tip || '#b3262e');
       var vx = o.vaxis === 'x';
       var rx = w / 2, rz = d / 2;
@@ -4199,7 +4199,8 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       // 플라이: 지붕 전체 + 전실 스커트(앞 +z 전실은 문 한쪽이 말려 열림)
       g.add(surfMesh(roof, -Math.PI, Math.PI, 0, 1, 120, 20, [4, 2], fly));
       var openA = vx ? [-0.6, 0.0] : [Math.PI / 2 - 1.2, Math.PI / 2 + 0.05];   // 열린 구간(각도)
-      function skirtPart(a0, a1) { g.add(surfMesh(skirt, a0, a1, 0, 1, Math.max(4, Math.round((a1 - a0) * 30)), 6, [2, 1], fly)); }
+      function skirtPart(a0, a1) { g.add(surfMesh(skirt, a0, a1, 0, 1, Math.max(4, Math.round((a1 - a0) * 30)), 6, [2, 1], fly2 || fly)); }
+      if (o.band) { g.add(surfMesh(function (u, v) { var q = roof(u, 1 - v * 0.0); var b0 = bodyR(u); return P(u, b0 * 1.004, eave(u) + v * h * 0.12 * (1 - lobe(u))); }, -Math.PI, Math.PI, 0, 1, 80, 2, [3, 1], clothMat(o.band))); }
       skirtPart(-Math.PI, openA[0]); skirtPart(openA[1], Math.PI);
       // 말아 올린 문 롤
       var rp = []; for (var k = 0; k <= 10; k++) { var th = openA[1] - 0.02, q = skirt(th, k / 10); rp.push([q[0], q[1] + 0.01, q[2]]); }
@@ -4284,8 +4285,8 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
     }
 
     /* MSR 프론트 레인지(4면 피라미드 타프, 가운데 폴 1개) · 트루하이커 메쉬하우스(트레킹폴 반피라미드 메쉬) */
-    function tentMSRPyramid(g, def, w, d, h, mesh) {
-      var fly = mesh ? MAT.mesh : clothMat('#e9581f'), floorM = clothMat('#a8243a'), poleM = MAT.alu || MAT.steel;
+    function tentMSRPyramid(g, def, w, d, h, mesh, col) {
+      var fly = mesh ? MAT.mesh : clothMat(col || '#e9581f'), floorM = clothMat('#a8243a'), poleM = MAT.alu || MAT.steel;
       var hx = w / 2, hz = d / 2, lift = mesh ? 0.0 : 0.14;
       var apex = mesh ? [hx * 0.35, h, 0] : [0, h, 0];
       var cs = [[hx, hz], [-hx, hz], [-hx, -hz], [hx, -hz]];
@@ -4311,6 +4312,96 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       cs.forEach(function (c) { g.add(at(cy(0.01, 0.01, 0.08, 6, floorM), c[0], 0.03, c[1])); });
       var gl = []; [[hx, 0], [-hx, 0], [0, hz], [0, -hz]].forEach(function (p) { gl.push([[p[0] * 0.6, h * 0.45, p[1] * 0.6], [p[0] * 1.6, 0.02, p[1] * 1.6]]); });
       guys(g, gl);
+    }
+
+    /* 시에라디자인 — 예시 사진 색·구조. X 허브 폴 돔(플라이 + 양옆 전실)은 MSR 돔 함수에 색만 바꿔 쓰고,
+       fly2 = 전실 패널(투톤) 색. 노마드·타버나시는 벽이 선 가족형(box), 스타플라이트는 트레킹폴 피라미드,
+       클립 플래시라이트는 앞이 높은 후프 1개 + 뒤로 낮아지는 꼬리(앞 높고 뒤 낮은 원폴 터널) */
+    function sdOpts(n) {
+      var M = [
+        [/스타플라이트/, { pyr: '#e8b320' }],
+        [/클립 플래시라이트/, { clip: ['#3d9fd6', '#cfd2d2'] }],
+        [/하프돔 2/, { fly: '#22a2b4', fly2: '#1f93a4', floor: '#5c6166' }],
+        [/하프돔 4/, { fly: '#5e6267', fly2: '#53575c', floor: '#3f4247', box: true, vest: 0.16, eave: 0.32 }],
+        [/미티어 라이트 2P/, { fly: '#f1c22d', fly2: '#4a6c9e', floor: '#3f4a5c' }],
+        [/미티어 라이트/, { fly: '#f39a22', fly2: '#d7781a', floor: '#2f3236' }],
+        [/미티어/, { fly: '#c8cebd', fly2: '#e1e2dd', floor: '#3a3c3e' }],
+        [/풀문/, { fly: '#58a6d0', fly2: '#4a98c4', floor: '#2f4b5e' }],
+        [/하프문/, { fly: '#f1c22d', fly2: '#4a6c9e', floor: '#3f4a5c' }],
+        [/노마드/, { fly: '#c9cfbe', fly2: '#e4e4df', floor: '#3a3c3e', box: true, vest: 0.12, eave: 0.3 }],
+        [/타버나시/, { fly: '#e6e6e1', fly2: '#7d8968', floor: '#55603f', box: true, vest: 0.12, eave: 0.34, band: '#7d8968' }],
+        [/로스트 코스트/, { fly: '#c8cebd', fly2: '#e4e5e0', floor: '#3a3c3e' }]
+      ];
+      for (var i = 0; i < M.length; i++) { if (M[i][0].test(n)) { var o = {}; for (var k in M[i][1]) { o[k] = M[i][1][k]; } o.tip = '#d8c23a'; return o; } }
+      return null;
+    }
+    function tentSDClip(g, def, w, d, h, cols) {
+      /* 클립 플래시라이트: 앞쪽(+x 0.32 지점)에 가로 후프 폴 1개가 가장 높고, 원단은 뒤쪽 바닥 끝까지 팽팽하게 내려간다.
+         앞은 짧게 경사져 팩으로 당긴다. 위쪽 회색 패널 + 아래 파랑 */
+      var hx = w / 2, rz = d / 2, xh = hx * 0.36;
+      var top = clothMat(cols[1]), side = clothMat(cols[0]), poleM = MAT.alu || MAT.steel;
+      function hoop(t) { return [xh, h * Math.pow(Math.sin(t), 0.8), rz * 0.92 * Math.cos(t)]; }
+      function S(u, t) {   // u: 0 뒤 끝 → 1 앞 끝 (x), t: 단면 각
+        var p = hoop(t), x, y, z;
+        if (u < 0.78) { var f = u / 0.78; x = -hx + (xh + hx) * f; y = p[1] * Math.pow(f, 1.15) * (1 - 0.04 * Math.sin(Math.PI * f)); z = p[2] * (0.62 + 0.38 * f); }
+        else { var f2 = (u - 0.78) / 0.22; x = xh + (hx - xh) * f2; y = p[1] * (1 - f2); z = p[2] * (1 - 0.35 * f2); }
+        return [x, y, z];
+      }
+      groundsheet(g, w * 0.8, d * 0.85, 0.05);
+      g.add(surfMesh(function (u, v) { return S(u, v * Math.PI); }, 0, 1, 0, 1, 40, 20, [3, 2], side));
+      g.add(surfMesh(function (u, v) { var p = S(u, Math.PI * (0.32 + 0.36 * v)); return [p[0], p[1] + 0.004, p[2]]; }, 0.05, 0.95, 0, 1, 30, 8, [2, 1], top));
+      var hp = []; for (var k = 0; k <= 24; k++) { var q = hoop(Math.PI * k / 24); hp.push([q[0], q[1] + 0.012, q[2] * 1.01]); } g.add(tube(hp, 0.008, poleM, 30, 5));
+      guys(g, [[[-hx, 0.05, 0], [-hx - 0.6, 0.02, 0]], [[hx, 0.05, 0], [hx + 0.6, 0.02, 0]], [hoop(Math.PI / 2), [xh, 0.02, rz + 0.9]], [hoop(Math.PI / 2), [xh, 0.02, -rz - 0.9]]]);
+    }
+
+    /* 내셔널지오그래픽 캐빈하우스 — 스틸 프레임 면(TC) 캐빈: 아래로 살짝 벌어진 세로벽(탄) + 갈색 밑단,
+       올리브 박공 지붕(능선 = 긴 쪽), 앞(+z) 긴 면에 큰 메쉬 창·문, 앞 처마에서 이어지는 타프 어닝(세운 폴 2~3개 + 가이라인).
+       EX는 어닝이 더 길고 넓다, 코티지는 폭이 좁다 */
+    function tentNGCabin(g, def, w, d, h) {
+      var n = def.name || '', ex = /EX/.test(n);
+      var wall = clothMat('#cbb08a', 'tc'), wallDk = clothMat('#8c6c4e', 'tc'), roof = clothMat('#7d7b55', 'tc'), band = clothMat('#5b5a45', 'tc');
+      var awn = clothMat(ex ? '#c27b3c' : '#d9c5a3', 'tc'), poleM = MAT.steelDark, steel = MAT.steel;
+      var hx = w / 2, rz = d / 2, eave = h * 0.62, flare = 0.12;
+      function q4(a, b, c, e, m) { return surfMesh(function (u, v) { var p0 = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u], p1 = [e[0] + (c[0] - e[0]) * u, e[1] + (c[1] - e[1]) * u, e[2] + (c[2] - e[2]) * u]; return [p0[0] + (p1[0] - p0[0]) * v, p0[1] + (p1[1] - p0[1]) * v, p0[2] + (p1[2] - p0[2]) * v]; }, 0, 1, 0, 1, 4, 4, [1, 1], m); }
+      // 벽: 바닥은 바깥으로 벌어짐(flare), 처마에서 수직에 가깝게
+      var B = function (sx, sz) { return [sx * hx, 0, sz * rz]; }, T = function (sx, sz) { return [sx * (hx - flare), eave, sz * (rz - flare)]; };
+      var cs = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
+      for (var i = 0; i < 4; i++) {
+        var a = cs[i], b = cs[(i + 1) % 4];
+        var A0 = B(a[0], a[1]), B0 = B(b[0], b[1]), A1 = T(a[0], a[1]), B1 = T(b[0], b[1]);
+        var bh = 0.14, f = bh / eave;
+        var Am = [A0[0] + (A1[0] - A0[0]) * f, bh, A0[2] + (A1[2] - A0[2]) * f], Bm = [B0[0] + (B1[0] - B0[0]) * f, bh, B0[2] + (B1[2] - B0[2]) * f];
+        g.add(q4(A0, B0, Bm, Am, band));
+        g.add(q4(Am, Bm, B1, A1, wall));
+      }
+      // 박공 지붕 (능선은 x 방향, 처마가 벽 밖으로 조금 나온다)
+      var ov = 0.12, R1 = [-(hx - flare) - ov * 0.5, h, 0], R2 = [(hx - flare) + ov * 0.5, h, 0];
+      [1, -1].forEach(function (sz) {
+        var E1 = [-(hx - flare) - ov * 0.5, eave - 0.05, sz * (rz - flare + ov)], E2 = [(hx - flare) + ov * 0.5, eave - 0.05, sz * (rz - flare + ov)];
+        g.add(q4(E1, E2, R2, R1, roof));
+      });
+      [1, -1].forEach(function (sx) { var x = sx * (hx - flare); g.add(q4([x, eave, -(rz - flare)], [x, eave, rz - flare], [x, h, 0], [x, h, 0], wall)); });
+      // 앞면(+z) 큰 창 3칸(가운데 문) — 어두운 메쉬 + 갈색 말아올린 플랩
+      var zf = rz - flare * 0.5 + 0.01;
+      [-0.62, 0, 0.62].forEach(function (fx, k) {
+        var cx = fx * hx * 0.62, ww = hx * 0.34, y0 = k === 1 ? 0.15 : eave * 0.32, y1 = eave * 0.9;
+        g.add(at(bx(ww, y1 - y0, 0.006, MAT.mesh), cx, (y0 + y1) / 2, zf + 0.012));
+        g.add(at(cy(0.04, 0.04, ww, 12, wallDk).rotateZ(Math.PI / 2), cx, y1 + 0.03, zf + 0.04));
+      });
+      // 옆·뒤 창
+      [1, -1].forEach(function (sx) { g.add(at(bx(0.006, eave * 0.42, rz * 0.6, wallDk), sx * (hx - flare * 0.5 + 0.01), eave * 0.55, 0)); });
+      // 어닝: 앞 처마 → 앞으로 펼친 타프, 앞끝은 세운 폴(높이 ~1.9m)
+      var AL = ex ? 2.8 : 2.2, aw = ex ? hx * 2.3 : hx * 1.7, ay = eave - 0.05, fy = Math.min(eave + 0.1, 1.95);
+      g.add(surfMesh(function (u, v) { var x = -aw / 2 + aw * u, z = rz - flare + ov + AL * v, sag = 0.06 * Math.sin(Math.PI * u) * Math.sin(Math.PI * v); return [x, ay + (fy - ay) * v - sag, z]; }, 0, 1, 0, 1, 12, 8, [3, 2], awn));
+      var np = ex ? 3 : 2;
+      for (var pi = 0; pi < np; pi++) {
+        var px = -aw / 2 + aw * pi / (np - 1), pz = rz - flare + ov + AL;
+        g.add(rod([px, 0, pz], [px, fy + 0.08, pz], 0.014, steel));
+        guys(g, [[[px, fy + 0.06, pz], [px * 1.25, 0.02, pz + 1.2]]]);
+      }
+      // 처마 아래 스틸 프레임 일부(문틀 기둥)
+      [-1, 1].forEach(function (sx) { g.add(rod([sx * (hx - flare) * 0.3, 0, zf + 0.02], [sx * (hx - flare) * 0.3, eave, zf + 0.02], 0.01, poleM)); });
+      groundsheet(g, w * 0.98, d * 0.98, 0.04);
     }
 
     function msrOpts(n) {
@@ -4844,6 +4935,13 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       }
       if (def.brand === '텐터') { var to = tenterOpts(def.name || ''); if (to && tentCK(g, def, w, d, h, to)) { blob(g, w, d); return; } }
       if (def.brand === '그라운드커버' && tentGroundcover(g, def, w, d, h)) { blob(g, w, d); return; }
+      if (def.brand === '시에라디자인') {
+        var sdo = sdOpts(def.name || '');
+        if (sdo && sdo.pyr) { tentMSRPyramid(g, def, w, d, h, false, sdo.pyr); blob(g, w, d); return; }
+        if (sdo && sdo.clip) { tentSDClip(g, def, w, d, h, sdo.clip); blob(g, w, d); return; }
+        if (sdo) { tentMSR(g, def, w, d, h, sdo); blob(g, w, d); return; }
+      }
+      if (def.brand === '내셔널지오그래픽') { tentNGCabin(g, def, w, d, h); blob(g, w, d); return; }
       if (def.brand === '플랜포티') { tentPlanForty(g, def, w, d, h); blob(g, w, d); return; }
       if (def.brand === '하임플래닛') {
         var hmo = heimOpts(def.name || '');
