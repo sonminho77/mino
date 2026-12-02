@@ -2109,8 +2109,8 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       g.addColorStop(0, '#9db8cc');
       g.addColorStop(0.42, '#cfdde4');
       g.addColorStop(0.52, '#eef1e8');
-      g.addColorStop(0.56, '#9aa47f');
-      g.addColorStop(1, '#4e5840');
+      g.addColorStop(0.56, '#aaa79c');                         // 아래쪽 반사를 중성 회색으로 — 스텐·알루가 초록빛으로 비치지 않게
+      g.addColorStop(1, '#6b685f');
       x.fillStyle = g; x.fillRect(0, 0, w, h);
       // 해
       var sg = x.createRadialGradient(w * 0.3, h * 0.24, 0, w * 0.3, h * 0.24, 170);
@@ -6427,6 +6427,14 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       var icApl = /^ic_/.test(key) || /아이스코/.test(brand);           // 아이스코는 전 모델 알루미늄 바디
       var yetiHard = /^yeti_(tundra|roadie|haul)/.test(key);
       if (yetiHard) { buildYetiCooler(g, def, w, d, h); return; }
+      if (/^sch_igt_stenbox|^sch_fold_basket/.test(key)) {              // 샤흐라자드 IGT 스텐박스·메쉬 바스켓 — 위가 열린 얇은 스텐 상자
+        var basket = /basket/.test(key), sm = basket ? MAT.perf : new T3.MeshStandardMaterial({ map: brushedTex(), color: 0xc9ced1, metalness: 0.85, roughness: 0.3 });
+        g.add(at(bx(w, 0.004, d, sm), 0, 0.002, 0));
+        [-1, 1].forEach(function (sz) { g.add(at(bx(w, h, 0.003, sm), 0, h / 2, sz * (d / 2 - 0.0015))); });
+        [-1, 1].forEach(function (sx) { g.add(at(bx(0.003, h, d, sm), sx * (w / 2 - 0.0015), h / 2, 0)); });
+        [-1, 1].forEach(function (sx) { g.add(at(bx(0.02, 0.004, d + 0.02, MAT.steel), sx * (w / 2 + 0.008), h, 0)); });   // IGT 걸이 립
+        blob(g, w, d); return;
+      }
       if (key === 'cc_twin_trash') {                                  // 카고 트윈 트래쉬 박스 — 각진 천 폴딩박스 + 몰리 웨빙 + 손잡이
         var tf = clothMat('#b8a983', 'tc');
         var tb = roundedBox(w, h, d, 0.012, tf, 0.004); g.add(tb);
@@ -6487,7 +6495,8 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       var aluBlue = new T3.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.42, metalness: 0.28 });
 
       var bodyCol = alu ? 0xdfe3e4 : (thor ? 0x5b6048 : 0xe8e6df);
-      var bodyMat = ICO ? icoM(ICO[0]) : alu ? MAT.alu : (thor ? new T3.MeshStandardMaterial({ map: moldTex('#5f6450'), roughness: 0.72, metalness: 0.05 }) : new T3.MeshStandardMaterial({ color: bodyCol, roughness: 0.5, metalness: 0.12 }));
+      var thorCol = { thor22: 0xcdb588, thor53: 0xe3d3bb, thor75: 0xe3d3bb }[key];
+      var bodyMat = ICO ? icoM(ICO[0]) : isAlutec ? new T3.MeshStandardMaterial({ map: brushedTex(), color: 0xe3e6e8, metalness: 0.6, roughness: 0.32 }) : alu ? MAT.alu : thorCol ? new T3.MeshStandardMaterial({ color: thorCol, roughness: 0.6, metalness: 0.02 }) : (thor ? new T3.MeshStandardMaterial({ map: moldTex('#5f6450'), roughness: 0.72, metalness: 0.05 }) : new T3.MeshStandardMaterial({ color: bodyCol, roughness: 0.5, metalness: 0.12 }));
       var lidH = h * 0.16, bodyH = h - lidH;
       var bodyBox = roundedBox(w, bodyH, d, Math.min(w, d) * 0.09, bodyMat, 0.006);
       bodyBox.position.y = 0;
@@ -6842,6 +6851,38 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         g.add(at(cy(0.02, 0.02, 0.03, 10, MAT.steel), 0, h + 0.012, 0));
         blob(g, w, d);
         return;
+      }
+      if (def.key === 'sch_able_side_hanger') {
+        // 에이블 사이드 행어 — 테이블 옆에 꽂는 ㄷ자 기둥 + 위 가로바·S고리 + 아래 받침판
+        var sil = new T3.MeshStandardMaterial({ map: brushedTex(), color: 0xc9ced1, metalness: 0.85, roughness: 0.3 });
+        [-1, 1].forEach(function (sx) { g.add(rod([sx * w * 0.42, 0.01, 0], [sx * w * 0.42, h, 0], 0.007, sil)); });
+        g.add(at(bx(w, 0.01, d, sil), 0, h, 0));
+        for (var hk = 0; hk < 4; hk++) { var hx = -w * 0.3 + hk * w * 0.2; g.add(rod([hx, h - 0.005, d * 0.3], [hx, h - 0.05, d * 0.3], 0.002, MAT.steelDim)); }
+        g.add(rod([-w * 0.42, h * 0.3, 0], [w * 0.42, h * 0.3, 0], 0.005, sil));
+        blob(g, w, d); return;
+      }
+      if (def.key === 'sch_magnet_stand') {
+        // 마그넷 랜턴 스탠드 — 테이블 가장자리 자석 받침 + 굽은 스텐 폴 + 위 랜턴 걸이
+        g.add(at(cy(0.02, 0.022, 0.03, 16, MAT.blackSoft), 0, 0.015, 0));
+        g.add(rod([0, 0.03, 0], [0, h * 0.55, 0], 0.006, MAT.steel));
+        g.add(rod([0, h * 0.55, 0], [w * 0.25, h * 0.7, 0], 0.006, MAT.steel));
+        g.add(rod([w * 0.25, h * 0.7, 0], [w * 0.25, h, 0], 0.006, MAT.steel));
+        g.add(rod([w * 0.25, h, 0], [-w * 0.2, h, 0], 0.006, MAT.steel));
+        g.add(rod([-w * 0.2, h, 0], [-w * 0.2, h - 0.05, 0], 0.002, MAT.steelDim));
+        blob(g, w, d); return;
+      }
+      if (/^c9_(canyon|byron)/.test(def.key)) {
+        // 콤마나인 쉘프 — 은색 기둥 4 + 위는 IGT형 빈 프레임(유닛 끼움) + 아래 검정 상판
+        var sv = new T3.MeshStandardMaterial({ map: brushedTex(), color: 0xc9ced1, metalness: 0.85, roughness: 0.3 });
+        var blk = new T3.MeshStandardMaterial({ color: 0x1f2022, roughness: 0.5, metalness: 0.3 });
+        [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (c) {
+          g.add(rod([c[0] * (w / 2 - 0.02), 0.01, c[1] * (d / 2 - 0.02)], [c[0] * (w / 2 - 0.02), h, c[1] * (d / 2 - 0.02)], 0.009, sv));
+          g.add(at(bx(0.024, 0.016, 0.024, blk), c[0] * (w / 2 - 0.02), 0.008, c[1] * (d / 2 - 0.02)));
+        });
+        [-1, 1].forEach(function (sz) { g.add(at(bx(w, 0.02, 0.025, sv), 0, h - 0.01, sz * (d / 2 - 0.012))); });
+        [-1, 1].forEach(function (sx) { g.add(at(bx(0.025, 0.02, d, blk), sx * (w / 2 - 0.012), h - 0.01, 0)); });
+        g.add(at(bx(w * 0.98, 0.01, d * 0.98, blk), 0, h * 0.16, 0));
+        blob(g, w, d); return;
       }
       if (shape === 'stand' && w < 40 && d < 20) {
         // 사이드 행어 — IGT 옆에 거는 얇은 선반
