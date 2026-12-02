@@ -1116,9 +1116,11 @@ body[data-page="c-camp"] .chips .chip[data-kind="region"][data-val="jp"]{display
 .simdragbtn.on{background:#111;border-color:#111;color:#fff}
 /* 드래그 OFF: 모바일 손가락 스크롤이 캔버스 위에서도 페이지 스크롤로 통과한다 */
 .simstage.dragoff .simboard,
-.simstage.dragoff .simview3d,
 .simstage.dragoff .simitem{touch-action:pan-y}
 .simstage.dragoff .simitem{cursor:pointer}
+.simitem.lp-arm{filter:brightness(.93)}
+.simfull .simboard,.simfull .simitem{touch-action:none}
+.simitem.dragging{filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
 .simstage.dragoff .simboard{cursor:default}
 .simcaps{display:flex;flex-wrap:wrap;gap:.28rem;margin:0;padding:.42rem .5rem;border:1px dashed var(--line);
   border-radius:10px;background:#FAFAFA;max-height:30vh;overflow:auto}
@@ -1249,9 +1251,8 @@ html.simfs-open,body.simfs-open{overflow:hidden}
  <button type="button" class="simbtn danger" id="simSavedDel">저장 삭제</button>
  <button type="button" class="simbtn" id="simShot">세팅 사진 저장</button>
  </div>
- <p class="simhint">드래그 ON을 하면 장비를 옮길 수 있습니다. 묶어서 통째로 이동도 가능합니다.</p>
+ <p class="simhint">휴대폰에서는 장비를 꾹 누르면(약 0.4초) 옮길 수 있습니다. 묶음 선택 후 꾹 누르면 통째로 이동합니다.</p>
  <div class="simstage dragoff" id="simStage">
- <button type="button" class="simdragbtn" id="simDragBtn" aria-pressed="false" title="켜면 캔버스를 끌어 배치를 옮기고 3D를 돌릴 수 있습니다. 끄면 손가락 스크롤이 페이지로 그대로 통과합니다.">드래그 OFF</button>
  <div class="simboard" id="simBoard">
  <div class="simdeck"></div>
  <div class="simitems" id="simItems"></div>
@@ -1325,7 +1326,6 @@ html.simfs-open,body.simfs-open{overflow:hidden}
    <button type="button" id="fs2d" class="on" aria-pressed="true">2D 평면</button>
    <button type="button" id="fs3d" aria-pressed="false">3D 입체</button>
   </span>
-  <button type="button" class="simbtn" id="fsDrag" aria-pressed="false">드래그 OFF</button>
   <button type="button" class="simbtn" id="fsMove" aria-pressed="false">텐트선택/이동</button>
   <button type="button" class="simbtn" id="fsPalBtn" aria-pressed="false" aria-controls="simFsPal">장비 목록</button>
   <button type="button" class="simbtn danger" id="fsClose" aria-label="전체화면 닫기">✕ 닫기</button>
@@ -9172,10 +9172,46 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
   }
 
   /* 드래그 OFF 에서는 손가락(터치) 입력을 잡지 않는다 — 페이지 스크롤이 캔버스 위로 지나간다 */
-  function dragBlocked(e) { return !st.dragOn && e && e.pointerType && e.pointerType !== 'mouse'; }
+  function dragBlocked(e) { return !st.dragOn && !fsOpenNow() && e && e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'longpress'; }
+  function fsOpenNow() { return document.documentElement.classList.contains('simfs-open') || document.body.classList.contains('simfs-open'); }
+
+  /* 휴대폰: 장비를 꾹 누르면(0.42초, 10px 안에서) 그때부터 끌어 옮긴다. 그 전에 손가락이 움직이면 페이지 스크롤. */
+  var lp = null;
+  function lpCancel() { if (lp && lp.timer) { clearTimeout(lp.timer); } if (lp && lp.el) { lp.el.classList.remove('lp-arm'); } lp = null; }
+  function lpStart(e) {
+    lpCancel();
+    var el = e.currentTarget;
+    lp = { el: el, x: e.clientX, y: e.clientY, pid: e.pointerId, active: false };
+    el.classList.add('lp-arm');
+    lp.timer = setTimeout(function () {
+      if (!lp) { return; }
+      lp.active = true; el.classList.remove('lp-arm');
+      if (navigator.vibrate) { try { navigator.vibrate(18); } catch (err) { } }
+      onItemDown({ currentTarget: el, clientX: lp.x, clientY: lp.y, pointerId: lp.pid, pointerType: 'longpress', shiftKey: false,
+        stopPropagation: function () { }, preventDefault: function () { } });
+    }, 420);
+  }
+  document.addEventListener('pointermove', function (e) {
+    if (lp && !lp.active && e.pointerId === lp.pid && (Math.abs(e.clientX - lp.x) > 10 || Math.abs(e.clientY - lp.y) > 10)) { lpCancel(); }
+  }, true);
+  ['pointerup', 'pointercancel'].forEach(function (ev) {
+    document.addEventListener(ev, function (e) {
+      if (!lp || e.pointerId !== lp.pid) { return; }
+      var wasActive = lp.active; lpCancel();
+      if (wasActive) { onUp(e); }
+    }, true);
+  });
+  // 꾹 누른 뒤 끄는 동안에는 페이지가 스크롤되지 않게
+  document.addEventListener('touchmove', function (e) { if (lp && lp.active) { e.preventDefault(); } }, { passive: false });
 
   function onItemDown(e) {
-    if (dragBlocked(e)) { return; }
+    if (dragBlocked(e)) {
+      lpStart(e);
+      // 짧게 탭하면 선택만
+      var tapId = e.currentTarget.getAttribute('data-id');
+      if (tapId && !isSel(tapId) && !st.group) { selectOnly(tapId); }
+      return;
+    }
     var id = e.currentTarget.getAttribute('data-id');
     var it = find(id);
     if (!it) { return; }
@@ -9609,7 +9645,6 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
     var ptr = null, pinch = 0, moved = 0, pointers = 0, twoFinger = false, mid = null;
     c3d.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     c3d.addEventListener('pointerdown', function (e) {
-      if (dragBlocked(e)) { return; }
       pointers += 1;
       if (pointers > 1) { twoFinger = true; ptr = null; }
       else {
