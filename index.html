@@ -4431,6 +4431,21 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         var top = cornerShape ? extrudeShapeXZ(cornerShape, topT, MAT.bamboo) : extrudeXZ(shapePts, topT, 0, MAT.bamboo);
         top.position.y = h - topT;
         g.add(top);
+        // 대나무 슬랫 이음새 — 2D 결선과 같은 간격으로 상판 윗면에 얇은 홈
+        var gn = Math.max(4, Math.round(d / 0.06)), gi, gz, gw, gc;
+        for (gi = 1; gi < gn; gi++) {
+          gz = d * gi / gn - d / 2;
+          if (shape === 'corner') {
+            var gd = d * (1 - gi / gn);
+            gw = Math.sqrt(Math.max(0, rr * rr - gd * gd));
+            if (gw < 0.03) { continue; }
+            gc = isL ? -w / 2 + gw / 2 : w / 2 - gw / 2;
+          } else {
+            gw = w - 2 * (w * 0.25 * (1 - gi / gn));
+            gc = 0;
+          }
+          g.add(at(bx(gw, 0.0012, 0.007, MAT.bambooDark), gc, h + 0.0006, gz));
+        }
         // 상판 위 각인 (튀어나오지 않는 데칼)
         engrave(g, eng[0], eng[1], h, 0, 0.086);
         // 다리 브래킷(작은 스텐 플레이트) + 접는 다리 — 빗변에 맞춰 회전
