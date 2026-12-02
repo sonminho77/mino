@@ -1891,6 +1891,64 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       return TEX[key];
     }
 
+    /* 실제 데크처럼: 폭 14cm 판재가 길이 1.8~3.6m 로 끊겨 엇갈려 이어지고(버트 조인트),
+       판마다 색·결이 다르며 장선(40cm 간격) 위치마다 나사 2개씩 박혀 있다. 사이트 크기에 맞춰 한 장으로 그린다. */
+    function deckTexFor(Wm, Dm) {
+      var key = 'deck_' + Wm + 'x' + Dm;
+      if (TEX[key]) { return TEX[key]; }
+      var ppc = Math.min(2.4, 2048 / Math.max(Wm * 100, Dm * 100));          // px / cm
+      var cw = Math.round(Wm * 100 * ppc), ch = Math.round(Dm * 100 * ppc);
+      var c = cv(cw, ch), x = c.getContext('2d'), seed = 7;
+      var rnd = function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+      x.fillStyle = '#2a1e14'; x.fillRect(0, 0, cw, ch);                       // 틈 사이 그림자
+      var bw = 14 * ppc, gap = 0.6 * ppc, rows = Math.ceil(ch / bw), r, xx;
+      for (r = 0; r < rows; r++) {
+        var y0 = r * bw + gap / 2, hh = bw - gap;
+        xx = -rnd() * 240 * ppc;                                             // 줄마다 이음 위치를 엇갈리게
+        while (xx < cw) {
+          var len = (180 + rnd() * 180) * ppc, tone = 0.86 + rnd() * 0.26, warm = rnd() * 14 - 7;
+          var R = Math.round(150 * tone + warm), G = Math.round(117 * tone), B = Math.round(84 * tone - warm * 0.6);
+          var x0 = Math.max(0, xx), x1 = Math.min(cw, xx + len - gap);
+          var gr = x.createLinearGradient(0, y0, 0, y0 + hh);
+          gr.addColorStop(0, 'rgb(' + (R + 8) + ',' + (G + 7) + ',' + (B + 5) + ')');
+          gr.addColorStop(1, 'rgb(' + (R - 10) + ',' + (G - 9) + ',' + (B - 7) + ')');
+          x.fillStyle = gr; x.fillRect(x0, y0, x1 - x0, hh);
+          // 나뭇결 — 판마다 다른 흐름
+          var lines = 10 + (rnd() * 10 | 0), li;
+          for (li = 0; li < lines; li++) {
+            var ly = y0 + 1 + rnd() * (hh - 2), amp = (rnd() - 0.5) * hh * 0.5;
+            x.strokeStyle = 'rgba(' + (60 + rnd() * 40 | 0) + ',' + (40 + rnd() * 26 | 0) + ',' + (22 + rnd() * 18 | 0) + ',' + (0.08 + rnd() * 0.16) + ')';
+            x.lineWidth = 0.4 + rnd() * 1.2;
+            x.beginPath(); x.moveTo(x0, ly);
+            x.bezierCurveTo(x0 + (x1 - x0) * 0.33, ly + amp, x0 + (x1 - x0) * 0.66, ly - amp, x1, ly + amp * 0.3);
+            x.stroke();
+          }
+          // 옹이 (가끔)
+          if (rnd() < 0.35) {
+            var kx = x0 + rnd() * (x1 - x0), ky = y0 + hh * (0.3 + rnd() * 0.4), kr = (0.6 + rnd() * 1.2) * ppc;
+            x.fillStyle = 'rgba(70,45,25,0.55)'; x.beginPath(); x.ellipse(kx, ky, kr * 2.2, kr, 0, 0, 6.3); x.fill();
+          }
+          // 위쪽 모서리 하이라이트
+          x.fillStyle = 'rgba(255,228,190,0.10)'; x.fillRect(x0, y0, x1 - x0, Math.max(1, ppc * 0.6));
+          // 판 끝 이음매(버트 조인트) 진하게 + 끝 나사
+          if (xx + len - gap < cw) {
+            x.fillStyle = 'rgba(30,20,12,0.9)'; x.fillRect(x1, y0, gap, hh);
+            x.fillStyle = 'rgba(45,35,28,0.85)';
+            [0.3, 0.7].forEach(function (f) { x.beginPath(); x.arc(x1 - 2.2 * ppc, y0 + hh * f, 0.45 * ppc, 0, 6.3); x.fill(); x.beginPath(); x.arc(x1 + gap + 2.2 * ppc, y0 + hh * f, 0.45 * ppc, 0, 6.3); x.fill(); });
+          }
+          xx += len;
+        }
+        // 장선(40cm 간격) 나사
+        x.fillStyle = 'rgba(45,35,28,0.7)';
+        for (var jx = 20 * ppc; jx < cw; jx += 40 * ppc) {
+          [0.28, 0.72].forEach(function (f) { x.beginPath(); x.arc(jx, y0 + hh * f, 0.42 * ppc, 0, 6.3); x.fill(); });
+        }
+      }
+      grain(x, cw, ch, 8);
+      TEX[key] = tex(c, 1, 1);
+      return TEX[key];
+    }
+
     function deckTex() {
       if (TEX.deck) { return TEX.deck; }
       var s = 512, c = cv(s, s), x = c.getContext('2d');
@@ -5676,10 +5734,10 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       var W = st.w / 100, D = st.d / 100, GR = st.ground || 'deck';
       var g = new T3.Group();
       if (GR === 'deck') {
-        var dt = deckTex().clone();
+        var dt = deckTexFor(W, D);
+        dt.wrapS = dt.wrapT = T3.ClampToEdgeWrapping;
+        dt.repeat.set(1, 1);
         dt.needsUpdate = true;
-        dt.wrapS = dt.wrapT = T3.RepeatWrapping;
-        dt.repeat.set(W / 1.1, D / 1.1);
         var slab = bx(W, 0.1, D, new T3.MeshStandardMaterial({ map: dt, roughness: 0.88, metalness: 0.02 }));
         slab.position.y = -0.05;
         slab.receiveShadow = true;
