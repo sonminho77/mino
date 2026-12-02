@@ -4225,10 +4225,6 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
             g.add(at(bx(0.012, 0.012, d - railW * 2, MAT.steelDim), -w / 2 + railW + slotW * (i + 1), h - 0.006, 0));
           }
         }
-        // 하부 크로스바
-        [-1, 1].forEach(function (sd) {
-          g.add(at(bx(w - 0.1, 0.02, 0.02, MAT.steelDark), 0, h - 0.12, sd * (d / 2 - 0.06)));
-        });
         legs4(g, w, d, h, 0.045, 0.016);
         blob(g, w, d);
         return;
