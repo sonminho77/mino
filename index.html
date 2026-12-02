@@ -1129,6 +1129,7 @@ body[data-page="c-camp"] .chips .chip[data-kind="region"][data-val="jp"]{display
 html.simfs-open,body.simfs-open{overflow:hidden}
 .simfspal{position:absolute;top:3rem;right:.5rem;bottom:.5rem;width:min(380px,92vw);z-index:5;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.16);display:flex;flex-direction:column;overflow:hidden}
 .simfspal[hidden]{display:none !important}
+.simhint{margin:.25rem 0 .2rem;font-size:.62rem;line-height:1.35;color:var(--muted)}
 .simfsopts{flex:0 0 auto}
 .simfsopts .simtools{margin:0;padding:.35rem .45rem;background:#fff;border:1px solid var(--line);border-radius:10px;font-size:.72rem;max-height:30vh;overflow:auto}
 .simfspalhead{display:flex;align-items:center;justify-content:space-between;padding:.45rem .6rem;border-bottom:1px solid var(--line);font-size:.8rem}
@@ -1272,8 +1273,9 @@ html.simfs-open,body.simfs-open{overflow:hidden}
  <select id="simSaved" aria-label="저장한 세팅"></select>
  <button type="button" class="simbtn" id="simLoad">불러오기</button>
  <button type="button" class="simbtn danger" id="simSavedDel">저장 삭제</button>
- <button type="button" class="simbtn" id="simShare">공유 링크 복사</button>
+ <button type="button" class="simbtn" id="simShot">세팅 사진 저장</button>
  </div>
+ <p class="simhint">드래그 ON을 하면 장비를 옮길 수 있습니다. 묶어서 통째로 이동도 가능합니다.</p>
  <div class="simstage dragoff" id="simStage">
  <button type="button" class="simdragbtn" id="simDragBtn" aria-pressed="false" title="켜면 캔버스를 끌어 배치를 옮기고 3D를 돌릴 수 있습니다. 끄면 손가락 스크롤이 페이지로 그대로 통과합니다.">드래그 OFF</button>
  <div class="simboard" id="simBoard">
@@ -8860,16 +8862,46 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       fillSaved();
     });
   }
-  var shareBtn = document.getElementById('simShare');
-  if (shareBtn) {
-    shareBtn.addEventListener('click', function () {
-      var link = location.origin + location.pathname + '#s=' + encodeSnap(snapshot('공유 세팅'));
-      function done() { shareBtn.textContent = '링크 복사됨'; setTimeout(function () { shareBtn.textContent = '공유 링크 복사'; }, 1800); }
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(link).then(done, function () { window.prompt('이 링크를 복사하세요', link); });
-      } else {
-        window.prompt('이 링크를 복사하세요', link);
+  /* 세팅 사진 저장 — 지금 보이는 화면(2D 평면 또는 3D 시점)을 PNG로 내려받는다 */
+  var shotBtn = document.getElementById('simShot');
+  function shotName() {
+    var d = new Date(), p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+    return 'basecamp-setup-' + d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + '-' + p2(d.getHours()) + p2(d.getMinutes()) + (st.mode === '3d' ? '-3D' : '-2D') + '.png';
+  }
+  function saveBlob(blob) {
+    var url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = shotName(); document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1500);
+  }
+  function loadH2C() {
+    if (window.html2canvas) { return Promise.resolve(window.html2canvas); }
+    return new Promise(function (res, rej) {
+      var sc = document.createElement('script');
+      sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+      sc.onload = function () { res(window.html2canvas); }; sc.onerror = rej;
+      document.head.appendChild(sc);
+    });
+  }
+  if (shotBtn) {
+    shotBtn.addEventListener('click', function () {
+      var label = shotBtn.textContent;
+      function done(ok) { shotBtn.textContent = ok ? '저장됨' : '저장 실패'; shotBtn.disabled = false; setTimeout(function () { shotBtn.textContent = label; }, 1800); }
+      shotBtn.disabled = true; shotBtn.textContent = '저장 중…';
+      if (st.mode === '3d' && rend3d && scene3d && cam3d) {
+        try {
+          rend3d.render(scene3d, cam3d);                 // 같은 프레임에서 바로 읽어야 화면 그대로 나온다
+          c3d.toBlob(function (bl) { if (bl) { saveBlob(bl); done(true); } else { done(false); } }, 'image/png');
+        } catch (e) { done(false); }
+        return;
       }
+      var prevSel = st.sel.slice(); st.sel = []; render();  // 선택 테두리·삭제 버튼은 빼고 찍는다
+      loadH2C().then(function (h2c) {
+        return h2c(board, { backgroundColor: null, scale: Math.min(3, Math.max(2, window.devicePixelRatio || 1)), useCORS: true, logging: false,
+          ignoreElements: function (el) { return el.tagName === 'CANVAS' || (el.classList && (el.classList.contains('simdragbtn') || el.classList.contains('simempty'))); } });
+      }).then(function (cv) {
+        st.sel = prevSel; render();
+        cv.toBlob(function (bl) { if (bl) { saveBlob(bl); done(true); } else { done(false); } }, 'image/png');
+      }).catch(function () { st.sel = prevSel; render(); done(false); });
     });
   }
   fillSaved();
