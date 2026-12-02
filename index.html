@@ -4214,26 +4214,36 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         return;
       }
       if (kind === 'gangyeom') {
-        /* 스노우피크 강염 스토브(기가파워 LI 스토브 GS-1000) + LI 스토브 IGT 조인트 키트(GP-040, 1.5유닛).
-           조인트 키트 = 1.5유닛 스텐 프레임 상판(가운데 원형 개구부), 스토브는 그 위에 얹힌다. */
-        var jr = Math.min(uw, dd) * 0.36;
-        // 조인트 프레임: 가운데 원형 구멍이 뚫린 스텐 판 (사각 테두리 4장으로 표현)
-        var side = (dd - 0.01 - jr * 2) / 2, sideX = (uw - jr * 2) / 2;
-        [1, -1].forEach(function (sz) { g.add(at(bx(uw, 0.012, side, MAT.steel), cx, h - 0.006, sz * (jr + side / 2))); });
-        [1, -1].forEach(function (sx) { g.add(at(bx(sideX, 0.012, jr * 2, MAT.steel), cx + sx * (jr + sideX / 2), h - 0.006, 0)); });
-        var ringJ = cy(jr, jr, 0.012, 32, MAT.steelDim, true); ringJ.position.set(cx, h - 0.006, 0); g.add(ringJ);
-        // 스토브 본체(아래로 들어간 바디) + 큰 버너 헤드
-        g.add(at(cy(jr * 0.92, jr * 0.8, 0.09, 28, MAT.steelDark), cx, h - 0.05, 0));
-        g.add(at(cy(jr * 0.55, jr * 0.6, 0.02, 28, MAT.black), cx, h + 0.004, 0));
-        g.add(at(cy(jr * 0.3, jr * 0.3, 0.012, 20, MAT.steelDim), cx, h + 0.016, 0));
-        // 큰 삼발이(4발) — 버너를 가로지르는 긴 냄비 받침
+        /* 스노우피크 강염 스토브(GS-1000) + LI 스토브 IGT 조인트 키트(GP-040, 1.5유닛) — 전부 스테인리스 실버.
+           조인트 판은 1.5유닛을 이음매 없이 한 장으로 덮고, 가운데 원형 개구부에 스토브가 앉는다. */
+        var jr = Math.min(uw, dd) * 0.36, silv = MAT.steel;
+        var brushed = new T3.MeshStandardMaterial({ color: 0xd9dcde, metalness: 0.92, roughness: 0.26 });
+        var plate = new T3.Shape();
+        plate.moveTo(-uw / 2, -(dd - 0.01) / 2); plate.lineTo(uw / 2, -(dd - 0.01) / 2); plate.lineTo(uw / 2, (dd - 0.01) / 2); plate.lineTo(-uw / 2, (dd - 0.01) / 2); plate.closePath();
+        var hole = new T3.Path(); hole.absarc(0, 0, jr, 0, Math.PI * 2, true); plate.holes.push(hole);
+        var pg = new T3.ExtrudeGeometry(plate, { depth: 0.004, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.002, bevelSegments: 2, curveSegments: 40 });
+        var pm = new T3.Mesh(pg, brushed); pm.rotation.x = -Math.PI / 2; pm.position.set(cx, h - 0.004, 0); pm.castShadow = true; pm.receiveShadow = true; g.add(pm);
+        // 판 테두리 접힘(립)
+        [1, -1].forEach(function (sz) { g.add(at(bx(uw, 0.018, 0.004, silv), cx, h - 0.012, sz * (dd - 0.01) / 2)); });
+        // 개구부 테두리 링
+        var rim = new T3.Mesh(new T3.TorusGeometry(jr, 0.004, 8, 48), brushed); rim.rotation.x = Math.PI / 2; rim.position.set(cx, h + 0.001, 0); g.add(rim);
+        // 스토브 몸체(스텐) — 개구부 아래로 들어간 원통 + 바닥 받침
+        g.add(at(cy(jr * 0.95, jr * 0.86, 0.085, 36, silv), cx, h - 0.047, 0));
+        g.add(at(cy(jr * 0.98, jr * 0.98, 0.006, 36, brushed), cx, h - 0.004, 0));
+        // 버너 헤드: 스텐 링 + 화염구 링(어두운 홈) + 가운데 캡
+        g.add(at(cy(jr * 0.6, jr * 0.64, 0.018, 36, brushed), cx, h + 0.008, 0));
+        var port = new T3.Mesh(new T3.TorusGeometry(jr * 0.48, 0.0035, 6, 40), MAT.steelDark); port.rotation.x = Math.PI / 2; port.position.set(cx, h + 0.018, 0); g.add(port);
+        g.add(at(cy(jr * 0.3, jr * 0.32, 0.014, 28, silv), cx, h + 0.022, 0));
+        g.add(at(cy(jr * 0.12, jr * 0.12, 0.004, 20, MAT.steelDim), cx, h + 0.03, 0));
+        // 냄비 받침 4발 — 스텐 판재(세워진 톱니형)
         for (var ga = 0; ga < 4; ga++) {
-          var gan = ga * Math.PI / 2 + Math.PI / 4;
-          g.add(rod([cx + Math.cos(gan) * jr * 0.25, h + 0.012, Math.sin(gan) * jr * 0.25], [cx + Math.cos(gan) * jr * 1.05, h + 0.03, Math.sin(gan) * jr * 1.05], 0.005, MAT.black));
-          g.add(rod([cx + Math.cos(gan) * jr * 1.05, h + 0.03, Math.sin(gan) * jr * 1.05], [cx + Math.cos(gan) * jr * 1.05, h - 0.004, Math.sin(gan) * jr * 1.05], 0.005, MAT.black));
+          var gan = ga * Math.PI / 2 + Math.PI / 4, r0 = jr * 0.34, r1 = jr * 1.02;
+          var fin = bx(r1 - r0, 0.022, 0.004, silv);
+          fin.position.set(cx + Math.cos(gan) * (r0 + r1) / 2, h + 0.03, Math.sin(gan) * (r0 + r1) / 2);
+          fin.rotation.y = -gan; g.add(fin);
         }
-        // 점화·밸브 손잡이 + 아래 가스 호스
-        g.add(at(bx(0.035, 0.022, 0.03, MAT.black), cx + uw / 2 - 0.03, h + 0.006, dd / 2 - 0.035));
+        // 밸브 노브(스텐) + 아래 가스 호스
+        var kb = cy(0.016, 0.016, 0.02, 20, brushed); kb.rotation.x = Math.PI / 2; kb.position.set(cx + uw / 2 - 0.035, h - 0.02, dd / 2 + 0.012); g.add(kb);
         g.add(rod([cx + jr * 0.8, h - 0.08, 0], [cx + uw / 2 + 0.05, h - 0.18, dd * 0.2], 0.006, MAT.black));
         return;
       }
@@ -4314,7 +4324,9 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         for (var i = 0; i < slots; i++) {
           var cx = -w / 2 + railW + slotW * (i + 0.5);
           if (covered(i)) {
-            if (i < slots - 1) { g.add(at(bx(0.012, 0.012, d - railW * 2, MAT.steelDim), -w / 2 + railW + slotW * (i + 1), h - 0.006, 0)); }
+            // 칸 경계가 유닛 한가운데를 지나면(1.5유닛 등) 구분선을 그리지 않는다
+            var inside = fill.some(function (q) { return q.from < i + 1 - 1e-6 && q.from + q.u > i + 1 + 1e-6; });
+            if (i < slots - 1 && !inside) { g.add(at(bx(0.012, 0.012, d - railW * 2, MAT.steelDim), -w / 2 + railW + slotW * (i + 1), h - 0.006, 0)); }
             continue;
           }
           // 1유닛 실버 스텐 트레이가 빈틈없이 채워진 상판 (브러시드 스텐)
