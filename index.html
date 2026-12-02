@@ -4556,11 +4556,18 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         /* o.slope: 앞면이 위로 갈수록 뒤로 눕는다(텐터 오르투스 S) */
         var Ls = Math.min(w * 0.4, 1.8);
         function shear(p) { if (o.slope && p[0] > hx - Ls) { p[0] -= o.slope * Math.pow(p[1] / h, 1.3) * (p[0] - (hx - Ls)) / Ls; } return p; }
+        /* 폴(후프) 위치를 먼저 정하고, 후프 사이 원단은 장력으로 안쪽으로 처진다(후프 위가 가장 높고 넓다) */
+        var a0 = o.back === 'flat' ? -hx + 0.04 : xr + endR * 0.15, a1 = hx - 0.03, nA = o.arches;
+        function sagF(x) {
+          if (nA < 2 || x <= a0 || x >= a1) { return 1; }
+          var ph = (x - a0) / (a1 - a0) * (nA - 1), f = ph - Math.floor(ph);
+          return 1 - (o.sag == null ? 0.04 : o.sag) * Math.pow(Math.sin(Math.PI * f), 2);
+        }
         function surf(x, t) {
           var sc = 1;
           if (o.back !== 'flat' && x < xr) { var s = (xr - x) / endR; sc = Math.sqrt(Math.max(0, 1 - s * s)); }
-          var st = Math.abs(Math.sin(t));
-          return shear([x, H(x) * Math.pow(st, 2 / N) * Math.pow(sc, 0.8), rz * sp(Math.cos(t), 2 / N) * (1 - (o.lean || 0.07) * st * st) * sc]);
+          var st = Math.abs(Math.sin(t)), sg = sagF(x);
+          return shear([x, H(x) * Math.pow(st, 2 / N) * Math.pow(sc, 0.8) * sg, rz * sp(Math.cos(t), 2 / N) * (1 - (o.lean || 0.07) * st * st) * sc * (1 - (1 - sg) * 0.5)]);
         }
         function off(p, k) { return [p[0], p[1] + k * 0.6, p[2] * (1 + k / (Math.abs(p[2]) + 0.3))]; }
         var x0 = -hx, x1 = o.front === 'open' ? hx - 0.02 : hx;
@@ -4584,11 +4591,13 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
           g.add(endFill(-hx * 0.92, inner, 0, 0.86, 0.84));
         }
         // 가로 아치 폴
-        var a0 = o.back === 'flat' ? -hx + 0.04 : xr + endR * 0.15, a1 = hx - 0.03;
         for (var i = 0; i < o.arches; i++) {
           var xa = a0 + (a1 - a0) * i / (o.arches - 1), pts = [];
           for (var k = 0; k <= 26; k++) { pts.push(off(surf(xa, Math.PI * k / 26), 0.02)); }
           g.add(tube(pts, 0.014, pole, 40, 6));
+        }
+        if (o.shoulder) {   // 어깨를 따라 길이 방향으로 지나는 폴 2개(후프를 서로 잡아 준다)
+          [o.shoulder, Math.PI - o.shoulder].forEach(function (t) { var e = []; for (var q = 0; q <= 24; q++) { var xq = a0 + (a1 - a0) * q / 24; e.push(off(surf(xq, t), 0.022)); } g.add(tube(e, 0.012, pole, 30, 5)); });
         }
         if (o.ridge) {
           var rp = []; for (var r = 0; r <= 24; r++) { rp.push(off(surf(-hx + w * r / 24, Math.PI / 2), 0.025)); }
@@ -4627,7 +4636,9 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
           return 0.87 * Math.pow(Math.max(0, 1 - Math.pow(r, 2.4)), 0.6) + 0.13 * Math.pow(Math.max(0, 1 - r), 3.2);   // peak
         }
         function rAt(yf) { var lo = 0, hi = 1; for (var i = 0; i < 26; i++) { var m = (lo + hi) / 2; if (P(m) > yf) { lo = m; } else { hi = m; } } return (lo + hi) / 2; }
-        function pt(th, r) { return [rx * r * sp(Math.cos(th), e), h * P(r), rz * r * sp(Math.sin(th), e)]; }
+        /* X 폴(45°·135°…) 위가 가장 높고, 폴 사이 패널은 장력으로 안쪽·아래로 처진다 */
+        function sagR(th, r) { var s2 = Math.pow(Math.cos(2 * th), 2), m = 4 * r * (1 - r); return 1 - 0.045 * s2 * m; }
+        function pt(th, r) { var k = sagR(th, r); return [rx * r * sp(Math.cos(th), e) * k, h * P(r) * (1 - (1 - k) * 0.6), rz * r * sp(Math.sin(th), e) * k]; }
         function wave(th) { return Math.pow(Math.abs(o.bays === 8 ? Math.sin(4 * th) : Math.cos(2 * th)), 0.9); }
         function off(p, k) { var L = Math.sqrt(p[0] * p[0] + p[2] * p[2]) || 0.001, f = (L + k) / L; return [p[0] * f, p[1] + k * 0.5, p[2] * f]; }
         var yOpen = function (th) { return o.open ? o.open * wave(th) : 0; };
@@ -4783,9 +4794,9 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       }
 
       if (ov) { if (ov.loaf) { loaf(ov.loaf); } else if (ov.radial) { radial(ov.radial); } return true; }
-      if (/^오크돔/.test(n)) { loaf({ n: 2.9, lean: 0.17, rear: 1, arches: /Mini/.test(n) ? 3 : (/ L$/.test(n) ? 5 : 4), ridge: true, win: / L$/.test(n) ? 2 : 1 }); return true; }
-      if (/^레귤러스/.test(n)) { loaf({ n: 2.0, rear: 0.74, arches: 3, win: 1, visor: true }); return true; }
-      if (/^커스텀쉘터/.test(n)) { loaf({ n: 2.5, rear: 1, front: 'open', back: 'flat', arches: / S$/.test(n) ? 5 : 6, innerTent: true }); return true; }
+      if (/^오크돔/.test(n)) { loaf({ n: 2.9, lean: 0.17, rear: 1, arches: / L$/.test(n) ? 4 : 3, shoulder: 0.62, sag: 0.025, win: / L$/.test(n) ? 2 : 1 }); return true; }
+      if (/^레귤러스/.test(n)) { loaf({ n: 2.0, rear: 0.7, arches: 4, win: 1, visor: true }); return true; }
+      if (/^커스텀쉘터/.test(n)) { loaf({ n: 2.5, rear: 1, front: 'open', back: 'flat', arches: 3, sag: 0.05, innerTent: true }); return true; }
       if (/^버블쉘터 S/.test(n)) { radial({ prof: 'flat', e: 0.5, open: 0.74 }); return true; }
       if (/^버블쉘터/.test(n)) { radial({ prof: 'flat', e: 0.5, scallop: 0.62, door: true }); return true; }
       if (/^오크벨/.test(n)) { radial({ prof: 'peak', e: 0.55, scallop: 0.5, door: true, visor: true }); return true; }
