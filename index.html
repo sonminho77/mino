@@ -5579,18 +5579,44 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
 
     /* =============================================================== HEATER */
     /* ========================================================== WOOD STOVE */
+    var STOVE_SPEC = {
+      wb_cube: { col: 'silver', glass: 'big', legs: 'frame' }, wb_mystove_xpe: { col: 'silver', glass: 'three', legs: 'frame' },
+      wb_mystove_xpe_ceramic: { col: 'silver', glass: 'three', legs: 'frame' }, wb_mystove_rpe: { col: 'silver', glass: 'three', legs: 'frame' },
+      wb_field_quad: { col: 'silver', glass: 'four', legs: 'frame' }, wb_field_triple: { col: 'silver', glass: 'three', legs: 'frame' },
+      wb_field_L_quad: { col: 'silver', glass: 'four', legs: 'frame' }, wb_field_L_triple: { col: 'silver', glass: 'three', legs: 'frame' },
+      wb_landmark_l: { col: 'silver', glass: 'big', legs: 'frame', perfSide: 1 }, wb_nautilus_m: { col: 'silver', glass: 'big', legs: 'short' },
+      wb_mystove_petit: { col: 'black', glass: 'big', legs: 'frame', woodBase: 1 }, wb_mystove_mini: { col: 'black', glass: 'big', legs: 'frame', woodBase: 1 },
+      wb_mystove_regular_plus: { col: 'black', glass: 'big', legs: 'frame', woodBase: 1 },
+      mm_mx5: { col: 'silver', glass: 'big', legs: 'frame', band: 1 }, mm_mx7: { col: 'silver', glass: 'big', legs: 'frame', band: 1 },
+      mm_mx9: { col: 'black', glass: 'three', legs: 'frame' }, mm_mx1_single: { col: 'silver', glass: 'big', legs: 'frame' }, mm_mx502: { col: 'silver', glass: 'big', legs: 'frame', band: 1 },
+      pm_lumora: { col: 'silver', glass: 'big', legs: 'angled' }, pm_dweller_max3: { col: 'silver', glass: 'side', legs: 'short' },
+      pm_dweller_ti_max3: { col: 'silver', glass: 'side', legs: 'angled' }, pm_t1_mini3: { col: 'silver', glass: 'side', legs: 'angled' },
+      pm_traveller: { col: 'silver', glass: 'side', legs: 'angled' }, pm_timber: { col: 'silver', glass: 'side', legs: 'angled', racks: 1 },
+      fg_bliss_hl: { col: 'silver', glass: 'big', legs: 'short' }, fg_bliss_sp: { col: 'silver', glass: 'big', legs: 'short' },
+      fg_bliss_ti: { col: 'black', glass: 'big', legs: 'short', grille: 1 }, fg_bliss_mini: { col: 'black', glass: 'big', legs: 'angled' },
+      ww_nomad_s: { col: 'silver', glass: 'front', legs: 'angled', racks: 1 }, ww_nomad_m: { col: 'silver', glass: 'side', legs: 'angled', racks: 1 },
+      ww_nomad_l: { col: 'silver', glass: 'front', legs: 'angled', racks: 1 }, ww_woodlander_m: { col: 'silver', glass: 'front', legs: 'angled', racks: 1 },
+      ww_woodlander_l: { col: 'silver', glass: 'front', legs: 'angled', racks: 1 },
+      mtsumi_aura: { col: 'silver', glass: 'big', legs: 'short' }, mtsumi_midora: { col: 'gold', glass: 'big', legs: 'frame' }, mtsumi_micro2: { col: 'black', glass: 'front', legs: 'angled' },
+      soomloom_kk: { col: 'silver', glass: 'side', legs: 'angled', racks: 1, longLegs: 1 }, soomloom_kk_ti: { col: 'silver', glass: 'side', legs: 'angled', racks: 1, longLegs: 1 },
+      dajab: { col: 'black', glass: 'big', legs: 'angled' }
+    };
     function buildWoodStove(g, def, w, d, h, legM) {
+      var SP = STOVE_SPEC[def.key] || {};
       /* 화목난로 — 사각 스틸/티타늄 화실 + 전면(또는 3면) 내열유리 불꽃 + 다리 + 연통.
          IGT 가변다리(400~660mm) 모델은 사선 다리 4개를 세우고 그 위에 본체를 얹는다. */
       var adj = def.adjLeg ? Math.max(0.35, legM || 0.40) : 0;
-      var legH = adj || Math.min(0.10, h * 0.14);
+      var legH = adj || (SP.legs === 'angled' ? h * (SP.longLegs ? 0.42 : 0.3) : (SP.legs === 'frame' ? Math.min(0.06, h * 0.14) : Math.min(0.10, h * 0.14)));
       var bh = adj ? h : h - legH;
       var topY = legH + bh;
       var bhw = w * 0.96, bhd = d * 0.94;
       var cy0 = legH + bh / 2;
       var titan = /포몰리|숨룸|POMOLY|Soomloom/i.test(def.brand + def.name);
       var bodyM = titan ? MAT.steel : MAT.blackSoft;
-      var triple = /트리플|triple/i.test(def.name + def.key);
+      if (SP.col === 'silver') { bodyM = new T3.MeshStandardMaterial({ color: 0xd9dcde, metalness: 0.82, roughness: 0.28 }); }
+      else if (SP.col === 'gold') { bodyM = new T3.MeshStandardMaterial({ color: 0xb79c6a, metalness: 0.8, roughness: 0.32 }); }
+      else if (SP.col === 'black') { bodyM = MAT.blackSoft; }
+      var triple = /트리플|triple/i.test(def.name + def.key) || SP.glass === 'three' || SP.glass === 'four';
       // 다리 — 가변다리는 바깥으로 벌어진 사선, 일반 모델은 직선 4개
       if (adj) {
         [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (sgn) {
@@ -5602,6 +5628,19 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
           // 높이 조절 클램프
           g.add(at(bx(0.032, 0.02, 0.032, MAT.black), (top[0] + bot[0]) / 2, legH * 0.5, (top[2] + bot[2]) / 2));
         });
+      } else if (SP.legs === 'angled') {
+        // 바깥으로 벌어진 판재 다리 4개 (포몰리·위너웰·숨룸·다잡)
+        [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (sgn) {
+          var top = [sgn[0] * (bhw / 2 - 0.03), legH + 0.02, sgn[1] * (bhd / 2 - 0.03)], bot = [sgn[0] * (bhw / 2 + legH * 0.45), 0.01, sgn[1] * (bhd / 2 + legH * 0.25)];
+          var lgm = bx(0.03, 0.006, Math.hypot(top[0] - bot[0], top[1] - bot[1], top[2] - bot[2]), SP.col === 'black' ? MAT.blackSoft : MAT.steel);
+          lgm.position.set((top[0] + bot[0]) / 2, (top[1] + bot[1]) / 2, (top[2] + bot[2]) / 2); lgm.lookAt(bot[0], bot[1], bot[2]); g.add(lgm);
+        });
+      } else if (SP.legs === 'frame') {
+        // 바닥 받침 프레임(스텐 파이프 U자 2개) — 마이스토브·미니맥스
+        [-1, 1].forEach(function (sx) {
+          edgeTube(g, [[sx * bhw * 0.42, legH, -bhd * 0.4], [sx * bhw * 0.46, 0.012, -bhd * 0.42], [sx * bhw * 0.46, 0.012, bhd * 0.42], [sx * bhw * 0.42, legH, bhd * 0.4]], 0.007, MAT.steel, false);
+        });
+        if (SP.woodBase) { g.add(at(bx(bhw * 1.02, 0.02, bhd * 1.02, MAT.wood), 0, 0.01, 0)); }
       } else {
         [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (sgn) {
           g.add(at(bx(0.02, legH, 0.02, MAT.steelDark), sgn[0] * (w / 2 - 0.032), legH / 2, sgn[1] * (d / 2 - 0.032)));
@@ -5627,7 +5666,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       g.add(fl);
       FLAMES.push(MAT.flame);
       // 유리면 — 트리플은 3면(앞·좌·우), 쿼드는 4면
-      var gw = bhw * 0.74, gh = bh * 0.5;
+      var gw = bhw * (SP.glass === 'big' || SP.glass === 'three' || SP.glass === 'four' ? 0.86 : (SP.glass === 'side' ? 0.3 : 0.74)), gh = bh * (SP.glass === 'big' || SP.glass === 'three' || SP.glass === 'four' ? 0.66 : 0.5);
       var glassM = MAT.glass;
       var glassFace = function (x, z, rotY) {
         var gl = new T3.Mesh(new T3.PlaneGeometry(rotY ? bhd * 0.8 : gw, gh), glassM);
@@ -5640,13 +5679,24 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
           [1, -1].forEach(function (sd) { g.add(at(bx(fr2 + 0.02, 0.008, 0.01, MAT.steelDim), x, gy + sd * (gh / 2 + 0.006), z + 0.004)); });
         }
       };
-      glassFace(0, bhd / 2 - 0.002, 0);
+      glassFace(SP.glass === 'side' ? -bhw * 0.25 : 0, bhd / 2 - 0.002, 0);
+      if (SP.glass === 'side') { glassFace(bhw / 2 - 0.002, 0, Math.PI / 2); }
       if (triple) { glassFace(bhw / 2 - 0.002, 0, Math.PI / 2); glassFace(-bhw / 2 + 0.002, 0, -Math.PI / 2); }
+      if (SP.glass === 'four') { var gb = new T3.Mesh(new T3.PlaneGeometry(gw, gh), glassM); gb.position.set(0, gy, -bhd / 2 - 0.003); gb.rotation.y = Math.PI; g.add(gb); }
+      if (SP.band) { g.add(at(bx(bhw * 1.01, bh * 0.16, 0.006, MAT.blackSoft), 0, legH + bh * 0.1, bhd / 2 + 0.004)); }
+      if (SP.grille) { for (var gi2 = 0; gi2 < 5; gi2++) { g.add(at(bx(bhw * 0.95, 0.006, 0.006, MAT.steel), 0, legH + 0.015 + gi2 * 0.012, bhd / 2 + 0.006)); } }
+      if (SP.racks) {                                                           // 양옆 접이식 와이어 선반
+        [-1, 1].forEach(function (sx) {
+          var x0 = sx * bhw / 2, x1 = sx * (bhw / 2 + Math.min(0.2, bhw * 0.45));
+          edgeTube(g, [[x0, topY - 0.01, -bhd * 0.4], [x1, topY - 0.01, -bhd * 0.4], [x1, topY - 0.01, bhd * 0.4], [x0, topY - 0.01, bhd * 0.4]], 0.004, MAT.steel, false);
+          for (var rk = 1; rk < 5; rk++) { var xr = x0 + (x1 - x0) * rk / 5; g.add(rod([xr, topY - 0.01, -bhd * 0.4], [xr, topY - 0.01, bhd * 0.4], 0.003, MAT.steel)); }
+        });
+      }
       // 도어 손잡이
       g.add(at(bx(0.02, 0.02, 0.05, MAT.steel), gw / 2 + 0.05, gy, bhd / 2 + 0.02));
       g.add(at(bx(0.012, gh + 0.03, 0.012, MAT.steelDim), gw / 2 + 0.008, gy, bhd / 2 + 0.006));
       // 상판(플랫 스토브 탑) + 레일
-      g.add(at(bx(bhw * 1.03, 0.016, bhd * 1.03, MAT.black), 0, topY - 0.008, 0));
+      g.add(at(bx(bhw * 1.03, 0.016, bhd * 1.03, SP.col && SP.col !== 'black' ? bodyM : MAT.black), 0, topY - 0.008, 0));
       g.add(at(bx(bhw * 0.98, 0.012, 0.014, MAT.steelDim), 0, topY - 0.024, bhd / 2 - 0.007));
       [1, -1].forEach(function (sd) {
         g.add(at(bx(0.014, 0.012, bhd * 0.9, MAT.steelDim), sd * (bhw / 2 - 0.007), topY - 0.024, 0));
@@ -5662,7 +5712,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       g.add(at(bx(bhw * 0.18, 0.012, 0.02, MAT.steel), 0, legH + bh * 0.08, bhd / 2 + 0.02));
       // 상단 수직 연통 + 댐퍼
       var pr = Math.min(Math.min(w, d) * 0.13, 0.055), pz = -bhd * 0.1;
-      g.add(at(cy(pr, pr, 0.5, 18, MAT.steelDark), 0, topY + 0.25, pz));
+      g.add(at(cy(pr, pr, 0.5, 18, SP.col === 'black' ? MAT.steelDark : MAT.steel), 0, topY + 0.25, pz));
       g.add(at(cy(pr * 1.35, pr * 1.35, 0.022, 16, MAT.black), 0, topY + 0.008, pz));
       g.add(rod([-0.08, topY + 0.34, pz], [0.08, topY + 0.34, pz], 0.006, MAT.steel));
       blob(g, w, d);
@@ -5820,7 +5870,8 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       if (def.shape === 'fan') {
         var fw = w, fd = d, fh = h;
         var toyo = /토요토미/.test(def.brand);
-        var bodyM = toyo ? MAT.ivoryDark : MAT.ivory;
+        var fanCol = { sh_900: 0x3a3c3e, sh_300: 0xe8c3c1, ty_lc33: 0x1f2022 }[def.key];
+        var bodyM = fanCol ? new T3.MeshStandardMaterial({ color: fanCol, roughness: 0.45, metalness: 0.1 }) : (toyo ? MAT.ivoryDark : MAT.ivory);
         // 본체(둥근 모서리) + 하단 기름통 턱
         var body = roundedBox(fw, fh * 0.78, fd, Math.min(fw, fd) * 0.1, bodyM, 0.008);
         body.position.y = fh * 0.14;
@@ -5876,7 +5927,11 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       // 원형 대류식 난로
       var R = Math.min(w, d) / 2;
       var tankH = h * 0.30;
-      var bodyM2 = MAT.ivory;
+      var bodyM2 = new T3.MeshStandardMaterial({ color: 0xefe9dc, roughness: 0.4, metalness: 0.05 });
+      var baseBlack = def.key === 'pc_27' || def.key === 'pc_pkh';
+      // 넓은 받침(둥근 사각) — 파세코 캠프 시리즈
+      if (/^pc_/.test(def.key)) { var bs = roundedBox(R * 2.05, 0.03, R * 2.05, R * 0.3, baseBlack ? MAT.blackSoft : bodyM2, 0.006); g.add(bs); }
+      if (baseBlack) { bodyM2 = MAT.blackSoft; }
       // 기름통
       var tank = cy(R * 0.93, R * 0.95, tankH, 30, bodyM2);
       tank.position.y = tankH / 2;
@@ -5888,7 +5943,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       innerGlow.position.y = combY + combH / 2;
       g.add(innerGlow);
       FLAMES.push(MAT.flame);
-      var perf = cy(R * 0.9, R * 0.9, combH, 28, MAT.perf, true);
+      var perf = cy(R * 0.6, R * 0.6, combH * 0.9, 28, new T3.MeshStandardMaterial({ color: 0xc9ccce, metalness: 0.7, roughness: 0.4 }), true);   // 안쪽 연소통(실버)
       perf.position.y = combY + combH / 2;
       g.add(perf);
       // 유리창 밴드 (불꽃이 보이는 창)
@@ -5910,10 +5965,12 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       // 가드 철망 기둥
       for (var i = 0; i < 12; i++) {
         var ang = i * Math.PI * 2 / 12;
-        g.add(rod([Math.cos(ang) * R * 0.97, tankH * 0.7, Math.sin(ang) * R * 0.97], [Math.cos(ang) * R * 0.97, combY + combH + 0.005, Math.sin(ang) * R * 0.97], 0.005, MAT.black));
+        g.add(rod([Math.cos(ang) * R * 0.97, tankH * 0.7, Math.sin(ang) * R * 0.97], [Math.cos(ang) * R * 0.97, combY + combH + 0.005, Math.sin(ang) * R * 0.97], 0.004, MAT.steel));
+        var ang2 = ang + Math.PI / 12;
+        g.add(rod([Math.cos(ang2) * R * 0.97, tankH * 0.7, Math.sin(ang2) * R * 0.97], [Math.cos(ang2) * R * 0.97, combY + combH + 0.005, Math.sin(ang2) * R * 0.97], 0.003, MAT.steel));
       }
       [tankH * 0.75, combY + combH * 0.5].forEach(function (yy) {
-        var ring = new T3.Mesh(new T3.TorusGeometry(R * 0.97, 0.006, 6, 36), MAT.black);
+        var ring = new T3.Mesh(new T3.TorusGeometry(R * 0.97, 0.005, 6, 36), MAT.steel);
         ring.rotation.x = Math.PI / 2;
         ring.position.y = yy;
         g.add(ring);
