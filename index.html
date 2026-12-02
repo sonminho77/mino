@@ -8796,7 +8796,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
   });
 })();
 
-window.BOARD_SEED=[{"no": 3, "title": "IGT 유닛(버너·트레이·BBQ박스) 다시 추가", "cat": "세팅 시뮬레이터", "body": "지금은 팔레트에서 유닛 탭을 빼 둔 상태입니다. 다시 넣을 때가 되면 이 요청을 기준으로 살펴보겠습니다.", "state": "접수", "at": "2026-12-01", "admin": true, "comments": [{"id": "c1", "body": "유닛 넣을 때 테이블 위 높이도 같이 맞춰 주세요.", "at": "2026-12-01", "admin": true}]}, {"no": 2, "title": "개러지 브랜드 테이블·소품 추가", "cat": "장비·브랜드", "body": "락필드·38익스플로어·에덴 타벤·맥원 타프처럼 실측 규격과 사진을 확인한 뒤 넣을 예정입니다.", "state": "검토중", "at": "2026-12-01", "admin": true, "comments": []}, {"no": 1, "title": "장비 자유 각도 회전", "cat": "세팅 시뮬레이터", "body": "90° 말고 임의 각도(0~359°)로 돌리는 기능 요청 — 각도 슬라이더와 3D 클릭 선택으로 반영했습니다.", "state": "반영완료", "at": "2026-12-01", "admin": true, "comments": []}];
+window.BOARD_SEED=[];
 /* ==========================================================================
    게시판 저장소 — Supabase REST(공용 DB)로 저장하고, 연결이 안 되면
    브라우저 localStorage 로 그대로 떨어져서 동작한다. 화면 코드는 이 인터페이스만 쓴다.
@@ -8984,8 +8984,7 @@ window.BOARD_SEED=[{"no": 3, "title": "IGT 유닛(버너·트레이·BBQ박스) 
                 CACHE[o.no] = o;
                 return o;
               });
-              /* DB가 비어 있으면 기본 안내 글(BOARD_SEED)을 그대로 보여 준다 */
-              if (!list.length) { return Local.listPosts(); }
+              /* DB에 있는 글만 보여 준다 — 코드에 박힌 안내 글은 관리자가 지울 수 없어서 쓰지 않는다 */
               return list;
             });
         })
@@ -9072,7 +9071,18 @@ window.BOARD_SEED=[{"no": 3, "title": "IGT 유닛(버너·트레이·BBQ박스) 
     },
 
     adminDeletePost: function (no, pin) {
-      if (remoteOff) { return Promise.resolve(false); }
+      if (remoteOff) {
+        /* 오프라인(이 브라우저 저장본)에서는 이 기기 글만 지운다 */
+        try {
+          var raw = JSON.parse(localStorage.getItem(KEY) || 'null');
+          if (raw && raw.posts) {
+            raw.posts = raw.posts.filter(function (x) { return Number(x.no) !== Number(no); });
+            localStorage.setItem(KEY, JSON.stringify(raw));
+            return Promise.resolve(true);
+          }
+        } catch (e) { }
+        return Promise.resolve(false);
+      }
       return api('/rest/v1/rpc/admin_delete_post', {
         method: 'POST',
         body: JSON.stringify({ p_post_no: Number(no), p_pin: String(pin || '') })
