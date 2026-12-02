@@ -4240,37 +4240,117 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         return;
       }
       if (kind === 'gangyeom') {
-        /* 스노우피크 강염 스토브(GS-1000) + LI 스토브 IGT 조인트 키트(GP-040, 1.5유닛) — 전부 스테인리스 실버.
-           조인트 판은 1.5유닛을 이음매 없이 한 장으로 덮고, 가운데 원형 개구부에 스토브가 앉는다. */
-        var jr = Math.min(uw, dd) * 0.36, silv = MAT.steel;
-        var brushed = new T3.MeshStandardMaterial({ color: 0xd9dcde, metalness: 0.92, roughness: 0.26 });
-        var plate = new T3.Shape();
-        plate.moveTo(-uw / 2, -(dd - 0.01) / 2); plate.lineTo(uw / 2, -(dd - 0.01) / 2); plate.lineTo(uw / 2, (dd - 0.01) / 2); plate.lineTo(-uw / 2, (dd - 0.01) / 2); plate.closePath();
-        var hole = new T3.Path(); hole.absarc(0, 0, jr, 0, Math.PI * 2, true); plate.holes.push(hole);
-        var pg = new T3.ExtrudeGeometry(plate, { depth: 0.004, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.002, bevelSegments: 2, curveSegments: 40 });
-        var pm = new T3.Mesh(pg, brushed); pm.rotation.x = -Math.PI / 2; pm.position.set(cx, h - 0.004, 0); pm.castShadow = true; pm.receiveShadow = true; g.add(pm);
-        // 판 테두리 접힘(립)
-        [1, -1].forEach(function (sz) { g.add(at(bx(uw, 0.018, 0.004, silv), cx, h - 0.012, sz * (dd - 0.01) / 2)); });
-        // 개구부 테두리 링
-        var rim = new T3.Mesh(new T3.TorusGeometry(jr, 0.004, 8, 48), brushed); rim.rotation.x = Math.PI / 2; rim.position.set(cx, h + 0.001, 0); g.add(rim);
-        // 스토브 몸체(스텐) — 개구부 아래로 들어간 원통 + 바닥 받침
-        g.add(at(cy(jr * 0.95, jr * 0.86, 0.085, 36, silv), cx, h - 0.047, 0));
-        g.add(at(cy(jr * 0.98, jr * 0.98, 0.006, 36, brushed), cx, h - 0.004, 0));
-        // 버너 헤드: 스텐 링 + 화염구 링(어두운 홈) + 가운데 캡
-        g.add(at(cy(jr * 0.6, jr * 0.64, 0.018, 36, brushed), cx, h + 0.008, 0));
-        var port = new T3.Mesh(new T3.TorusGeometry(jr * 0.48, 0.0035, 6, 40), MAT.steelDark); port.rotation.x = Math.PI / 2; port.position.set(cx, h + 0.018, 0); g.add(port);
-        g.add(at(cy(jr * 0.3, jr * 0.32, 0.014, 28, silv), cx, h + 0.022, 0));
-        g.add(at(cy(jr * 0.12, jr * 0.12, 0.004, 20, MAT.steelDim), cx, h + 0.03, 0));
-        // 냄비 받침 4발 — 스텐 판재(세워진 톱니형)
-        for (var ga = 0; ga < 4; ga++) {
-          var gan = ga * Math.PI / 2 + Math.PI / 4, r0 = jr * 0.34, r1 = jr * 1.02;
-          var fin = bx(r1 - r0, 0.022, 0.004, silv);
-          fin.position.set(cx + Math.cos(gan) * (r0 + r1) / 2, h + 0.03, Math.sin(gan) * (r0 + r1) / 2);
-          fin.rotation.y = -gan; g.add(fin);
+        /* 스노우피크 강염 스토브(GS-1000) + LI 스토브 IGT 조인트 키트(GP-040, 1.5유닛) 실물 구조.
+           GP-040은 판재가 아니라 사각 와이어 테두리 + 아래로 33mm 내려앉은 V자 브릿지 + 원형 와이어 링 구조이며,
+           그 링 위에 강염버너(GS-1000)가 다리를 접고 얹힌다. */
+        var silv = MAT.steel, dark = MAT.steelDark, dim = MAT.steelDim;
+        var fW = uw, fD = dd - 0.01, fH = h;
+        var rWire = 0.0035; // 7mm 환봉
+
+        // 1. GP-040 사각 와이어 외곽 프레임 (가로 fW, 세로 fD) — 내부는 뚫려 있음
+        [1, -1].forEach(function (sz) {
+          g.add(rod([cx - fW / 2, fH, sz * fD / 2], [cx + fW / 2, fH, sz * fD / 2], rWire, silv));
+        });
+        [1, -1].forEach(function (sx) {
+          g.add(rod([cx + sx * fW / 2, fH, -fD / 2], [cx + sx * fW / 2, fH, fD / 2], rWire, silv));
+        });
+        // IGT 레일 거치 탭 (모서리 4곳)
+        [-fW / 2 + 0.02, fW / 2 - 0.02].forEach(function (tx) {
+          [1, -1].forEach(function (tz) {
+            g.add(at(bx(0.024, 0.003, 0.012, silv), cx + tx, fH + 0.002, tz * (fD / 2 - 0.002)));
+          });
+        });
+
+        // 2. 깊이 33mm(0.033m) 내려앉은 원형 와이어 링 & V자 드롭 브릿지
+        var jr = 0.095; // 원형 조인트 링 반지름 9.5cm (직경 19cm)
+        var dropY = fH - 0.033; // 33mm 낮게 위치
+        var jRing = new T3.Mesh(new T3.TorusGeometry(jr, rWire, 10, 48), silv);
+        jRing.rotation.x = Math.PI / 2;
+        jRing.position.set(cx, dropY, 0);
+        g.add(jRing);
+
+        // 사각 테두리에서 원형 링으로 내려가는 V자형 브릿지 와이어 4가닥
+        for (var bi = 0; bi < 4; bi++) {
+          var bAng = bi * Math.PI / 2 + Math.PI / 4;
+          var edgeX = cx + Math.sign(Math.cos(bAng)) * (fW / 2 - 0.01);
+          var edgeZ = Math.sign(Math.sin(bAng)) * (fD / 2 - 0.01);
+          var ringX = cx + Math.cos(bAng) * jr;
+          var ringZ = Math.sin(bAng) * jr;
+          g.add(rod([edgeX, fH - 0.002, edgeZ], [ringX, dropY, ringZ], rWire, silv));
         }
-        // 밸브 노브(스텐) + 아래 가스 호스
-        var kb = cy(0.016, 0.016, 0.02, 20, brushed); kb.rotation.x = Math.PI / 2; kb.position.set(cx + uw / 2 - 0.035, h - 0.02, dd / 2 + 0.012); g.add(kb);
-        g.add(rod([cx + jr * 0.8, h - 0.08, 0], [cx + uw / 2 + 0.05, h - 0.18, dd * 0.2], 0.006, MAT.black));
+
+        // 3. GS-1000 강염버너 본체 (조인트 링 위에 얹힘)
+        // 버너 하부 바디 (원형 링 안으로 들어감)
+        var bodyR = jr * 0.88;
+        g.add(at(cy(bodyR, bodyR * 0.82, 0.045, 36, dark), cx, dropY - 0.015, 0));
+        g.add(at(cy(bodyR * 0.98, bodyR * 0.98, 0.008, 36, silv), cx, dropY + 0.004, 0)); // 링에 걸리는 림
+
+        // 접힌 다리 힌지 4개 (조인트 링에 안착되는 발)
+        for (var li = 0; li < 4; li++) {
+          var lAng = li * Math.PI / 2;
+          var legTip = bx(0.018, 0.012, 0.012, silv);
+          legTip.position.set(cx + Math.cos(lAng) * jr, dropY + 0.004, Math.sin(lAng) * jr);
+          legTip.rotation.y = -lAng;
+          g.add(legTip);
+        }
+
+        // 상단 원통형 타공 윈드스크린 (바람막이)
+        var windR = jr * 0.72;
+        var windH = 0.038;
+        var windShield = cy(windR, windR, windH, 36, silv, true);
+        windShield.position.set(cx, dropY + windH / 2 + 0.008, 0);
+        g.add(windShield);
+        var slitRing = new T3.Mesh(new T3.TorusGeometry(windR, 0.002, 6, 36), dark);
+        slitRing.rotation.x = Math.PI / 2;
+        slitRing.position.set(cx, dropY + windH * 0.55, 0);
+        g.add(slitRing);
+
+        // 중앙 대형 화구 헤드
+        var headR = windR * 0.68;
+        g.add(at(cy(headR, headR * 0.9, 0.016, 28, dark), cx, dropY + 0.02, 0));
+        var fireRing = new T3.Mesh(new T3.TorusGeometry(headR * 0.65, 0.003, 6, 32), dim);
+        fireRing.rotation.x = Math.PI / 2;
+        fireRing.position.set(cx, dropY + 0.028, 0);
+        g.add(fireRing);
+
+        // 황동 기화관 (Generator loop)
+        var brassMat = new T3.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.88, roughness: 0.32 });
+        var genLoop = new T3.Mesh(new T3.TorusGeometry(headR * 0.42, 0.0035, 6, 24), brassMat);
+        genLoop.rotation.x = Math.PI / 2;
+        genLoop.position.set(cx, dropY + 0.032, 0);
+        g.add(genLoop);
+
+        // 4방향 대형 접이식 톱니 오덕(고토쿠) — 사방으로 넓게 펼쳐져 냄비를 받침
+        for (var ga = 0; ga < 4; ga++) {
+          var gan = ga * Math.PI / 2 + Math.PI / 4;
+          var r0 = headR * 0.35, r1 = jr * 1.25;
+          var finLen = r1 - r0;
+          var fin = bx(finLen, 0.018, 0.005, silv);
+          fin.position.set(cx + Math.cos(gan) * (r0 + r1) / 2, dropY + windH + 0.01, Math.sin(gan) * (r0 + r1) / 2);
+          fin.rotation.y = -gan;
+          g.add(fin);
+          var oTip = bx(0.012, 0.026, 0.006, silv);
+          oTip.position.set(cx + Math.cos(gan) * (r1 - 0.004), dropY + windH + 0.012, Math.sin(gan) * (r1 - 0.004));
+          oTip.rotation.y = -gan;
+          g.add(oTip);
+        }
+
+        // 4. 하단 가스 호스 & 거꾸로 체결된 은색 액출 가스통
+        var gasX = cx + fW / 2 - 0.04, gasZ = fD / 2 + 0.045;
+        g.add(at(bx(0.028, 0.02, 0.02, silv), gasX, fH - 0.015, fD / 2));
+        var knob = cy(0.012, 0.012, 0.016, 16, dark);
+        knob.rotation.x = Math.PI / 2;
+        knob.position.set(gasX, fH - 0.015, fD / 2 + 0.012);
+        g.add(knob);
+        g.add(rod([cx, dropY - 0.035, 0], [cx + 0.06, dropY - 0.08, fD * 0.15], 0.005, MAT.black));
+        g.add(rod([cx + 0.06, dropY - 0.08, fD * 0.15], [gasX, fH - 0.025, fD / 2], 0.005, MAT.black));
+        var canSilver = new T3.MeshStandardMaterial({ color: 0xd0d4d8, metalness: 0.85, roughness: 0.28 });
+        var gasCan = cy(0.052, 0.052, 0.075, 24, canSilver);
+        gasCan.position.set(gasX, fH - 0.085, gasZ);
+        g.add(gasCan);
+        var canRim = cy(0.022, 0.022, 0.014, 16, dark);
+        canRim.position.set(gasX, fH - 0.042, gasZ);
+        g.add(canRim);
         return;
       }
       if (kind === 'burner' || kind === 'gangyeom' || kind === 'twin') {
@@ -7702,49 +7782,30 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         break;
       }
       case 'corner': {
-        /* 스노우피크 MF 코너 R/L(CK-119TR/118TR, 496×496×25) — 90° 사분원 상판.
-           실물 사진(mf_cR/mf_cL) 기준: 대나무 슬랫은 후크가 달린 직선변과 나란히 깔리고,
-           후크 2개는 그 변에, 스텐 브래킷(접는 다리) 2개는 직각으로 만나는 반대 직선변에 붙는다.
-           R = 오른쪽 아래에 직각 / L = 왼쪽 아래에 직각 (좌우 대칭). */
+        /* 스노우피크 MF 코너 R/L(CK-119TR/118TR, 496×496) — 90° 사분원(부채꼴).
+           직각으로 만나는 두 직선 변에 후크 2개(IGT 연결)와 스텐 브래킷 2개(+다리)가 달린다. */
         var cl = def.side === 'L';
-        var cr = Math.min(w, d);                       // 반지름 49.6 = 직각 모서리에서 원호까지
+        var cr = Math.min(w, d);
         out.d = cl
-          ? 'M0 ' + fmt(d) + 'L0 ' + fmt(d - cr) +
-            'A' + fmt(cr) + ' ' + fmt(cr) + ' 0 0 1 ' + fmt(cr) + ' ' + fmt(d) + 'Z'
-          : 'M' + fmt(w) + ' ' + fmt(d) + 'L' + fmt(w - cr) + ' ' + fmt(d) +
-            'A' + fmt(cr) + ' ' + fmt(cr) + ' 0 0 1 ' + fmt(w) + ' ' + fmt(d - cr) + 'Z';
-        out.fill = '#EDD9AF';
-        // 대나무 슬랫 — 후크 변(y=d)과 나란히, 사분원 안쪽 폭까지만
-        var cfN = Math.max(6, Math.round(cr / 4.4));
-        for (i = 1; i < cfN; i++) {
-          var cfY = d * i / cfN;
-          var cfHw = Math.sqrt(Math.max(0, cr * cr - (d - cfY) * (d - cfY)));
-          var cfX0 = cl ? 0 : w - cfHw, cfX1 = cl ? cfHw : w;
-          if (cfX1 - cfX0 > 1.6) { out.deco += L2(cfX0 + 0.5, cfY, cfX1 - 0.5, cfY, 0.4, 0.16); }
-        }
-        // 상판 테두리 — 대나무 엣지(스텐 밴드 없음)
-        out.deco += '<path d="' + out.d + '" fill="none" stroke="currentColor" stroke-width="1" opacity=".32"/>';
-        // 후크 변: IGT 레일에 거는 후크 2개 (원호 쪽에서 0.42 · 0.74)
-        [0.42, 0.74].forEach(function (fx) {
-          var hx = cl ? cr * (1 - fx) : w - cr + cr * fx;
-          out.deco += R2(hx - 1.6, d - 3.4, 3.2, 2.6, 0.5, 0.72, 0.9);
-          out.deco += L2(hx, d - 0.9, hx, d - 0.15, 0.85, 1.5);
+          ? 'M0 ' + fmt(d) + 'L0 ' + fmt(d - cr) + 'A' + fmt(cr) + ' ' + fmt(cr) + ' 0 0 1 ' + fmt(cr) + ' ' + fmt(d) + 'Z'
+          : 'M' + fmt(w) + ' ' + fmt(d) + 'L' + fmt(w - cr) + ' ' + fmt(d) + 'A' + fmt(cr) + ' ' + fmt(cr) + ' 0 0 1 ' + fmt(w) + ' ' + fmt(d - cr) + 'Z';
+        out.fill = '#F2E3C4';
+        // 대나무 결
+        n = Math.max(4, Math.round(d / 5));
+        for (i = 1; i < n; i++) { out.deco += L2(0.4, d * i / n, w - 0.4, d * i / n, 0.2, 0.5); }
+        // 스텐 엣지 밴드
+        out.deco += '<path d="' + out.d + '" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".25"/>';
+        // 아래 직선 변: IGT 레일에 거는 후크 2개
+        [cl ? 0.42 : 0.58, cl ? 0.72 : 0.28].forEach(function (fx) {
+          out.deco += R2(w * fx - 1.7, d - 3.6, 3.4, 2.8, 0.6, 0.8, 1.0);
+          out.deco += L2(w * fx, d - 0.8, w * fx, d - 0.1, 0.75, 1.3);
         });
-        // 반대 직선 변: 스텐 브래킷 2개 + 접는 다리 (직각 모서리에서 0.22 · 0.78)
-        var cfDx = cl ? 3.2 : w - 3.2;
-        [0.22, 0.78].forEach(function (fy) {
-          var by = d - cr * fy;
-          out.deco += R2(cfDx - 1.6, by - 1.6, 3.2, 3.2, 0.5, 0.72, 0.95);
-          out.deco += C2(cfDx, by, 0.85, 0.55, 0.85) + LEGDOT(cfDx, by);
+        // 반대 직선 변: 스텐 브래킷 2개 + 접는 다리 빨간 점(LEGDOT)
+        var cdx = cl ? 3.6 : w - 3.6;
+        [d * 0.3, d * 0.68].forEach(function (fy) {
+          out.deco += R2(cdx - 1.7, fy - 1.7, 3.4, 3.4, 0.6, 0.75, 1.0);
+          out.deco += C2(cdx, fy, 0.95, 0.55, 0.9) + LEGDOT(cdx, fy);
         });
-        // 각인 — 원호 쪽, 후크 변 가까이 (R은 왼쪽 아래 / L은 오른쪽 아래)
-        var lgX = cl ? w * 0.78 : w * 0.22, lgY = d * 0.84, lgD = cl ? -1 : 1;
-        for (i = 0; i < 6; i++) {
-          var lgA = i * Math.PI / 3;
-          out.deco += L2(lgX - Math.cos(lgA) * 0.85, lgY - Math.sin(lgA) * 0.85,
-            lgX + Math.cos(lgA) * 0.85, lgY + Math.sin(lgA) * 0.85, 0.5, 0.26);
-        }
-        out.deco += L2(lgX + 1.5 * lgD, lgY, lgX + 5.4 * lgD, lgY, 0.45, 0.26);
         break;
       }
       case 'open': {
@@ -7757,16 +7818,11 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         var oX1 = w * 0.25, oX2 = w * 0.75;
         var opts = [[0, d], [oX1, 0], [oX2, 0], [w, d]];
         out.d = poly(opts);
-        out.fill = '#EDD9AF';
-        // 대나무 슬랫 — 긴 변과 나란히, 사다리꼴 안쪽 폭까지만
-        var ofN = Math.max(8, Math.round(d / 4.4));
-        for (i = 1; i < ofN; i++) {
-          var ofY = d * i / ofN;
-          var ofIn = oX1 * (1 - ofY / d);
-          out.deco += L2(ofIn + 0.5, ofY, w - ofIn - 0.5, ofY, 0.4, 0.16);
-        }
-        out.deco += '<path d="' + out.d + '" fill="none" stroke="currentColor" stroke-width="1" opacity=".32"/>';
-        // 빗변 위의 t 지점에 후크/브래킷을 각도 맞춰 안쪽으로 그린다 (local +y = 상판 안쪽)
+        out.fill = '#F2E3C4';
+        n = Math.max(5, Math.round(w / 12));
+        for (i = 1; i < n; i++) { out.deco += L2(w * i / n, 0.4, w * i / n, d - 0.4, 0.13, 0.45); }
+        out.deco += '<path d="' + out.d + '" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".25"/>';
+        // 빗변 위의 t 지점에 후크/브래킷을 각도 맞춰 그린다
         function bevelMark(x1, y1, x2, y2, t, bracket) {
           var mx = x1 + (x2 - x1) * t, my = y1 + (y2 - y1) * t;
           var ang = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
@@ -7779,19 +7835,10 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
           }
           return g + '</g>';
         }
-        // 왼쪽 빗변: (0,d) → (oX1,0) / 오른쪽 빗변: (oX2,0) → (w,d)
         var hookL = [0, d, oX1, 0], hookR = [oX2, 0, w, d];
         var hookSide = isOL ? hookR : hookL, legSide = isOL ? hookL : hookR;
         [0.22, 0.78].forEach(function (f) { out.deco += bevelMark(hookSide[0], hookSide[1], hookSide[2], hookSide[3], f, false); });
         [0.22, 0.78].forEach(function (f) { out.deco += bevelMark(legSide[0], legSide[1], legSide[2], legSide[3], f, true); });
-        // 각인 — 다리 브래킷 쪽 빗변 끝, 긴 변 가까이
-        var ogX = isOL ? w * 0.26 : w * 0.74, ogY = d * 0.88, ogD = isOL ? -1 : 1;
-        for (i = 0; i < 6; i++) {
-          var ogA = i * Math.PI / 3;
-          out.deco += L2(ogX - Math.cos(ogA) * 0.85, ogY - Math.sin(ogA) * 0.85,
-            ogX + Math.cos(ogA) * 0.85, ogY + Math.sin(ogA) * 0.85, 0.5, 0.26);
-        }
-        out.deco += L2(ogX + 1.5 * ogD, ogY, ogX + 5.4 * ogD, ogY, 0.45, 0.26);
         break;
       }
       case 'mft': {
@@ -7867,55 +7914,61 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       }
       /* ---------------- IGT 유닛 ---------------- */
       case 'strong': {
+        // [스노우피크 GP-040 강염 조인트 와이어 프레임 + GS-1000 강염버너 실물 구조]
         out.d = roundRect(0.5, 0.5, w - 1, d - 1, 1.4);
-        out.fill = '#E4E7E4';
-        out.deco += '<rect x="1.5" y="1.5" width="' + fmt(w - 3) + '" height="' + fmt(d - 3) + '" rx="0.8" fill="none" stroke="currentColor" stroke-width="0.3" opacity=".35"/>';
-        var cR = Math.min(w, d) * 0.32;
-        out.deco += C2(cx, cy, cR, 0.7, 1.2);
+        out.fill = '#F0F2F1';
+        out.deco += '<rect x="1.2" y="1.2" width="' + fmt(w - 2.4) + '" height="' + fmt(d - 2.4) + '" rx="0.8" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".7"/>';
+        var cR = Math.min(w, d) * 0.34;
+        // 사각 프레임 네 모서리에서 중앙 원형 조인트 링으로 내려가는 V자 브릿지 와이어
+        [[1.5, 1.5], [w - 1.5, 1.5], [1.5, d - 1.5], [w - 1.5, d - 1.5]].forEach(function (pt) {
+          out.deco += L2(pt[0], pt[1], cx + (pt[0] < cx ? -cR * 0.7 : cR * 0.7), cy + (pt[1] < cy ? -cR * 0.7 : cR * 0.7), 0.8, 0.6);
+        });
+        // 깊이 내려앉은 원형 와이어 조인트 링
+        out.deco += C2(cx, cy, cR, 0.85, 1.4);
+        // 원통형 바람막이 림 & 화구
+        var hR = cR * 0.68;
+        out.deco += C2(cx, cy, hR, 0.7, 1.1);
+        out.deco += C2(cx, cy, hR * 0.32, 0.5, 0.8);
+        // 4방향 대형 접이식 톱니 오덕(고토쿠)
         for (i = 0; i < 4; i++) {
-          var bg = i * Math.PI / 2 + Math.PI / 4;
-          out.deco += L2(cx + Math.cos(bg) * (cR * 0.95), cy + Math.sin(bg) * (cR * 0.95),
-            cx + Math.cos(bg) * (w * 0.42), cy + Math.sin(bg) * (d * 0.42), 0.6, 1.0);
-        }
-        var hR = cR * 0.65;
-        out.deco += C2(cx, cy, hR, 0.6, 0.9);
-        out.deco += C2(cx, cy, hR * 0.4, 0.4, 0.6);
-        for (i = 0; i < 4; i++) {
-          var ag = i * Math.PI / 2;
-          var ox1 = cx + Math.cos(ag) * (hR * 0.35), oy1 = cy + Math.sin(ag) * (hR * 0.35);
-          var ox2 = cx + Math.cos(ag) * (cR * 1.35), oy2 = cy + Math.sin(ag) * (cR * 1.35);
-          out.deco += L2(ox1, oy1, ox2, oy2, 1.1, 1.6);
+          var ag = i * Math.PI / 2 + Math.PI / 4;
+          var ox1 = cx + Math.cos(ag) * (hR * 0.28), oy1 = cy + Math.sin(ag) * (hR * 0.28);
+          var ox2 = cx + Math.cos(ag) * (cR * 1.22), oy2 = cy + Math.sin(ag) * (cR * 1.22);
+          out.deco += L2(ox1, oy1, ox2, oy2, 1.2, 1.6);
           var perp = ag + Math.PI / 2;
-          out.deco += L2(ox2 - Math.cos(perp) * 0.6, oy2 - Math.sin(perp) * 0.6,
-            ox2 + Math.cos(perp) * 0.6, oy2 + Math.sin(perp) * 0.6, 0.8, 1.2);
+          out.deco += L2(ox2 - Math.cos(perp) * 0.8, oy2 - Math.sin(perp) * 0.8,
+            ox2 + Math.cos(perp) * 0.8, oy2 + Math.sin(perp) * 0.8, 0.8, 1.4);
         }
         var gx = w * 0.82, gy = d * 0.82;
         out.deco += C2(gx, gy, 4.2, 0.5, 0.7);
-        out.deco += '<text x="' + fmt(gx) + '" y="' + fmt(gy + 0.8) + '" font-size="2" text-anchor="middle" fill="currentColor" opacity=".5">GAS</text>';
+        out.deco += '<text x="' + fmt(gx) + '" y="' + fmt(gy + 0.8) + '" font-size="2" text-anchor="middle" fill="currentColor" opacity=".6">GAS</text>';
         break;
       }
       case 'burner': {
         if (it.key === 'strong') {
           out.d = roundRect(0.5, 0.5, w - 1, d - 1, 1.4);
-          out.fill = '#E4E7E4';
-          out.deco += '<rect x="1.5" y="1.5" width="' + fmt(w - 3) + '" height="' + fmt(d - 3) + '" rx="0.8" fill="none" stroke="currentColor" stroke-width="0.3" opacity=".35"/>';
-          var scR = Math.min(w, d) * 0.32;
-          out.deco += C2(cx, cy, scR, 0.7, 1.2);
+          out.fill = '#F0F2F1';
+          out.deco += '<rect x="1.2" y="1.2" width="' + fmt(w - 2.4) + '" height="' + fmt(d - 2.4) + '" rx="0.8" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".7"/>';
+          var scR = Math.min(w, d) * 0.34;
+          [[1.5, 1.5], [w - 1.5, 1.5], [1.5, d - 1.5], [w - 1.5, d - 1.5]].forEach(function (pt) {
+            out.deco += L2(pt[0], pt[1], cx + (pt[0] < cx ? -scR * 0.7 : scR * 0.7), cy + (pt[1] < cy ? -scR * 0.7 : scR * 0.7), 0.8, 0.6);
+          });
+          out.deco += C2(cx, cy, scR, 0.85, 1.4);
+          var shR = scR * 0.68;
+          out.deco += C2(cx, cy, shR, 0.7, 1.1);
+          out.deco += C2(cx, cy, shR * 0.32, 0.5, 0.8);
           for (i = 0; i < 4; i++) {
-            var sbg = i * Math.PI / 2 + Math.PI / 4;
-            out.deco += L2(cx + Math.cos(sbg) * (scR * 0.95), cy + Math.sin(sbg) * (scR * 0.95),
-              cx + Math.cos(sbg) * (w * 0.42), cy + Math.sin(sbg) * (d * 0.42), 0.6, 1.0);
-          }
-          var shR = scR * 0.65;
-          out.deco += C2(cx, cy, shR, 0.6, 0.9);
-          for (i = 0; i < 4; i++) {
-            var sag = i * Math.PI / 2;
-            out.deco += L2(cx + Math.cos(sag) * (shR * 0.35), cy + Math.sin(sag) * (shR * 0.35),
-              cx + Math.cos(sag) * (scR * 1.35), cy + Math.sin(sag) * (scR * 1.35), 1.1, 1.6);
+            var sag = i * Math.PI / 2 + Math.PI / 4;
+            var sox1 = cx + Math.cos(sag) * (shR * 0.28), soy1 = cy + Math.sin(sag) * (shR * 0.28);
+            var sox2 = cx + Math.cos(sag) * (scR * 1.22), soy2 = cy + Math.sin(sag) * (scR * 1.22);
+            out.deco += L2(sox1, soy1, sox2, soy2, 1.2, 1.6);
+            var sperp = sag + Math.PI / 2;
+            out.deco += L2(sox2 - Math.cos(sperp) * 0.8, soy2 - Math.sin(sperp) * 0.8,
+              sox2 + Math.cos(sperp) * 0.8, soy2 + Math.sin(sperp) * 0.8, 0.8, 1.4);
           }
           var sgx = w * 0.82, sgy = d * 0.82;
           out.deco += C2(sgx, sgy, 4.2, 0.5, 0.7);
-          out.deco += '<text x="' + fmt(sgx) + '" y="' + fmt(sgy + 0.8) + '" font-size="2" text-anchor="middle" fill="currentColor" opacity=".5">GAS</text>';
+          out.deco += '<text x="' + fmt(sgx) + '" y="' + fmt(sgy + 0.8) + '" font-size="2" text-anchor="middle" fill="currentColor" opacity=".6">GAS</text>';
           break;
         }
         out.d = roundRect(0.5, 0.5, w - 1, d - 1, 1.6);
@@ -8303,9 +8356,30 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
     if (ul.length) {
       var rw = 3.6, swu = (def.w - rw * 2) / (def.slots || 1), uy = rw + 0.6, uh = def.d - rw * 2 - 1.2;
       ul.forEach(function (q) {
-        var ux = rw + swu * q.from + 0.4, uw = swu * q.u - 0.8, fillc = { burner: '#5B5F63', gangyeom: '#5B5F63', twin: '#5B5F63', grill: '#3E4246', bbq: '#C9CDD0', mesh: '#D7DADC', tray: '#E4E6E7', wood: '#E8CF9E' }[q.o.kind] || '#ddd';
+        var ux = rw + swu * q.from + 0.4, uw = swu * q.u - 0.8;
+        if (q.o.kind === 'gangyeom') {
+          // 스노우피크 GP-040 조인트 와이어 프레임 + GS-1000 강염버너: 판이 아닌 와이어 구조
+          body += '<rect x="' + fmt(ux) + '" y="' + fmt(uy) + '" width="' + fmt(uw) + '" height="' + fmt(uh) + '" rx="1" fill="none" stroke="#71767a" stroke-width="1.2" vector-effect="non-scaling-stroke"/>';
+          var gcx = ux + uw / 2, gcy = uy + uh / 2, gr = Math.min(uw, uh) * 0.34;
+          // V자 드롭 브릿지 와이어 (네 모서리 -> 원형 링)
+          [[ux + 1.2, uy + 1.2], [ux + uw - 1.2, uy + 1.2], [ux + 1.2, uy + uh - 1.2], [ux + uw - 1.2, uy + uh - 1.2]].forEach(function (pt) {
+            body += '<line x1="' + fmt(pt[0]) + '" y1="' + fmt(pt[1]) + '" x2="' + fmt(gcx + (pt[0] < gcx ? -gr * 0.7 : gr * 0.7)) + '" y2="' + fmt(gcy + (pt[1] < gcy ? -gr * 0.7 : gr * 0.7)) + '" stroke="#888c90" stroke-width="0.8" vector-effect="non-scaling-stroke"/>';
+          });
+          // 원형 조인트 링
+          body += '<circle cx="' + fmt(gcx) + '" cy="' + fmt(gcy) + '" r="' + fmt(gr) + '" fill="none" stroke="#4a4e52" stroke-width="1.4" vector-effect="non-scaling-stroke"/>';
+          // 강염버너 화구 & 4방향 대형 오덕 (사방으로 뻗은 받침발)
+          body += '<circle cx="' + fmt(gcx) + '" cy="' + fmt(gcy) + '" r="' + fmt(gr * 0.6) + '" fill="none" stroke="#222" stroke-width="1.2" vector-effect="non-scaling-stroke"/>';
+          body += '<circle cx="' + fmt(gcx) + '" cy="' + fmt(gcy) + '" r="' + fmt(gr * 0.28) + '" fill="#222" opacity=".7"/>';
+          for (var gi = 0; gi < 4; gi++) {
+            var ga = gi * Math.PI / 2 + Math.PI / 4;
+            body += '<line x1="' + fmt(gcx + Math.cos(ga) * (gr * 0.25)) + '" y1="' + fmt(gcy + Math.sin(ga) * (gr * 0.25)) + '" x2="' + fmt(gcx + Math.cos(ga) * (gr * 1.18)) + '" y2="' + fmt(gcy + Math.sin(ga) * (gr * 1.18)) + '" stroke="#111" stroke-width="1.4" stroke-linecap="round" vector-effect="non-scaling-stroke"/>';
+          }
+          body += '<text x="' + fmt(gcx) + '" y="' + fmt(uy + uh - 2) + '" font-size="3.2" text-anchor="middle" fill="#222">' + q.o.s + '</text>';
+          return;
+        }
+        var fillc = { burner: '#5B5F63', twin: '#5B5F63', grill: '#3E4246', bbq: '#C9CDD0', mesh: '#D7DADC', tray: '#E4E6E7', wood: '#E8CF9E' }[q.o.kind] || '#ddd';
         if (q.o.col === 'black') { fillc = '#26292B'; }
-        var dark = /burner|gangyeom|twin|grill/.test(q.o.kind) || q.o.col === 'black';
+        var dark = /burner|twin|grill/.test(q.o.kind) || q.o.col === 'black';
         body += '<rect x="' + fmt(ux) + '" y="' + fmt(uy) + '" width="' + fmt(uw) + '" height="' + fmt(uh) + '" rx="1" fill="' + fillc + '" stroke="#333" stroke-width="0.8" vector-effect="non-scaling-stroke"/>';
         if (q.o.kind === 'mesh') { for (var mi = 1; mi < 6; mi++) { body += '<line x1="' + fmt(ux) + '" x2="' + fmt(ux + uw) + '" y1="' + fmt(uy + uh * mi / 6) + '" y2="' + fmt(uy + uh * mi / 6) + '" stroke="#888" stroke-width="0.4" vector-effect="non-scaling-stroke"/>'; } }
         if (dark && q.o.col !== 'black') {
