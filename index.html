@@ -4402,43 +4402,66 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       }
 
       if (/아콘하우스/.test(n)) {
-        var rx = hx;
-        function P(th, r) {                     // 둥근 평면(살짝 각진) · 낮고 넓은 돔
-          var c = Math.cos(th), s = Math.sin(th), e = 0.85;
-          var cx = (c < 0 ? -1 : 1) * Math.pow(Math.abs(c), e), sz = (s < 0 ? -1 : 1) * Math.pow(Math.abs(s), e);
-          return [rx * r * cx, h * Math.pow(Math.max(0, 1 - Math.pow(r, 2.3)), 0.52), rz * r * sz];
-        }
-        function off(p, k) { var L = Math.sqrt(p[0] * p[0] + p[2] * p[2]) || 0.001, f = (L + k) / L; return [p[0] * f, p[1] + k * 0.7, p[2] * f]; }
-        groundsheet(g, w * 0.92, d * 0.92, Math.min(rx, rz) * 0.6);
-        g.add(surfMesh(function (u, v) { return P(u, 1 - v * 0.9); }, 0, Math.PI * 2, 0, 1, 80, 22, [4, 2], main));
-        g.add(surfMesh(function (u, v) { var p = P(u, 0.1 * (1 - v)); return p; }, 0, Math.PI * 2, 0, 1, 40, 3, [1, 1], main));
-        // 밑단 검정 띠
-        g.add(surfMesh(function (u, v) { var p = P(u, 1); return off([p[0], 0.002 + v * h * 0.07, p[2]], 0.006); }, 0, Math.PI * 2, 0, 1, 64, 2, [4, 1], dark));
-        // 꼭대기를 지나는 폴 3개 (60° 간격)
-        [0, Math.PI / 3, 2 * Math.PI / 3].forEach(function (th0) {
-          var pts = [], i;
-          for (i = 0; i <= 16; i++) { pts.push(off(P(th0, 1 - i / 16 * 0.999), 0.02)); }
-          for (i = 16; i >= 0; i--) { pts.push(off(P(th0 + Math.PI, 1 - i / 16 * 0.999), 0.02)); }
-          g.add(tube(pts, 0.013, poleM, 64, 6));
+        /* 지오데식 돔: 정이십면체 2분할(2V)을 적도에서 자른 반구 — 바닥 꼭짓점 10개, 평평한 삼각 패널 40장,
+           모든 모서리에 폴, 패널은 팽팽하게 살짝 안으로 들어간다. 평면은 w×d 타원, 높이는 h로 눌러 맞춤 */
+        var V = [], F = [], ph = (1 + Math.sqrt(5)) / 2;
+        var ico = [[-1, ph, 0], [1, ph, 0], [-1, -ph, 0], [1, -ph, 0], [0, -1, ph], [0, 1, ph], [0, -1, -ph], [0, 1, -ph], [ph, 0, -1], [ph, 0, 1], [-ph, 0, -1], [-ph, 0, 1]];
+        var icoF = [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]];
+        // 꼭짓점 0을 정확히 위(+y)로 돌린다
+        var top = ico[0], tl = Math.sqrt(top[0] * top[0] + top[1] * top[1]), ca = top[1] / tl, sa = top[0] / tl;
+        function nrm(p) { var l = Math.sqrt(p[0] * p[0] + p[1] * p[1] + p[2] * p[2]); return [p[0] / l, p[1] / l, p[2] / l]; }
+        ico = ico.map(function (p) { return nrm([p[0] * ca - p[1] * sa, p[0] * sa + p[1] * ca, p[2]]); });
+        var cache = {};
+        function vid(p) { var k = p.map(function (x) { return Math.round(x * 1e5); }).join(','); if (cache[k] == null) { cache[k] = V.length; V.push(p); } return cache[k]; }
+        icoF.forEach(function (f) {
+          var a = ico[f[0]], b = ico[f[1]], c = ico[f[2]];
+          var ab = nrm([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]), bc = nrm([(b[0] + c[0]) / 2, (b[1] + c[1]) / 2, (b[2] + c[2]) / 2]), cax = nrm([(c[0] + a[0]) / 2, (c[1] + a[1]) / 2, (c[2] + a[2]) / 2]);
+          [[a, ab, cax], [ab, b, bc], [cax, bc, c], [ab, bc, cax]].forEach(function (t) { F.push([vid(t[0]), vid(t[1]), vid(t[2])]); });
         });
-        // 중간 높이 링 폴 2개(서로 엇갈린 육각 고리) — 삼각 격자처럼 보이게
-        /* 엇갈린 현(弦) 폴 6개: 바닥 한 점에서 120° 떨어진 바닥 점까지 — 꼭대기 옆을 지나 삼각 격자를 만든다 */
-        for (var ci = 0; ci < 6; ci++) {
-          var a0 = ci * Math.PI / 3 + Math.PI / 6, a1 = a0 + 2 * Math.PI / 3, pts = [];
-          for (var k = 0; k <= 24; k++) {
-            var t = k / 24, px = Math.cos(a0) + (Math.cos(a1) - Math.cos(a0)) * t, pz = Math.sin(a0) + (Math.sin(a1) - Math.sin(a0)) * t;
-            pts.push(off(P(Math.atan2(pz, px), Math.min(0.999, Math.sqrt(px * px + pz * pz))), 0.022));
+        F = F.filter(function (f) { return f.every(function (i) { return V[i][1] > -1e-4; }); });
+        // 돔 높이 축척: 바닥(적도)은 y=0, 꼭대기는 h
+        var W = V.map(function (p) { return [p[0] * hx, Math.max(0, p[1]) * h, p[2] * rz]; });
+        groundsheet(g, w * 0.9, d * 0.9, Math.min(hx, rz) * 0.6);
+        function facet(f, m, sag, shrink) {
+          var A = W[f[0]], B = W[f[1]], C = W[f[2]], cx = (A[0] + B[0] + C[0]) / 3, cyy = (A[1] + B[1] + C[1]) / 3, cz = (A[2] + B[2] + C[2]) / 3;
+          var L = Math.sqrt(cx * cx + cyy * cyy + cz * cz) || 1;
+          return surfMesh(function (u, v) {
+            var b0 = 1 - u, b1 = u * (1 - v), b2 = u * v, s = shrink || 1;
+            var x = A[0] * b0 + B[0] * b1 + C[0] * b2, y = A[1] * b0 + B[1] * b1 + C[1] * b2, z = A[2] * b0 + B[2] * b1 + C[2] * b2;
+            x = cx + (x - cx) * s; y = cyy + (y - cyy) * s; z = cz + (z - cz) * s;
+            var k = sag * 27 * b0 * b1 * b2;
+            return [x - k * cx / L, y - k * cyy / L + (shrink ? 0.006 : 0), z - k * cz / L];
+          }, 0, 1, 0, 1, 6, 6, [1, 1], m);
+        }
+        var sag = Math.min(hx, rz) * 0.02;
+        F.forEach(function (f) { g.add(facet(f, main, sag)); });
+        // 폴: 바닥 테두리를 뺀 모든 모서리
+        var seen = {};
+        F.forEach(function (f) {
+          for (var e = 0; e < 3; e++) {
+            var i = f[e], j = f[(e + 1) % 3], key = Math.min(i, j) + '-' + Math.max(i, j);
+            if (seen[key]) { continue; } seen[key] = 1;
+            if (V[i][1] < 1e-3 && V[j][1] < 1e-3) { continue; }
+            var a = W[i], b = W[j];
+            g.add(tube([[a[0] * 1.004, a[1] + 0.012, a[2] * 1.004], [b[0] * 1.004, b[1] + 0.012, b[2] * 1.004]], 0.012, poleM, 2, 6));
           }
-          g.add(tube(pts, 0.011, poleM, 48, 5));
-        }
-        // 위쪽 타원 벤트 4개
-        [Math.PI / 4, 3 * Math.PI / 4, 5 * Math.PI / 4, 7 * Math.PI / 4].forEach(function (th) {
-          g.add(surfMesh(function (u, v) { var a = th + (u - 0.5) * 0.42 * Math.sqrt(Math.max(0, 1 - Math.pow(2 * v - 1, 2))), r = 0.36 + 0.14 * v; return off(P(a, r), 0.008); }, 0, 1, 0, 1, 10, 8, [1, 1], MAT.mesh));
         });
-        // 앞(+x) 삼각 문 패널 지퍼선
-        var dl2 = []; [[0.98, -0.34], [0.5, 0], [0.98, 0.34]].forEach(function (q) { dl2.push(off(P(q[1], q[0]), 0.012)); });
-        g.add(tube(dl2, 0.006, lineM, 12, 4));
-        var gl2 = []; for (var gq = 0; gq < 6; gq++) { var th2 = gq * Math.PI / 3 + Math.PI / 6, a2 = P(th2, 0.7); gl2.push([a2, [a2[0] * 2.0, 0.02, a2[2] * 2.0]]); }
+        // 허브(꼭짓점 연결부)
+        W.forEach(function (p, i) { if (V[i][1] > 1e-3) { g.add(at(cy(0.024, 0.024, 0.035, 8, dark), p[0] * 1.004, p[1] + 0.012, p[2] * 1.004)); } });
+        // 벤트: 꼭대기 바로 아래 고리의 위쪽 삼각 패널 몇 장에 타원 메쉬
+        var ventF = F.filter(function (f) { var ys = f.map(function (i) { return V[i][1]; }); return Math.max.apply(null, ys) > 0.999 ? false : Math.min.apply(null, ys) > 0.5; });
+        ventF.filter(function (f, k) { return k % 2 === 0; }).slice(0, 5).forEach(function (f) { g.add(facet(f, MAT.mesh, sag * 0.6, 0.55)); });
+        // 문: 앞(+x)쪽 바닥 삼각 패널 하나를 어둡게 + 지퍼선
+        var best = null; F.forEach(function (f) { var cx2 = (W[f[0]][0] + W[f[1]][0] + W[f[2]][0]) / 3, ys = f.map(function (i) { return V[i][1]; }); if (Math.min.apply(null, ys) < 1e-3 && (!best || cx2 > best[0])) { best = [cx2, f]; } });
+        if (best) { g.add(facet(best[1], DOOR === 'tpu' ? MAT.tpu : dark, sag * 0.5, 0.82)); }
+        // 검정 밑단 띠
+        var ring = []; V.forEach(function (p, i) { if (p[1] < 1e-3) { ring.push(i); } });
+        ring.sort(function (a, b) { return Math.atan2(V[a][2], V[a][0]) - Math.atan2(V[b][2], V[b][0]); });
+        for (var r = 0; r < ring.length; r++) {
+          var A = W[ring[r]], B = W[ring[(r + 1) % ring.length]];
+          g.add(quad([A[0] * 1.005, 0.002, A[2] * 1.005], [B[0] * 1.005, 0.002, B[2] * 1.005], [B[0] * 1.002, h * 0.06, B[2] * 1.002], [A[0] * 1.002, h * 0.06, A[2] * 1.002], dark));
+        }
+        var gl2 = []; ring.forEach(function (i, k) { if (k % 2) { return; } var p = W[i], up = [p[0] * 0.9, h * 0.45, p[2] * 0.9]; gl2.push([up, [p[0] * 1.9, 0.02, p[2] * 1.9]]); });
         guys(g, gl2);
         return true;
       }
