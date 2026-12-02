@@ -6253,6 +6253,30 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         blob(g, w, d);
         return;
       }
+      // 파세코 PKH-2900 — 각진 검정 박스형 + 앞 유리창 + 빨간 노브
+      if (def.key === 'pc_pkh') {
+        var bk = new T3.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.45, metalness: 0.25 });
+        g.add(roundedBox(w, h * 0.9, d, 0.02, bk, 0.006));
+        g.add(at(roundedBox(w * 1.02, h * 0.1, d * 1.02, 0.02, bk, 0.004), 0, h * 0.9, 0));
+        var win = bx(w * 0.84, h * 0.5, 0.004, MAT.glass); win.position.set(0, h * 0.58, d / 2 + 0.003); g.add(win);
+        var fl = bx(w * 0.5, h * 0.36, 0.004, MAT.flame); fl.position.set(0, h * 0.56, d / 2 - 0.03); g.add(fl); FLAMES.push(MAT.flame);
+        for (var gi = 0; gi < 12; gi++) { g.add(at(bx(0.003, h * 0.5, 0.003, MAT.steel), -w * 0.4 + gi * w * 0.073, h * 0.58, d / 2 + 0.008)); }
+        var redK = new T3.MeshStandardMaterial({ color: 0xc62828, roughness: 0.4 });
+        [-0.3, 0.05].forEach(function (fx) { var kb = cy(0.022, 0.022, 0.02, 14, redK); kb.rotation.x = Math.PI / 2; kb.position.set(w * fx, h * 0.18, d / 2 + 0.01); g.add(kb); });
+        var wl = new T3.PointLight(0xff7a1e, 0.8, 2, 2); wl.position.set(0, h * 0.55, d / 2 + 0.1); g.add(wl);
+        blob(g, w, d); return;
+      }
+      // 토요토미 레인보우 — 흰 받침 + 높은 유리 굴뚝(무지개빛 불꽃) + 금속 위 캡, 철망 없음
+      if (def.key === 'ty_rb25') {
+        var R0 = Math.min(w, d) / 2, wht = new T3.MeshStandardMaterial({ color: 0xf1ede4, roughness: 0.4 });
+        g.add(at(cy(R0 * 0.95, R0, h * 0.34, 32, wht), 0, h * 0.17, 0));
+        g.add(at(cy(R0 * 0.55, R0 * 0.55, h * 0.4, 28, MAT.flame), 0, h * 0.55, 0)); FLAMES.push(MAT.flame);
+        var gl2 = cy(R0 * 0.62, R0 * 0.62, h * 0.46, 28, MAT.glass, true); gl2.position.y = h * 0.57; g.add(gl2);
+        g.add(at(cy(R0 * 0.66, R0 * 0.66, h * 0.08, 28, MAT.steel), 0, h * 0.83, 0));
+        g.add(at(cy(R0 * 0.5, R0 * 0.66, h * 0.08, 28, MAT.steel), 0, h * 0.91, 0));
+        var wl2 = new T3.PointLight(0xffa860, 0.8, 2, 2); wl2.position.set(0, h * 0.55, 0); g.add(wl2);
+        blob(g, w, d); return;
+      }
       // 원형 대류식 난로
       var R = Math.min(w, d) / 2;
       var tankH = h * 0.30;
@@ -6261,6 +6285,8 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       // 넓은 받침(둥근 사각) — 파세코 캠프 시리즈
       if (/^pc_/.test(def.key)) { var bs = roundedBox(R * 2.05, 0.03, R * 2.05, R * 0.3, baseBlack ? MAT.blackSoft : bodyM2, 0.006); g.add(bs); }
       if (baseBlack) { bodyM2 = MAT.blackSoft; }
+      var shinil = /^sh_(g|r)47/.test(def.key);
+      if (shinil) { bodyM2 = new T3.MeshStandardMaterial({ color: def.key === 'sh_g47' ? 0x4d6b4f : 0x8e2a2a, roughness: 0.45, metalness: 0.15 }); g.add(at(cy(R * 1.02, R * 1.02, 0.02, 32, MAT.blackSoft), 0, 0.01, 0)); }
       // 기름통
       var tank = cy(R * 0.93, R * 0.95, tankH, 30, bodyM2);
       tank.position.y = tankH / 2;
@@ -6284,19 +6310,25 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       g.add(warmLight);
       // 상단 반사판
       anonGlow();
-      var topPlate = cy(R * 1.0, R * 0.99, 0.035, 30, MAT.steelDim);
+      var topPlate = cy(R * 1.0, R * 0.99, 0.035, 30, shinil ? MAT.blackSoft : MAT.steel);
       topPlate.position.y = combY + combH + 0.01;
       g.add(topPlate);
       var cap = cy(R * 0.6, R * 0.66, 0.06, 24, bodyM2);
       cap.position.y = combY + combH + 0.05;
       g.add(cap);
       g.add(at(cy(R * 0.72, R * 0.72, 0.008, 24, MAT.steel), 0, combY + combH + 0.082, 0));
-      // 가드 철망 기둥
+      if (/^pc_/.test(def.key)) {                                      // 파세코: 위 원형 와이어 그릴
+        var cageT = new T3.MeshStandardMaterial({ color: 0xe6e9eb, metalness: 0.9, roughness: 0.22 });
+        for (var tw = 0; tw < 16; tw++) { var ta = tw * Math.PI / 8; g.add(rod([0, combY + combH + 0.1, 0], [Math.cos(ta) * R * 0.97, combY + combH + 0.03, Math.sin(ta) * R * 0.97], 0.0025, cageT)); }
+        var tr2 = new T3.Mesh(new T3.TorusGeometry(R * 0.6, 0.003, 6, 32), cageT); tr2.rotation.x = Math.PI / 2; tr2.position.y = combY + combH + 0.07; g.add(tr2);
+      }
+      // 가드 철망 기둥 (밝은 크롬 와이어)
+      var cageM = new T3.MeshStandardMaterial({ color: 0xe6e9eb, metalness: 0.9, roughness: 0.22 });
       for (var i = 0; i < 12; i++) {
         var ang = i * Math.PI * 2 / 12;
-        g.add(rod([Math.cos(ang) * R * 0.97, tankH * 0.7, Math.sin(ang) * R * 0.97], [Math.cos(ang) * R * 0.97, combY + combH + 0.005, Math.sin(ang) * R * 0.97], 0.004, MAT.steel));
+        g.add(rod([Math.cos(ang) * R * 0.97, tankH * 0.95, Math.sin(ang) * R * 0.97], [Math.cos(ang) * R * 0.97, combY + combH + 0.005, Math.sin(ang) * R * 0.97], 0.0035, cageM));
         var ang2 = ang + Math.PI / 12;
-        g.add(rod([Math.cos(ang2) * R * 0.97, tankH * 0.7, Math.sin(ang2) * R * 0.97], [Math.cos(ang2) * R * 0.97, combY + combH + 0.005, Math.sin(ang2) * R * 0.97], 0.003, MAT.steel));
+        g.add(rod([Math.cos(ang2) * R * 0.97, tankH * 0.95, Math.sin(ang2) * R * 0.97], [Math.cos(ang2) * R * 0.97, combY + combH + 0.005, Math.sin(ang2) * R * 0.97], 0.003, cageM));
       }
       [tankH * 0.75, combY + combH * 0.5].forEach(function (yy) {
         var ring = new T3.Mesh(new T3.TorusGeometry(R * 0.97, 0.005, 6, 36), MAT.steel);
