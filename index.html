@@ -3686,7 +3686,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
     function tentSPDome(g, def, w, d, h, o) {
       o = o || {};
       var cloth = clothMat(o.cloth || spCloth(def)), inner = clothMat('#4e4337'), red = clothMat('#a3262b');
-      var alu = MAT.alu || MAT.steel, useRed = o.red != null ? o.red : spRed(def);
+      var alu = o.dark ? MAT.steelDark : (MAT.alu || MAT.steel), useRed = o.red != null ? o.red : spRed(def);
       var hx = w / 2, rz = d / 2;
       var bodyL = o.both ? Math.min(w * 0.5, d * 1.0) : Math.min(d * 1.02, w * 0.74);
       var xb = o.both ? 0 : -hx + bodyL / 2, rxB = bodyL / 2;
@@ -3775,10 +3775,98 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       guys(g, gl);
     }
 
+
+    /* ============================================ HILLEBERG — 터널·원폴 계열
+       o.hoops: [[x비율(-0.5~0.5, +x=앞), 높이비율], ...]  후프 폴 위치와 높이.
+       첫·끝 후프 바깥은 전실: 끝으로 갈수록 낮고 좁아져 말뚝 지점에서 땅에 닿는다.
+       원단은 힐레베르그 그린, 열린 앞 전실 안으로 노란 이너가 보인다. */
+    function tentHBTunnel(g, def, w, d, h, o) {
+      o = o || {};
+      var cloth = clothMat(o.cloth || '#3e5c49'), innerY = clothMat('#d8a632'), dark = MAT.steelDark;
+      var hx = w / 2, rz = d / 2, hp = o.hoops.slice().sort(function (a, b) { return a[0] - b[0]; });
+      var xs = hp.map(function (q) { return q[0] * w; }), hs = hp.map(function (q) { return q[1] * h; });
+      var x0 = xs[0], x1 = xs[xs.length - 1];
+      function H(x) {
+        if (x <= x0) { var t = (x - (-hx)) / (x0 + hx); return hs[0] * Math.pow(Math.max(0, t), 1.25) + 0.02; }
+        if (x >= x1) { var t2 = (hx - x) / (hx - x1); return hs[hs.length - 1] * Math.pow(Math.max(0, t2), 1.25) + 0.02; }
+        for (var i = 0; i < xs.length - 1; i++) {
+          if (x >= xs[i] && x <= xs[i + 1]) { var u = (x - xs[i]) / (xs[i + 1] - xs[i]); return hs[i] + (hs[i + 1] - hs[i]) * u - 0.015 * Math.sin(Math.PI * u) * h; }
+        }
+        return hs[0];
+      }
+      function W(x) {
+        var base = rz * (o.taper ? (0.78 + 0.22 * (x - x0) / Math.max(0.01, x1 - x0)) : 1);
+        if (x < x0) { return Math.max(0.12, rz * (0.35 + 0.65 * (x + hx) / (x0 + hx))); }
+        if (x > x1) { return Math.max(0.12, rz * (0.35 + 0.65 * (hx - x) / (hx - x1))); }
+        return Math.min(rz, base);
+      }
+      function surf(x, u) {           // u ∈ [-1, 1] 폭
+        var hh = H(x), ww = W(x);
+        return [x, hh * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u), 2.4)), 0.42), u * ww];
+      }
+      groundsheet(g, (x1 - x0) * 1.05, d * 0.8, 0.2);
+      g.add(surfMesh(function (a, b) { return surf(-hx + a * w, -1 + 2 * b); }, 0, 1, 0, 1, 64, 22, [4, 2], cloth));
+      // 열린 앞 전실 — 노란 이너가 보이는 입구
+      if (!o.closed) {
+        var xa = x1 + (hx - x1) * 0.08;
+        g.add(surfMesh(function (a, b) {
+          var x = x1 + 0.01, p = surf(x, -0.55 + 1.1 * a);
+          return [x + 0.005, p[1] * (0.05 + 0.9 * b), p[2]];
+        }, 0, 1, 0, 1, 10, 6, [1, 1], innerY));
+        g.add(surfMesh(function (a, b) {        // 말아 올린 전실 문(밝은 그린 패널)
+          var x = xa + (hx - xa) * a * 0.75, p = surf(x, 0.35 + 0.6 * b);
+          return [p[0], p[1] + 0.01, p[2] * 1.01];
+        }, 0, 1, 0, 1, 8, 6, [1, 1], clothMat('#58775f')));
+      }
+      // 후프 폴 (검정, 원단 위)
+      xs.forEach(function (x) {
+        var pts = []; for (var i = 0; i <= 22; i++) { var p = surf(x, -1 + 2 * i / 22); pts.push([p[0], p[1] + 0.012, p[2] * 1.01]); }
+        g.add(tube(pts, 0.008, dark, 36, 5));
+      });
+      // 벤틸레이터 (앞뒤 후프 위 작은 차양)
+      [x0, x1].forEach(function (x) { g.add(at(bx(0.12, 0.02, 0.22, cloth), x, H(x) + 0.02, 0)); });
+      // 빨간 힐레베르그 로고 패치
+      g.add(at(bx(0.12, 0.04, 0.005, clothMat('#b3262b')), (x0 + x1) / 2, H((x0 + x1) / 2) * 0.35, W((x0 + x1) / 2) * 0.93));
+      // 가이라인
+      var gl = [];
+      xs.forEach(function (x) { [-1, 1].forEach(function (sz) { var p = surf(x, sz * 0.7); gl.push([p, [x, 0.02, sz * (rz + 0.9)]]); }); });
+      gl.push([[hx, 0.05, 0], [hx + 0.5, 0.02, 0]]); gl.push([[-hx, 0.05, 0], [-hx - 0.5, 0.02, 0]]);
+      guys(g, gl);
+    }
+    function hbTunnelOpts(name) {
+      var gt = / GT/.test(name), sh = gt ? -0.07 : 0, o = null;
+      if (/^카이텀/.test(name)) { o = { hoops: [[-0.2 + sh, 0.9], [0 + sh, 1], [0.2 + sh, 0.9]] }; }
+      else if (/^케론/.test(name)) { o = { hoops: [[-0.19 + sh, 0.94], [0 + sh, 1], [0.19 + sh, 0.94]] }; }
+      else if (/^나마츠/.test(name)) { o = { hoops: [[-0.24 + sh, 0.92], [0.06 + sh, 1]] }; }
+      else if (/^날로/.test(name)) { o = { hoops: [[-0.27 + sh, 0.68], [0.06 + sh, 1]], taper: true }; }
+      else if (/^아낭/.test(name)) { o = { hoops: [[-0.26 + sh, 0.72], [0.06 + sh, 1]], taper: true }; }
+      else if (/^헬락스/.test(name)) { o = { hoops: [[-0.15, 0.95], [0.15, 1]] }; }
+      else if (/^스탈론/.test(name)) { o = { hoops: [[-0.3, 0.95], [-0.1, 1], [0.1, 1], [0.3, 0.95]] }; }
+      else if (/^(악토|에난)/.test(name)) { o = { hoops: [[0.04, 1]] }; }
+      return o;
+    }
+
     function buildTent(g, def, w, d, h) {
       /* 구조 해석은 2D와 같은 simTentKind를 쓴다 — 각수 → footprint(fp) → 패밀리.
          프로파일 fam이 fp와 어긋나는 모델(캠핑칸 블로우쉘터·버블쉘터·알페르그·커스텀쉘터,
          텐트마크디자인 서커스/판다 등)이 실제 구조대로 세워진다. */
+      if (def.brand === '힐레베르그') {
+        var hbo = hbTunnelOpts(def.name || '');
+        if (hbo) { tentHBTunnel(g, def, w, d, h, hbo); blob(g, w, d); return; }
+        if (/^아나리스/.test(def.name || '')) { tentStation(g, def, w, d, h, { end: 0.32, lift: 0.04, cloth: '#3e5c49' }); blob(g, w, d); return; }
+        var HBD = [
+          [/^알락/, { both: true, vest: 0.32 }], [/^스타이카/, { both: true, vest: 0.3 }],
+          [/^솔로/, { vest: 0.36 }], [/^우나/, { vest: 0.22 }], [/^니악/, { vest: 0.16 }],
+          [/^로겐/, { both: true, vest: 0.26 }],
+          [/^(사이보|타라|자누|사타리스)/, { both: true, vest: 0.12 }]
+        ];
+        for (var hi = 0; hi < HBD.length; hi++) {
+          if (HBD[hi][0].test(def.name || '')) {
+            var oo = HBD[hi][1]; oo.cloth = '#3e5c49'; oo.red = false; oo.dark = true;
+            tentSPDome(g, def, w, d, h, oo); blob(g, w, d); return;
+          }
+        }
+      }
       if (def.brand === '스노우피크' && /^랜드록X/.test(def.name || '')) {
         tentLandlock(g, def, w, d, h, { red: false, trim: '#5e4f42', cloth: '#8a7561', n: 4.6, end: 0.22, lid: true, dark: true }); blob(g, w, d); return;
       }
