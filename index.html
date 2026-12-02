@@ -4112,8 +4112,9 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
     function igtUnitMesh(g, q, x0, sw, dd, h) {
       var o = q.o, uw = sw * q.u - 0.006, cx = x0 + sw * q.u / 2, kind = o.kind;
       if (kind === 'tray') {
-        g.add(at(bx(uw, 0.012, dd - 0.01, MAT.steel), cx, h - 0.006, 0));
-        g.add(at(bx(uw - 0.02, 0.002, dd - 0.03, MAT.steelDim), cx, h + 0.001, 0));
+        var blk = o.col === 'black';
+        g.add(at(bx(uw, 0.012, dd - 0.01, blk ? MAT.black : MAT.steel), cx, h - 0.006, 0));
+        g.add(at(bx(uw - 0.02, 0.002, dd - 0.03, blk ? (MAT.blackSoft || MAT.black) : MAT.steelDim), cx, h + 0.001, 0));
         return;
       }
       if (kind === 'wood') {
@@ -6000,8 +6001,10 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
     { k: 'm1', n: '1유닛 바스켓(메쉬트레이 딥)', s: '바스켓 1U', u: 1, kind: 'mesh', deep: 1, note: 'CK-225' },
     { k: 'mh', n: '0.5유닛 바스켓(메쉬트레이 딥)', s: '바스켓 0.5U', u: 0.5, kind: 'mesh', deep: 1, note: 'CK-226' },
     { k: 'ms', n: '0.5유닛 바스켓(메쉬트레이 얕은)', s: '얕은바스켓', u: 0.5, kind: 'mesh', deep: 0, note: 'CK-251' },
-    { k: 't1', n: '스텐트레이 1유닛', s: '스텐 1U', u: 1, kind: 'tray', note: 'CK-085' },
-    { k: 'th', n: '스텐트레이 0.5유닛', s: '스텐 0.5U', u: 0.5, kind: 'tray', note: 'CK-026' },
+    { k: 't1', n: '상판 1유닛 · 스텐', s: '스텐 1U', u: 1, kind: 'tray', note: '스테인리스' },
+    { k: 'th', n: '상판 0.5유닛 · 스텐', s: '스텐 0.5U', u: 0.5, kind: 'tray', note: '스테인리스' },
+    { k: 'b1', n: '상판 1유닛 · 블랙', s: '블랙 1U', u: 1, kind: 'tray', col: 'black', note: '블랙 코팅' },
+    { k: 'bh', n: '상판 0.5유닛 · 블랙', s: '블랙 0.5U', u: 0.5, kind: 'tray', col: 'black', note: '블랙 코팅' },
     { k: 'w1', n: '대나무 상판 1유닛', s: '대나무 1U', u: 1, kind: 'wood', note: 'CK-125TR' },
     { k: 'w2', n: '대나무 상판 2유닛', s: '대나무 2U', u: 2, kind: 'wood', note: 'CK-126TR' }
   ];
@@ -7276,10 +7279,11 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       var rw = 3.6, swu = (def.w - rw * 2) / (def.slots || 1), uy = rw + 0.6, uh = def.d - rw * 2 - 1.2;
       ul.forEach(function (q) {
         var ux = rw + swu * q.from + 0.4, uw = swu * q.u - 0.8, fillc = { burner: '#5B5F63', gangyeom: '#5B5F63', twin: '#5B5F63', grill: '#3E4246', bbq: '#C9CDD0', mesh: '#D7DADC', tray: '#E4E6E7', wood: '#E8CF9E' }[q.o.kind] || '#ddd';
-        var dark = /burner|gangyeom|twin|grill/.test(q.o.kind);
+        if (q.o.col === 'black') { fillc = '#26292B'; }
+        var dark = /burner|gangyeom|twin|grill/.test(q.o.kind) || q.o.col === 'black';
         body += '<rect x="' + fmt(ux) + '" y="' + fmt(uy) + '" width="' + fmt(uw) + '" height="' + fmt(uh) + '" rx="1" fill="' + fillc + '" stroke="#333" stroke-width="0.8" vector-effect="non-scaling-stroke"/>';
         if (q.o.kind === 'mesh') { for (var mi = 1; mi < 6; mi++) { body += '<line x1="' + fmt(ux) + '" x2="' + fmt(ux + uw) + '" y1="' + fmt(uy + uh * mi / 6) + '" y2="' + fmt(uy + uh * mi / 6) + '" stroke="#888" stroke-width="0.4" vector-effect="non-scaling-stroke"/>'; } }
-        if (dark) {
+        if (dark && q.o.col !== 'black') {
           var nb = q.o.kind === 'twin' ? 2 : 1;
           for (var bi = 0; bi < nb; bi++) {
             var bcx = nb === 2 ? ux + uw * (bi ? 0.74 : 0.26) : (q.o.kind === 'gangyeom' ? rw + swu * q.from + swu * 0.5 : ux + uw / 2);
