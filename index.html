@@ -4031,19 +4031,31 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         return true;
       }
       if (k === 'coleman_high') {
-        var ix = w / 2 - 0.02, iz = d / 2 - 0.02;
-        [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (c, ci, arr) {
-          var n = arr[(ci + 1) % 4];
-          g.add(rod([c[0] * ix, h - 0.012, c[1] * iz], [n[0] * ix, h - 0.012, n[1] * iz], 0.012, alu));   // 위 사각 프레임
-          g.add(rod([c[0] * ix, 0.02, c[1] * iz], [c[0] * ix, h - 0.02, c[1] * iz], 0.011, alu));          // 다리
-          g.add(rod([c[0] * ix, 0.16, c[1] * iz], [n[0] * ix, 0.16, n[1] * iz], 0.006, alu));               // 아래 보강
-          g.add(at(cy(0.016, 0.016, 0.02, 10, MAT.rubber), c[0] * ix, 0.01, c[1] * iz));
-          g.add(at(cy(0.012, 0.012, 0.012, 10, MAT.steelDark), c[0] * ix, h - 0.006, c[1] * iz));            // 코너 조인트
+        /* 콜맨 하이 스탠드 III — 은색 알루미늄 다리 4개, 네 면 모두 위 모서리 허브에서
+           옆 다리 중간 조인트로 내려가는 X 브레이스(접이식 가위 구조),
+           위에는 앞·뒤 두 줄만 검정 폼 커버를 씌운 받침 레일, 모서리 검정 허브·검정 발. */
+        var ix = w / 2 - 0.02, iz = d / 2 - 0.02, midY = h * 0.5, topY = h - 0.03;
+        var silver = MAT.steel, blackP = MAT.blackSoft || MAT.black;
+        var C = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+        C.forEach(function (c) {
+          var x = c[0] * ix, z = c[1] * iz;
+          g.add(rod([x, 0.02, z], [x, topY, z], 0.0095, silver));                         // 다리
+          g.add(at(roundedBox(0.04, 0.05, 0.04, 0.008, blackP, 0.003), x, topY + 0.005, z));   // 위 허브
+          g.add(at(roundedBox(0.026, 0.03, 0.026, 0.006, blackP, 0.002), x, midY, z));     // 중간 조인트
+          g.add(at(cy(0.016, 0.019, 0.03, 10, MAT.rubber), x, 0.015, z));                  // 발
         });
-        for (var hs = 1; hs < 4; hs++) {                       // 상판 가로대
-          var zz = -iz + 2 * iz * hs / 4;
-          g.add(rod([-ix, h - 0.01, zz], [ix, h - 0.01, zz], 0.006, alu));
-        }
+        // 네 면 X 브레이스: 위 허브 → 옆 다리 중간 조인트
+        C.forEach(function (c, ci) {
+          var n = C[(ci + 1) % 4];
+          var ax = c[0] * ix, az = c[1] * iz, bxp = n[0] * ix, bz = n[1] * iz;
+          g.add(rod([ax, topY - 0.01, az], [bxp, midY, bz], 0.006, silver));
+          g.add(rod([bxp, topY - 0.01, bz], [ax, midY, az], 0.006, silver));
+          g.add(at(cy(0.008, 0.008, 0.012, 8, blackP), (ax + bxp) / 2, (topY + midY) / 2 - 0.005, (az + bz) / 2));  // 가위 핀
+        });
+        // 위 받침 레일 2줄(앞·뒤) — 검정 폼 커버
+        [-1, 1].forEach(function (sz) {
+          g.add(rod([-ix + 0.02, h - 0.012, sz * iz], [ix - 0.02, h - 0.012, sz * iz], 0.016, blackP));
+        });
         return true;
       }
       if (k === 'logos_flat') {
@@ -7106,9 +7118,11 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
           }
           if (sk === 'coleman_high') {
             out.d = roundRect(0.6, 0.6, w - 1.2, d - 1.2, 1.2);
-            out.fill = 'rgba(214,218,220,.45)';
-            out.deco += R2(1.6, 1.6, w - 3.2, d - 3.2, 0.8, 0.85, 1.6);
-            for (i = 1; i < 4; i++) { out.deco += L2(1.6, 1.6 + (d - 3.2) * i / 4, w - 1.6, 1.6 + (d - 3.2) * i / 4, 0.5, 1); }
+            out.fill = 'rgba(214,218,220,.35)';
+            out.deco += L2(3, 2.4, w - 3, 2.4, 0.9, 2.6) + L2(3, d - 2.4, w - 3, d - 2.4, 0.9, 2.6);     // 검정 받침 레일 2줄
+            out.deco += L2(2.4, 2.4, w - 2.4, d - 2.4, 0.3, 0.7) + L2(w - 2.4, 2.4, 2.4, d - 2.4, 0.3, 0.7);
+            out.deco += L2(2.4, 2.4, 2.4, d - 2.4, 0.4, 0.8) + L2(w - 2.4, 2.4, w - 2.4, d - 2.4, 0.4, 0.8);
+            [[2.4, 2.4], [w - 2.4, 2.4], [2.4, d - 2.4], [w - 2.4, d - 2.4]].forEach(function (q) { out.deco += R2(q[0] - 1.6, q[1] - 1.6, 3.2, 3.2, 0.6, 0.9, 1); });
             break;
           }
         }
