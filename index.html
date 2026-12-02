@@ -7523,7 +7523,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
   // 2D plan2d와 3D buildTent는 서로 다른 스코프다 — 구조 해석기는 창 전역으로 내보낸다.
   window.simTentKind = simTentKind;
 
-  function plan2d(def, w, d) {
+  function plan2d(def, w, d, it) {
     var s = def.fp || def.shape, out = { d: '', deco: '', fill: '' };
     var i, n, cx = w / 2, cy = d / 2, t = Math.min(w, d), pad = 0.8;
     var kd = (def.cat === 'tent') ? simTentKind(def) : null;
@@ -8724,8 +8724,8 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
     var def = defOf(it), sz = sizeOf(it), col = colorsOf(def), uid = 'c' + it.id;
     var W = sz.w, D = sz.d, p;
     var si = slideInfo(it), dE = def.d + si.front + si.back;
-    try { p = plan2d(def, def.w, def.d); }
-    catch (e) { p = { d: roundRect(0.8, 0.8, def.w - 1.6, def.d - 1.6, 3), deco: '' }; }
+    try { p = plan2d(def, def.w, def.d, it); }
+    catch (e) { if (window.console) { console.warn("plan2d", def.key, e && e.message); } p = { d: roundRect(0.8, 0.8, def.w - 1.6, def.d - 1.6, 3), deco: '' }; }
     var rot = ((it.rot || 0) % 360);
     var tr = '';
     if (rot) {
