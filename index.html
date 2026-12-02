@@ -1299,7 +1299,6 @@ html.simfs-open,body.simfs-open{overflow:hidden}
  <button type="button" data-tab="bed">침대·매트</button>
  <button type="button" data-tab="cooler">쿨러</button>
  <button type="button" data-tab="box">박스</button>
- <button type="button" data-tab="tta">TTA (테이블탑)</button>
  <button type="button" data-tab="dock">도킹 부품</button>
  <button type="button" data-tab="tv">TV</button>
  <button type="button" data-tab="shelf">선반·랙</button>
@@ -4632,6 +4631,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       return (it.tta.pos && it.tta.pos !== 'none') ? [it.tta] : [];
     }
 
+    var SHOW_TTA_3D = false;                                      // TTA 일단 삭제 — 3D에도 그리지 않음
     function attachTableTTA(g, it, def, w, d, h) {
       var list = getTtaList(it);
       if (!list.length) return;
@@ -7151,7 +7151,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
               });
             });
           } else { buildTable(g, def, w, d, h); }
-          attachTableTTA(g, it, def, w, d, h);
+          if (SHOW_TTA_3D) { attachTableTTA(g, it, def, w, d, h); }
           IGT_FILL = null;
         }
         else if (def.cat === 'unit') { buildUnit(g, def, w, d, h, liftOf(it, st)); }
@@ -7345,6 +7345,8 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
   function defOf(it) { return CAT[it.key]; }
   /* 스노우피크 IGT 2·3·4유닛 슬라이드 옵션: 첫 번째는 앞(+y), 두 번째는 뒤(-y) 긴 변에 붙는다(선택순) */
   var SLIDES = { h: { n: '슬라이드 하프', w: 42.3, d: 22 }, l: { n: '슬라이드 롱', w: 54.8, d: 22 }, z: { n: '라운지 슬라이드', w: 107.5, d: 36.4 } };
+  /* TTA — 일단 삭제(숨김). true로 바꾸면 테이블 TTA 옵션·2D 표시·탭이 다시 살아난다(탭 버튼은 HTML에 다시 넣어야 함). */
+  var SHOW_TTA = false;
   /* TTA 옵션 목록 (UI 쪽에서도 쓴다 — 엔진 안의 같은 이름 함수와 동일) */
   function getTtaList(it) {
     if (!it || !it.tta) { return []; }
@@ -8648,7 +8650,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       }
     }
     // TTA 옵션 마커 (2D)
-    var ttaList = getTtaList(it);
+    var ttaList = SHOW_TTA ? getTtaList(it) : [];
     if (ttaList.length) {
       var sideCounts = { front: 0, back: 0, left: 0, right: 0 };
       ttaList.forEach(function (q) { if (sideCounts[q.pos] != null) sideCounts[q.pos]++; });
@@ -8933,7 +8935,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
     var ttaBox = document.getElementById('simTtaBox');
     if (ttaBox) {
       var itT = st.sel.length === 1 ? find(st.sel[0]) : null, dT = itT ? defOf(itT) : null;
-      var isTbl = dT && (dT.cat === 'table' || isIgtSlide(dT) || (dT.shape && /table|igt|mft|corner|open|jikaro/.test(dT.shape)));
+      var isTbl = SHOW_TTA && dT && (dT.cat === 'table' || isIgtSlide(dT) || (dT.shape && /table|igt|mft|corner|open|jikaro/.test(dT.shape)));
       ttaBox.hidden = !isTbl;
       if (isTbl && itT) {
         var tList = getTtaList(itT);
