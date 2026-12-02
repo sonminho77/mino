@@ -4199,62 +4199,37 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         return;
       }
       if (shape === 'jikaro') {
-        /* 지카로 테이블 — 가운데 화로 자리가 뚫린 8각 도넛 링(스테인리스 4조각 조립) + 4다리 */
-        var hole = Math.min(w, d) * 0.536;                  // 실측 개구부 600/1120
-        var outR = 1 / Math.cos(Math.PI / 8);                // 8각 외접
-        var oct = [];
-        for (var oi = 0; oi < 8; oi++) {
-          var oa = Math.PI / 8 + oi * Math.PI / 4;
-          oct.push([Math.cos(oa), Math.sin(oa)]);
+        /* 지카로 테이블 — 가운데 600×600 사각 개구부를 둘러싼 스테인리스 상판 4장.
+           한 장은 오픈 멀티펑션처럼 등변사다리꼴(바깥변 w · 안쪽변 = 개구부 · 45° 빗변)이고
+           모서리 대각선에서 이웃 판과 맞닿는다. 다리는 네 모서리 이음부 아래. */
+        var hole = Math.min(w, d) * 0.536, hw = w / 2, hh = hole / 2, pt = 0.012;
+        var jkM = MAT.steel;
+        for (var jq = 0; jq < 4; jq++) {
+          var trap = [[-hw, hw], [hw, hw], [hh, hh], [-hh, hh]];      // 앞쪽(+z) 판, 회전해서 4장
+          var pm = extrudeXZ(trap.map(function (q) { return [q[0] * 0.995, q[1]]; }), pt, 0, jkM);
+          var pg = new T3.Group(); pg.add(pm); pm.position.y = h - pt;
+          // 바깥·안쪽 접힌 테두리(스텐 립)
+          pg.add(at(bx(w * 0.995, 0.03, 0.006, MAT.steelDim), 0, h - 0.016, hw - 0.003));
+          pg.add(at(bx(hole, 0.022, 0.006, MAT.steelDim), 0, h - 0.012, hh + 0.003));
+          // 상판 미끄럼 방지 엠보 라인 2줄
+          [0.34, 0.66].forEach(function (f) {
+            var zz = hh + (hw - hh) * f, half = zz;               // 45° 빗변 → 그 깊이의 반폭 = z
+            pg.add(at(bx(half * 2 - 0.05, 0.0012, 0.004, MAT.steelDim), 0, h + 0.0006, zz));
+          });
+          pg.rotation.y = jq * Math.PI / 2;
+          g.add(pg);
         }
-        // 상판 8패널 (바깥 8각 ↔ 안쪽 8각 사이의 사다리꼴 링)
-        for (var pi = 0; pi < 8; pi++) {
-          var a0 = oct[pi], a1 = oct[(pi + 1) % 8];
-          var panel = surfMesh(function (u, v) {
-            var ox = (a0[0] + (a1[0] - a0[0]) * u) * (w / 2) * outR;
-            var oz = (a0[1] + (a1[1] - a0[1]) * u) * (d / 2) * outR;
-            var ix = (a0[0] + (a1[0] - a0[0]) * u) * (hole / 2) * outR * 0.99;
-            var iz = (a0[1] + (a1[1] - a0[1]) * u) * (hole / 2) * outR * 0.99;
-            return [ix + (ox - ix) * v, h, iz + (oz - iz) * v];
-          }, 0, 1, 0, 1, 6, 4, [2, 1], MAT.steel);
-          g.add(panel);
-          // 조각 이음새(4조각 볼트 조립) — 두 패널마다 얇은 홈
-          if (pi % 2 === 0) {
-            g.add(rod([a0[0] * hole / 2 * outR, h + 0.004, a0[1] * hole / 2 * outR],
-              [a0[0] * w / 2 * outR, h + 0.004, a0[1] * d / 2 * outR], 0.004, MAT.steelDim));
-          }
-        }
-        // 링 테두리(바깥·안쪽)를 스텐 밴드로 감싼다
-        for (var bi = 0; bi < 8; bi++) {
-          var b0 = oct[bi], b1 = oct[(bi + 1) % 8];
-          g.add(rod([b0[0] * w / 2 * outR, h + 0.002, b0[1] * d / 2 * outR],
-            [b1[0] * w / 2 * outR, h + 0.002, b1[1] * d / 2 * outR], 0.009, MAT.steelDim));
-          g.add(rod([b0[0] * hole / 2 * outR, h + 0.002, b0[1] * hole / 2 * outR],
-            [b1[0] * hole / 2 * outR, h + 0.002, b1[1] * hole / 2 * outR], 0.007, MAT.steelDim));
-        }
-        // 다리 4 + 가로 보강
+        // 모서리 대각선 이음새
+        [[1, 1], [-1, 1], [1, -1], [-1, -1]].forEach(function (sd) {
+          g.add(rod([sd[0] * hh, h + 0.001, sd[1] * hh], [sd[0] * hw, h + 0.001, sd[1] * hw], 0.0035, MAT.steelDark));
+        });
+        // 다리 4 (모서리 이음부 아래) + 바닥 쪽 가로 보강
+        var lp = hw - 0.06;
         [[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(function (sd) {
-          g.add(at(cy(0.014, 0.014, h, 10, MAT.steelDark), sd[0] * (w / 2 - 0.05), h / 2, sd[1] * (d / 2 - 0.05)));
-          g.add(at(cy(0.02, 0.022, 0.02, 10, MAT.rubber), sd[0] * (w / 2 - 0.05), 0.01, sd[1] * (d / 2 - 0.05)));
+          g.add(at(cy(0.014, 0.014, h - 0.03, 10, MAT.steelDark), sd[0] * lp, (h - 0.03) / 2, sd[1] * lp));
+          g.add(at(cy(0.02, 0.022, 0.02, 10, MAT.rubber), sd[0] * lp, 0.01, sd[1] * lp));
+          g.add(at(bx(0.06, 0.008, 0.06, MAT.steelDim), sd[0] * lp, h - 0.03, sd[1] * lp));
         });
-        [[-1, 1], [1, -1]].forEach(function (sd) {
-          g.add(rod([sd[0] * (w / 2 - 0.05), h * 0.18, sd[1] * (d / 2 - 0.05)],
-            [sd[0] * (w / 2 - 0.05), h * 0.18, -sd[1] * (d / 2 - 0.05)], 0.008, MAT.steelDark));
-          g.add(rod([sd[0] * (w / 2 - 0.05), h * 0.18, sd[1] * (d / 2 - 0.05)],
-            [-sd[0] * (w / 2 - 0.05), h * 0.18, sd[1] * (d / 2 - 0.05)], 0.008, MAT.steelDark));
-        });
-        blob(g, w, d);
-        return;
-      }
-      if (shape === 'table') {
-        /* 일반 테이블 — 알루미늄/스텐 상판 + 4다리 (신규 33종) */
-        g.add(at(bx(w, 0.018, d, MAT.steelDim), 0, h - 0.009, 0));
-        g.add(at(bx(w * 0.985, 0.004, d * 0.985, MAT.steel), 0, h + 0.002, 0));
-        [1, -1].forEach(function (sd) {
-          g.add(at(bx(w, 0.014, 0.018, MAT.steelDark), 0, h - 0.022, sd * (d / 2 - 0.009)));
-          g.add(at(bx(0.018, 0.014, d, MAT.steelDark), sd * (w / 2 - 0.009), h - 0.022, 0));
-        });
-        legs4(g, w, d, h, 0.045, 0.012);
         blob(g, w, d);
         return;
       }
@@ -6433,31 +6408,21 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         break;
       }
       case 'jikaro': {
-        /* 지카로 테이블(112×112) — 가운데 화로 자리가 뚫린 8각 도넛 링. 스테인리스 4조각 조립. */
-        var oh = Math.min(w, d) * 0.536;                 // 실측 개구부 600/1120
-        var oct = function (r) {
-          var a = [];
-          for (var k = 0; k < 8; k++) {
-            var ang = Math.PI / 8 + k * Math.PI / 4;
-            a.push([cx + Math.cos(ang) * r, cy + Math.sin(ang) * r]);
-          }
-          return a;
-        };
-        var O = oct(w / 2 / Math.cos(Math.PI / 8)), I = oct(oh / 2 / Math.cos(Math.PI / 8));
-        out.d = '';
-        for (var k2 = 0; k2 < 8; k2++) {
-          var o2 = O[k2], o3 = O[(k2 + 1) % 8], i2 = I[k2], i3 = I[(k2 + 1) % 8];
-          out.d += 'M' + fmt(o2[0]) + ' ' + fmt(o2[1]) + 'L' + fmt(o3[0]) + ' ' + fmt(o3[1]) +
-            'L' + fmt(i3[0]) + ' ' + fmt(i3[1]) + 'L' + fmt(i2[0]) + ' ' + fmt(i2[1]) + 'Z';
-        }
-        out.fill = '#E9E5D8';
-        // 4조각 조립 이음새 (두 패널마다) + 안쪽·바깥 테두리
-        for (var k3 = 0; k3 < 8; k3++) {
-          if (k3 % 2 === 0) { out.deco += L2(I[k3][0], I[k3][1], O[k3][0], O[k3][1], 0.55, 1.0); }
-          out.deco += L2(I[k3][0], I[k3][1], I[(k3 + 1) % 8][0], I[(k3 + 1) % 8][1], 0.5, 0.9);
-        }
-        [[2.6, 2.6], [w - 2.6, 2.6], [2.6, d - 2.6], [w - 2.6, d - 2.6]].forEach(function (q) { out.deco += C2(q[0], q[1], 1.2, 0.6, 1); });
-        out.deco += L2(2.6, 2.6, w - 2.6, 2.6, 0.25, 0.6) + L2(2.6, d - 2.6, w - 2.6, d - 2.6, 0.25, 0.6);
+        /* 지카로 테이블(112×112) — 600×600 개구부를 둘러싼 등변사다리꼴 스텐 상판 4장(45° 모서리 이음). */
+        var oh = Math.min(w, d) * 0.536, i0x = cx - oh / 2, i1x = cx + oh / 2, i0y = cy - oh / 2, i1y = cy + oh / 2;
+        out.d = 'M0 0L' + fmt(w) + ' 0L' + fmt(w) + ' ' + fmt(d) + 'L0 ' + fmt(d) + 'Z' +
+          'M' + fmt(i0x) + ' ' + fmt(i0y) + 'L' + fmt(i0x) + ' ' + fmt(i1y) + 'L' + fmt(i1x) + ' ' + fmt(i1y) + 'L' + fmt(i1x) + ' ' + fmt(i0y) + 'Z';
+        out.fill = '#E3E4E1';
+        // 모서리 대각 이음새 4개
+        out.deco += L2(0, 0, i0x, i0y, 0.7, 1.1) + L2(w, 0, i1x, i0y, 0.7, 1.1) + L2(0, d, i0x, i1y, 0.7, 1.1) + L2(w, d, i1x, i1y, 0.7, 1.1);
+        // 판마다 엠보 라인 2줄
+        [0.34, 0.66].forEach(function (f) {
+          var t = oh / 2 + (w / 2 - oh / 2) * f;
+          out.deco += L2(cx - t + 2, cy - t, cx + t - 2, cy - t, 0.3, 0.5) + L2(cx - t + 2, cy + t, cx + t - 2, cy + t, 0.3, 0.5) +
+                      L2(cx - t, cy - t + 2, cx - t, cy + t - 2, 0.3, 0.5) + L2(cx + t, cy - t + 2, cx + t, cy + t - 2, 0.3, 0.5);
+        });
+        out.deco += R2(i0x, i0y, oh, oh, 0, 0.55, 1);
+        [[6, 6], [w - 6, 6], [6, d - 6], [w - 6, d - 6]].forEach(function (q) { out.deco += C2(q[0], q[1], 1.3, 0.6, 1) + LEGDOT(q[0], q[1]); });
         break;
       }
       case 'cafe': {
