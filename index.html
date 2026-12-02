@@ -3485,10 +3485,330 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       return h;
     }
 
+
+    /* ============================================ SNOW PEAK — 랜드록(Landlock) 계열
+       긴 터널 쉘터: 평평한 지붕 + 둥근 어깨 단면, 앞뒤 끝은 지붕에서 땅으로 비스듬히 내려오는 면,
+       은색 알루미늄 아치 3개 + 끝 칸 사선 폴, 빨간 파이핑·지붕 띠, 옆면 큰 문(개방)과 메쉬창. */
+    function tentLandlock(g, def, w, d, h, o) {
+      o = o || {};
+      var cloth = clothMat(o.cloth || '#8f7a63'), inner = clothMat('#5a4c3f');   // 기본: 스노우피크 브라운 카키
+      var red = clothMat(o.red === false ? (o.trim || '#6f5f4e') : '#a3262b'), alu = o.dark ? MAT.steelDark : (MAT.alu || MAT.steel);
+      var hx = w / 2, rz = d / 2, endLen = Math.min(w * (o.end || 0.17), 1.4), L1 = hx - endLen;
+      var N = o.n || 3.1;                // 단면 사각화 지수 (클수록 각진 어깨)
+      function sp(c, e) { return (c < 0 ? -1 : 1) * Math.pow(Math.abs(c), e); }
+      // 단면: t ∈ [0, π] (0 = +z 바닥, π/2 = 지붕 가운데, π = -z 바닥)
+      function prof(t) {
+        var y = h * Math.pow(Math.abs(Math.sin(t)), 2 / N);
+        var z = rz * sp(Math.cos(t), 2 / N);
+        z *= 1 - 0.07 * (y / h);         // 벽이 위로 갈수록 살짝 안으로
+        return [z, y];
+      }
+      function surf(x, t) {
+        var a = Math.abs(x), sc = 1, sz = 1;
+        if (a > L1) { var s = (a - L1) / endLen; sc = Math.max(0, 1 - s); sz = 1 - 0.12 * s; }
+        var q = prof(t);
+        return [x, q[1] * sc, q[0] * sz];
+      }
+      groundsheet(g, w * 0.96, d * 0.96, 0.25);
+      var body = surfMesh(function (u, v) { return surf(-hx + u * w, v * Math.PI); }, 0, 1, 0, 1, 60, 30, [4, 2], cloth);
+      g.add(body);
+      var inn = surfMesh(function (u, v) { return surf(-hx + u * w, v * Math.PI); }, 0, 1, 0.03, 0.97, 30, 16, [3, 2], inner);
+      inn.scale.set(0.985, 0.985, 0.985); g.add(inn);
+      function off(p, k) {                // 표면에서 바깥쪽으로 조금 띄운 점
+        return [p[0], p[1] + k * 0.6, p[2] * (1 + k / Math.max(0.3, Math.abs(p[2]) + 0.3))];
+      }
+      // 랜드록 X: 평평하고 넓은 뚜껑 지붕 — 벽 위로 살짝 튀어나온 둥근 테두리
+      if (o.lid) {
+        var tl = 0.95, xe = L1 + endLen * 0.28;
+        g.add(surfMesh(function (u, v) {
+          var x = -xe + u * 2 * xe, p = surf(Math.max(-L1, Math.min(L1, x)), Math.PI / 2 + (v - 0.5) * 2 * tl);
+          return [x, p[1] + 0.03, p[2] * 1.045];
+        }, 0, 1, 0, 1, 30, 12, [3, 2], cloth));
+        [-1, 1].forEach(function (sz) {
+          var rim = []; for (var i = 0; i <= 20; i++) { var x = -xe + 2 * xe * i / 20, p = surf(Math.max(-L1, Math.min(L1, x)), Math.PI / 2 - sz * tl); rim.push([x, p[1] + 0.03, p[2] * 1.05]); }
+          g.add(tube(rim, 0.035, cloth, 30, 8));
+        });
+        [-1, 1].forEach(function (sx) {
+          var rim = []; for (var i = 0; i <= 12; i++) { var t = Math.PI / 2 - tl + 2 * tl * i / 12, p = surf(sx * L1, t); rim.push([sx * xe, p[1] + 0.03, p[2] * 1.05]); }
+          g.add(tube(rim, 0.035, cloth, 20, 8));
+        });
+        // 옆면 가운데 두 칸 사이 세로 프레임
+        [-1, 1].forEach(function (sz) { [-L1 * 0.5, 0, L1 * 0.5].forEach(function (x0) {
+          var pts = []; for (var k = 0; k <= 8; k++) { pts.push(off(surf(x0, sz > 0 ? 0.02 + 0.8 * k / 8 : Math.PI - 0.02 - 0.8 * k / 8), 0.012)); }
+          g.add(tube(pts, 0.012, MAT.steelDark, 12, 5));
+        }); });
+      }
+      // 지붕 빨간 띠 (본체 구간)
+      if (!o.lid) g.add(surfMesh(function (u, v) {
+        var p = surf(-L1 + u * 2 * L1, Math.PI / 2 + (v - 0.5) * 0.07); return off(p, 0.006);
+      }, 0, 1, 0, 1, 24, 3, [1, 1], red));
+      // 끝 칸 경계 빨간 파이핑 (지붕에서 땅까지)
+      [-1, 1].forEach(function (sx) {
+        [0.04, Math.PI - 0.04].forEach(function () { });
+        var pts = []; for (var i = 0; i <= 24; i++) { pts.push(off(surf(sx * L1, Math.PI * i / 24), 0.008)); }
+        g.add(tube(pts, 0.012, red, 40, 5));
+        // 끝면 모서리(비스듬한 면 양옆) 빨간 파이핑
+        [0.0, Math.PI].forEach(function (t0) {
+          var e = []; for (var k = 0; k <= 8; k++) { var x = sx * (L1 + endLen * k / 8); e.push(off(surf(x, t0 === 0 ? 0.55 : Math.PI - 0.55), 0.008)); }
+          g.add(tube(e, 0.01, red, 16, 4));
+        });
+        // 끝 위쪽 바이저(챙)
+        g.add(surfMesh(function (u, v) {
+          var p = surf(sx * (L1 + 0.02 + v * 0.10), Math.PI / 2 + (u - 0.5) * 0.7); return off(p, 0.02 + v * 0.05);
+        }, 0, 1, 0, 1, 12, 3, [1, 1], red));
+      });
+      // 은색 아치 폴 3개
+      [-L1, 0, L1].forEach(function (x0) {
+        var pts = []; for (var i = 0; i <= 28; i++) { pts.push(off(surf(x0 * 0.999, Math.PI * i / 28), 0.02)); }
+        g.add(tube(pts, 0.014, alu, 48, 6));
+      });
+      // 끝 칸 사선 폴 (어깨 → 바깥 모서리 바닥) 과 중간 칸 보조 폴
+      [-1, 1].forEach(function (sx) {
+        [-1, 1].forEach(function (sz) {
+          var a = off(surf(sx * L1 * 0.55, sz > 0 ? 0.62 : Math.PI - 0.62), 0.02);
+          var b = [sx * (hx - 0.12), 0.02, sz * rz * 0.86];
+          var mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 0.12, (a[2] + b[2]) / 2 * 1.05];
+          g.add(tube([a, mid, b], 0.011, alu, 16, 5));
+        });
+      });
+      // 옆면(+z) 큰 문(개방)과 메쉬창, 반대편은 메쉬창 2개
+      function panel(x0, x1, t0, t1, m, k) {
+        return surfMesh(function (u, v) { return off(surf(x0 + (x1 - x0) * u, t0 + (t1 - t0) * v), k); }, 0, 1, 0, 1, 10, 8, [1, 1], m);
+      }
+      var tLo = 0.10, tHi = 0.78;
+      g.add(panel(-L1 * 0.92, -0.06, tLo, tHi, DOOR === 'tpu' ? MAT.tpu : MAT.dark, 0.004));
+      g.add(panel(0.06, L1 * 0.92, tLo + 0.03, tHi, MAT.mesh, 0.004));
+      [[-L1 * 0.92, -0.06], [0.06, L1 * 0.92]].forEach(function (r) {
+        g.add(panel(r[0], r[1], Math.PI - tHi, Math.PI - tLo - 0.03, MAT.mesh, 0.004));
+      });
+      // 문 테두리 빨간 파이핑
+      var fr = []; [[-L1 * 0.92, tLo], [-L1 * 0.92, tHi], [-0.06, tHi], [-0.06, tLo]].forEach(function (c) { fr.push(off(surf(c[0], c[1]), 0.01)); });
+      g.add(tube(fr, 0.009, red, 12, 4));
+      // 하단 스커트
+      g.add(surfMesh(function (u, v) { var p = surf(-hx * 0.98 + u * w * 0.98, 0.02 + v * 0.05); return off(p, 0.004); }, 0, 1, 0, 1, 30, 2, [3, 1], inner));
+      g.add(surfMesh(function (u, v) { var p = surf(-hx * 0.98 + u * w * 0.98, Math.PI - 0.02 - v * 0.05); return off(p, 0.004); }, 0, 1, 0, 1, 30, 2, [3, 1], inner));
+      // 앞(+x) 처마 캐노피 (토르튜·랜드네스트쉘터·후비)
+      if (o.canopy) {
+        var ce = o.canopy, top = surf(L1, Math.PI / 2);
+        g.add(surfMesh(function (u, v) {
+          var t = Math.PI / 2 + (u - 0.5) * 1.6, q = surf(L1, t);
+          return [L1 + v * (endLen + ce), q[1] * (1 - 0.32 * v) + 0.03, q[2] * (1 + 0.1 * v)];
+        }, 0, 1, 0, 1, 16, 8, [2, 2], cloth));
+        [-1, 1].forEach(function (sz) {
+          var q = surf(L1, Math.PI / 2 + sz * 0.8);
+          var tip = [L1 + endLen + ce, q[1] * 0.68 + 0.03, q[2] * 1.1];
+          g.add(rod([tip[0], 0.02, tip[2]], tip, 0.013, alu));
+        });
+      }
+      // 가이라인
+      var gl = [];
+      [-L1, 0, L1].forEach(function (x0) { [-1, 1].forEach(function (sz) {
+        var a = surf(x0, sz > 0 ? 0.75 : Math.PI - 0.75); gl.push([a, [x0 * 1.05, 0.02, sz * (rz + 1.1)]]); }); });
+      [-1, 1].forEach(function (sx) { gl.push([surf(sx * (L1 + endLen * 0.3), Math.PI / 2), [sx * (hx + 1.0), 0.02, 0]]); });
+      guys(g, gl);
+    }
+
+
+    /* ============================================ SNOW PEAK — 리빙쉘(Living Shell) 계열
+       둥근 사각 평면, 네 면이 안쪽으로 기울어진 사다리꼴 벽 + 낮고 둥근 지붕,
+       지붕 X 크로스 폴, 면마다 아치형 문 프레임(롱 Pro는 빨간 프레임)과 큰 문·메쉬창. */
+    function tentLivingShell(g, def, w, d, h) {
+      var isLong = /롱/.test(def.name || '');
+      var cloth = clothMat('#8f7a63'), inner = clothMat('#5a4c3f'), red = clothMat('#a3262b');
+      var alu = MAT.alu || MAT.steel, frameM = isLong ? red : alu;
+      var rx = w / 2, rz = d / 2, n = 8, tw = 0.62;
+      function sp(c, e) { return (c < 0 ? -1 : 1) * Math.pow(Math.abs(c), e); }
+      function surf(th, t) {
+        var r;
+        if (t <= tw) { r = 1 - 0.36 * (t / tw); }
+        else { var u = (t - tw) / (1 - tw); r = 0.64 * Math.pow(Math.max(0, 1 - u), 0.85); }
+        var y = h * (t <= tw ? t : tw + (1 - tw) * Math.sin((t - tw) / (1 - tw) * Math.PI / 2));
+        return [rx * r * sp(Math.cos(th), 2 / n), y, rz * r * sp(Math.sin(th), 2 / n)];
+      }
+      function off(p, k) {
+        var L = Math.sqrt(p[0] * p[0] + p[2] * p[2]) || 0.001, f = (L + k) / L;
+        return [p[0] * f, p[1] + k * 0.5, p[2] * f];
+      }
+      groundsheet(g, w * 0.92, d * 0.92, 0.3);
+      g.add(surfMesh(surf, 0, Math.PI * 2, 0, 1, 72, 26, [4, 2], cloth));
+      var inn = surfMesh(surf, 0, Math.PI * 2, 0.03, 0.98, 40, 14, [3, 2], inner);
+      inn.scale.set(0.985, 0.99, 0.985); g.add(inn);
+      // 지붕 X 크로스 폴 (모서리 → 꼭대기 → 반대 모서리)
+      [Math.PI / 4, 3 * Math.PI / 4].forEach(function (th) {
+        var pts = [], i;
+        for (i = 0; i <= 16; i++) { pts.push(off(surf(th, i / 16 * 0.995), 0.02)); }
+        for (i = 16; i >= 0; i--) { pts.push(off(surf(th + Math.PI, i / 16 * 0.995), 0.02)); }
+        g.add(tube(pts, 0.014, alu, 64, 6));
+      });
+      // 면마다 아치형 문 프레임 + 문/창 패널 (+z 정면은 큰 문 개방)
+      [[Math.PI / 2, 'door'], [0, 'mesh'], [Math.PI, 'mesh'], [-Math.PI / 2, 'mesh']].forEach(function (f) {
+        var thc = f[0], dth = (Math.abs(Math.sin(thc)) > 0.5) ? 0.30 * (rx / Math.max(rx, rz)) + 0.06 : 0.30;
+        var top = 0.74;
+        function arch(sv) { return [thc + (sv - 0.5) * 2 * dth, top * Math.pow(Math.sin(Math.PI * sv), 0.55)]; }
+        var pts = []; for (var i = 0; i <= 24; i++) { var a = arch(i / 24); pts.push(off(surf(a[0], a[1]), 0.022)); }
+        g.add(tube(pts, 0.013, frameM, 48, 6));
+        var m = f[1] === 'door' ? (DOOR === 'tpu' ? MAT.tpu : MAT.dark) : MAT.mesh;
+        g.add(surfMesh(function (u, v) {
+          var th = thc + (u - 0.5) * 2 * dth * 0.86, lim = top * 0.94 * Math.pow(Math.max(0.02, Math.sin(Math.PI * (0.07 + u * 0.86))), 0.55);
+          return off(surf(th, 0.03 + (lim - 0.03) * v), 0.006);
+        }, 0, 1, 0, 1, 16, 10, [1, 1], m));
+      });
+      // 롱 Pro: 앞쪽(+x)으로 빼낸 처마 타프 패널
+      if (isLong) {
+        var ex = Math.min(1.2, w * 0.22);
+        g.add(surfMesh(function (u, v) {
+          var z = (u - 0.5) * d * 0.62, top = surf(0, 0.74);
+          return [top[0] + v * ex, top[1] * (1 - 0.45 * v), z];
+        }, 0, 1, 0, 1, 8, 6, [2, 1], cloth));
+        [-1, 1].forEach(function (sz) { g.add(rod([rx * 0.7 + ex, 0.02, sz * d * 0.31], [rx * 0.7 + ex, h * 0.74 * 0.55, sz * d * 0.31], 0.012, alu)); });
+      }
+      // 하단 스커트 + 가이라인
+      g.add(surfMesh(function (u, v) { return off(surf(u * Math.PI * 2, 0.005 + v * 0.03), 0.004); }, 0, 1, 0, 1, 48, 2, [4, 1], inner));
+      var gl = [];
+      [Math.PI / 4, 3 * Math.PI / 4, 5 * Math.PI / 4, 7 * Math.PI / 4, 0, Math.PI].forEach(function (th) {
+        var a = surf(th, 0.7); gl.push([a, [a[0] * 1.9, 0.02, a[2] * 1.9]]);
+      });
+      guys(g, gl);
+    }
+
+
+    /* ============================================ SNOW PEAK — 돔 + 전실(어메니티돔·랜드브리즈·랜드네스트돔 등)
+       뒤쪽에 X 크로스 폴 돔(침실), 앞(+x)으로 아치 전실 후드가 이어지고 전실 끝은 문 패널.
+       o.both: 앞뒤 양쪽 전실(도크돔), o.red: 빨간 파이핑, o.cloth: 원단색, o.vest: 전실 끝 높이 비율 */
+    function spCloth(def) {
+      var n = def.name || '';
+      if (/어메니티돔 [SML]$/.test(n)) { return '#c4903f'; }
+      if (/알파브리즈|볼트|도크돔/.test(n)) { return '#ddd5c4'; }
+      if (/어메니티돔 [23]|랜드네스트/.test(n)) { return '#9c8a77'; }
+      return '#8f7a63';
+    }
+    function spRed(def) { return /랜드브리즈|트레일트리퍼|토우가|어메니티돔 [SML]$/.test(def.name || ''); }
+    function tentSPDome(g, def, w, d, h, o) {
+      o = o || {};
+      var cloth = clothMat(o.cloth || spCloth(def)), inner = clothMat('#4e4337'), red = clothMat('#a3262b');
+      var alu = MAT.alu || MAT.steel, useRed = o.red != null ? o.red : spRed(def);
+      var hx = w / 2, rz = d / 2;
+      var bodyL = o.both ? Math.min(w * 0.5, d * 1.0) : Math.min(d * 1.02, w * 0.74);
+      var xb = o.both ? 0 : -hx + bodyL / 2, rxB = bodyL / 2;
+      var vest = o.vest != null ? o.vest : 0.5;
+      function sp(c, e) { return (c < 0 ? -1 : 1) * Math.pow(Math.abs(c), e); }
+      function dome(th, a) {           // a ∈ [0, π/2]
+        var r = Math.pow(Math.cos(a), 0.8);
+        return [xb + rxB * r * sp(Math.cos(th), 0.8), h * Math.sin(a), rz * r * sp(Math.sin(th), 0.8)];
+      }
+      function off(p, k, cx) {
+        var dx = p[0] - (cx == null ? xb : cx), L = Math.sqrt(dx * dx + p[2] * p[2]) || 0.001, f = (L + k) / L;
+        return [(cx == null ? xb : cx) + dx * f, p[1] + k * 0.5, p[2] * f];
+      }
+      groundsheet(g, w * 0.9, d * 0.9, 0.25);
+      g.add(surfMesh(dome, 0, Math.PI * 2, 0, Math.PI / 2, 56, 20, [3, 2], cloth));
+      // 전실 후드: 돔 앞쪽에서 시작해 끝으로 갈수록 낮고 좁아지는 아치
+      var sides = o.both ? [1, -1] : [1];
+      sides.forEach(function (sx) {
+        var x0 = xb + sx * rxB * 0.35, x1 = sx * hx;
+        var h0 = h * 0.94, h1 = h * vest, z0 = rz * 0.92, z1 = rz * (0.45 + 0.25 * vest);
+        function hood(u, v) {           // u ∈ [-1,1] 폭, v ∈ [0,1] 길이
+          var hv = h0 + (h1 - h0) * Math.pow(v, 0.9), zz = z0 + (z1 - z0) * v;
+          return [x0 + (x1 - x0) * v, hv * Math.pow(Math.max(0, 1 - u * u), 0.55), u * zz];
+        }
+        g.add(surfMesh(hood, -1, 1, 0, 1, 24, 12, [2, 2], cloth));
+        // 전실 끝 패널 + 문
+        g.add(surfMesh(function (u, v) { var q = hood(u, 1); return [x1, q[1] * v, q[2]]; }, -1, 1, 0, 1, 16, 4, [1, 1], cloth));
+        g.add(surfMesh(function (u, v) { var q = hood(u * 0.55, 1); return [x1 + sx * 0.006, q[1] * v * 0.92, q[2]]; }, -1, 1, 0, 1, 12, 4, [1, 1], DOOR === 'tpu' ? MAT.tpu : MAT.dark));
+        // 전실 아치 폴 (입구 쪽, 중간)
+        [0.97, 0.45].forEach(function (vv) {
+          var pts = []; for (var i = 0; i <= 18; i++) { var q = hood(-1 + 2 * i / 18, vv); pts.push([q[0], q[1] + 0.012, q[2] * 1.01]); }
+          g.add(tube(pts, 0.011, useRed && vv > 0.9 ? red : alu, 30, 5));
+        });
+        if (useRed) {
+          [-1, 1].forEach(function (su) {
+            var e = []; for (var k = 0; k <= 10; k++) { var q = hood(su * 0.999, k / 10); e.push([q[0], 0.015, q[2] * 1.01]); }
+            g.add(tube(e, 0.008, red, 12, 4));
+          });
+        }
+      });
+      // 돔 X 크로스 폴 + 옆창
+      [Math.PI / 4, 3 * Math.PI / 4].forEach(function (th) {
+        var pts = [], i;
+        for (i = 0; i <= 14; i++) { pts.push(off(dome(th, Math.PI / 2 * i / 14 * 0.999), 0.02)); }
+        for (i = 14; i >= 0; i--) { pts.push(off(dome(th + Math.PI, Math.PI / 2 * i / 14 * 0.999), 0.02)); }
+        g.add(tube(pts, 0.012, useRed ? red : alu, 56, 6));
+      });
+      [Math.PI / 2, -Math.PI / 2].forEach(function (th) {
+        g.add(surfMesh(function (u, v) { return off(dome(th + (u - 0.5) * 0.7, 0.18 + v * 0.5), 0.006); }, 0, 1, 0, 1, 10, 8, [1, 1], MAT.mesh));
+      });
+      // 스커트 + 가이라인
+      g.add(surfMesh(function (u, v) { return off(dome(u * Math.PI * 2, v * 0.05), 0.004); }, 0, 1, 0, 1, 40, 2, [3, 1], inner));
+      var gl = [];
+      [Math.PI / 4, 3 * Math.PI / 4, 5 * Math.PI / 4, 7 * Math.PI / 4].forEach(function (th) { var a = dome(th, 0.9); gl.push([a, [xb + (a[0] - xb) * 2.3, 0.02, a[2] * 2.3]]); });
+      sides.forEach(function (sx) { gl.push([[sx * hx, h * vest * 0.95, 0], [sx * (hx + 0.9), 0.02, 0]]); });
+      guys(g, gl);
+    }
+
+
+    /* ============================================ SNOW PEAK — 랜드스테이션·윈젤(타프 쉘터)
+       가운데 능선을 메인 폴 2개가 세우고, 원단이 양옆으로 늘어져 땅 가까이 내려오며
+       앞뒤 끝은 비스듬히 줄어드는 형태. 옆 가장자리는 땅에서 조금 떠 있다. */
+    function tentStation(g, def, w, d, h, o) {
+      o = o || {};
+      var cloth = clothMat(o.cloth || '#8f7a63'), inner = clothMat('#5a4c3f'), alu = MAT.alu || MAT.steel;
+      var hx = w / 2, rz = d / 2, L1 = hx * (1 - (o.end || 0.3)), lift = o.lift != null ? o.lift : 0.18;
+      function surf(x, z) {
+        var s = Math.min(1, Math.abs(z) / rz), a = Math.abs(x), k = a > L1 ? (a - L1) / (hx - L1) : 0;
+        var y = lift + (h - lift) * Math.pow(1 - s, 1.25);
+        y = lift + (y - lift) * Math.pow(Math.max(0, 1 - k), 1.1);
+        var zz = z * (1 - 0.35 * k);
+        return [x, y, zz];
+      }
+      groundsheet(g, w * 0.7, d * 0.75, 0.2);
+      g.add(surfMesh(function (u, v) { return surf(-hx + u * w, -rz + v * d); }, 0, 1, 0, 1, 48, 24, [4, 3], cloth));
+      // 메인 폴 2개 (능선 양끝) + 능선 이음
+      [-L1, L1].forEach(function (x0) { g.add(rod([x0, 0.02, 0], [x0, h - 0.01, 0], 0.016, alu)); });
+      // 가장자리 보조 폴 (옆 처마를 들어올림)
+      [-1, 0, 1].forEach(function (fx) { [-1, 1].forEach(function (sz) {
+        var p = surf(fx * L1 * 0.85, sz * rz * 0.98); g.add(rod([p[0], 0.02, p[2]], p, 0.01, alu));
+      }); });
+      // 가이라인
+      var gl = [];
+      [-1, 1].forEach(function (sx) { gl.push([[sx * L1, h, 0], [sx * (hx + 1.0), 0.02, 0]]); });
+      [-1, 0, 1].forEach(function (fx) { [-1, 1].forEach(function (sz) { var p = surf(fx * L1 * 0.85, sz * rz * 0.98); gl.push([p, [p[0], 0.02, sz * (rz + 0.8)]]); }); });
+      guys(g, gl);
+    }
+
     function buildTent(g, def, w, d, h) {
       /* 구조 해석은 2D와 같은 simTentKind를 쓴다 — 각수 → footprint(fp) → 패밀리.
          프로파일 fam이 fp와 어긋나는 모델(캠핑칸 블로우쉘터·버블쉘터·알페르그·커스텀쉘터,
          텐트마크디자인 서커스/판다 등)이 실제 구조대로 세워진다. */
+      if (def.brand === '스노우피크' && /^랜드록X/.test(def.name || '')) {
+        tentLandlock(g, def, w, d, h, { red: false, trim: '#5e4f42', cloth: '#8a7561', n: 4.6, end: 0.22, lid: true, dark: true }); blob(g, w, d); return;
+      }
+      if (def.brand === '스노우피크' && /^랜드록/.test(def.name || '')) { tentLandlock(g, def, w, d, h); blob(g, w, d); return; }
+      if (def.brand === '스노우피크') {
+        var TUN = [
+          [/^토르튜/, { red: false, canopy: 1.5 }],
+          [/^랜드네스트쉘터/, { red: false, canopy: 1.3, cloth: '#9c8a77', trim: '#7a6a59' }],
+          [/^토우가/, { red: true, end: 0.2 }],
+          [/^볼트/, { red: false, cloth: '#ddd5c4', trim: '#b9b09f', end: 0.24 }],
+          [/^제카/, { red: false, end: 0.14 }],
+          [/^후비/, { red: false, canopy: 1.2, end: 0.1 }],
+          [/^리겔/, { red: false, end: 0.22 }],
+          [/^메락/, { red: false, end: 0.3 }],
+          [/^엔트리팩 TT/, { red: false, canopy: 1.8, cloth: '#9c8a77' }]
+        ];
+        for (var ti = 0; ti < TUN.length; ti++) {
+          if (TUN[ti][0].test(def.name || '')) { tentLandlock(g, def, w, d, h, TUN[ti][1]); blob(g, w, d); return; }
+        }
+        if (/^제이즈/.test(def.name || '')) { tentLivingShell(g, def, w, d, h); blob(g, w, d); return; }
+        if (/^랜드스테이션/.test(def.name || '')) { tentStation(g, def, w, d, h, { end: 0.28, lift: 0.2 }); blob(g, w, d); return; }
+        if (/^윈젤/.test(def.name || '')) { tentStation(g, def, w, d, h, { end: 0.42, lift: 0.08 }); blob(g, w, d); return; }
+        if (/^에어로 큐뮬러스/.test(def.name || '')) { tentLandlock(g, def, w, d, h, { red: false, n: 7, end: 0.06 }); blob(g, w, d); return; }
+      }
+      if (def.brand === '스노우피크' && /^리빙쉘/.test(def.name || '')) { tentLivingShell(g, def, w, d, h); blob(g, w, d); return; }
+      if (def.brand === '스노우피크' && /^(어메니티돔|랜드네스트돔|랜드브리즈|65th 트레일트리퍼|알파브리즈|팔 Pro|엔트리팩 TS)/.test(def.name || '')) {
+        var vv = /팔 Pro/.test(def.name) ? 0.25 : (/랜드브리즈|트레일트리퍼/.test(def.name) ? 0.12 : 0.5);
+        tentSPDome(g, def, w, d, h, { vest: vv }); blob(g, w, d); return;
+      }
+      if (def.brand === '스노우피크' && /^도크돔/.test(def.name || '')) { tentSPDome(g, def, w, d, h, { both: true, vest: 0.55 }); blob(g, w, d); return; }
       var kd = (window.simTentKind || simTentKind)(def), k = kd.k;
       if (k === 'poly') { tentPoly(g, def, w, d, h, kd.n || def.sides || 6, def.wall); }
       else if (k === 'dome_square' || k === 'dome_std' || k === 'popup') { tentDomeSquare(g, def, w, d, h); }
