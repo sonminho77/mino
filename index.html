@@ -4337,6 +4337,153 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       return null;
     }
 
+    /* ============================================ 그라운드커버 (GROUNDCOVER)
+       몰티하우스: 세로벽 직사각 박스를 칸(MAX 3칸 / MINI 가운데 큰 칸+양 어깨)으로 나누고 칸마다 꼭짓점이 솟은 모임지붕
+       아콘하우스: 낮고 넓은 둥근 돔 + 꼭대기를 지나는 폴 3개·중간 링 폴(지오데식 느낌) + 위쪽 타원 벤트 4개
+       리틀하우스: 낮은 A형(능선 + 경사 끝면) / 코트 X: 야전침대 위 후드형 쉘
+       TARPTOTARP 협업은 블루그레이 몸통 + 검정 밑단 */
+    function tentGroundcover(g, def, w, d, h) {
+      var n = def.name || '', t2t = /TARPTOTARP/i.test(n);
+      var main = clothMat(t2t ? '#7f95a9' : (/헬로피쉬/.test(n) ? '#8d9091' : (/코트/.test(n) ? '#a7abae' : '#2a2c2e')));
+      var dark = clothMat('#1f2022'), poleM = MAT.alu || MAT.steel, lineM = MAT.steelDark;
+      var hx = w / 2, rz = d / 2;
+      function quad(a, b, c, e, m, sag) {   // a-b 아래변, e-c 위변
+        return surfMesh(function (u, v) {
+          var p0 = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
+          var p1 = [e[0] + (c[0] - e[0]) * u, e[1] + (c[1] - e[1]) * u, e[2] + (c[2] - e[2]) * u];
+          var k = (sag || 0) * Math.sin(Math.PI * u) * Math.sin(Math.PI * v);
+          return [p0[0] + (p1[0] - p0[0]) * v, p0[1] + (p1[1] - p0[1]) * v - k, p0[2] + (p1[2] - p0[2]) * v];
+        }, 0, 1, 0, 1, 6, 6, [1, 1], m);
+      }
+      function wallBand(a, b, y0, y1) {     // 수직 벽(밑단 검정 띠)
+        var band = Math.min(y1, h * 0.13);
+        g.add(quad([a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], band, b[1]], [a[0], band, a[1]], t2t ? dark : main));
+        g.add(quad([a[0], band, a[1]], [b[0], band, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], main));
+      }
+
+      if (/몰티하우스/.test(n)) {
+        var mx = /MAX/i.test(n);
+        var cutsF = mx ? [0, 0.27, 0.73, 1] : [0, 0.17, 0.83, 1];
+        var bays = [];
+        for (var i = 0; i < 3; i++) {
+          var cen = i === 1;
+          bays.push({ x0: -hx + w * cutsF[i], x1: -hx + w * cutsF[i + 1], ye: h * (cen ? 0.74 : 0.6), yp: h * (cen ? 1 : 0.8) });
+        }
+        groundsheet(g, w * 0.98, d * 0.98, 0.04);
+        bays.forEach(function (b, i) {
+          var xc = (b.x0 + b.x1) / 2, pk = [xc, b.yp, 0];
+          // 긴 벽(±z)
+          wallBand([b.x0, rz], [b.x1, rz], 0, b.ye); wallBand([b.x1, -rz], [b.x0, -rz], 0, b.ye);
+          // 바깥 끝벽
+          if (i === 0) { wallBand([b.x0, -rz], [b.x0, rz], 0, b.ye); }
+          if (i === 2) { wallBand([b.x1, rz], [b.x1, -rz], 0, b.ye); }
+          // 모임지붕 4면 (살짝 처짐)
+          var E4 = [[b.x0, b.ye, rz], [b.x1, b.ye, rz], [b.x1, b.ye, -rz], [b.x0, b.ye, -rz]];
+          for (var k = 0; k < 4; k++) { var A = E4[k], B = E4[(k + 1) % 4]; g.add(quad(A, B, pk, pk, main, 0.05)); }
+          // 모서리 솔기
+          E4.forEach(function (A) { g.add(tube([[A[0], A[1] + 0.01, A[2]], [pk[0], pk[1] + 0.01, 0]], 0.006, lineM, 4, 4)); });
+          // 칸 경계 세로 솔기
+          [b.x0, b.x1].forEach(function (x) { [rz, -rz].forEach(function (z) { g.add(tube([[x, 0.02, z * 1.003], [x, b.ye, z * 1.003]], 0.006, lineM, 3, 4)); }); });
+        });
+        // 가운데 칸이 높으니 어깨 칸과 만나는 단차 벽
+        [bays[0].x1, bays[1].x1].forEach(function (x) {
+          g.add(quad([x, bays[0].ye, rz], [x, bays[0].ye, -rz], [x, bays[1].ye, -rz], [x, bays[1].ye, rz], main));
+        });
+        // 앞(+z) 가운데 칸 큰 문(지퍼선)
+        var c = bays[1], dx = (c.x1 - c.x0) * 0.32, dl = [];
+        for (var q = 0; q <= 20; q++) { var tt = q / 20, xq = (c.x0 + c.x1) / 2 - dx + 2 * dx * tt; dl.push([xq, 0.02 + c.ye * 0.88 * Math.pow(Math.sin(Math.PI * tt), 0.25), rz + 0.006]); }
+        g.add(tube(dl, 0.007, lineM, 30, 4));
+        // 꼭짓점 가이라인 + 끝쪽 바깥 폴(사진 양끝으로 뻗은 줄)
+        var gl = [];
+        bays.forEach(function (b) { var xc = (b.x0 + b.x1) / 2; gl.push([[xc, b.yp, 0], [xc, 0.02, rz + 1.1]]); gl.push([[xc, b.yp, 0], [xc, 0.02, -rz - 1.1]]); });
+        gl.push([[-hx, bays[0].ye, 0], [-hx - 1.0, 0.02, 0]]); gl.push([[hx, bays[2].ye, 0], [hx + 1.0, 0.02, 0]]);
+        guys(g, gl);
+        return true;
+      }
+
+      if (/아콘하우스/.test(n)) {
+        var rx = hx;
+        function P(th, r) {                     // 둥근 평면(살짝 각진) · 낮고 넓은 돔
+          var c = Math.cos(th), s = Math.sin(th), e = 0.85;
+          var cx = (c < 0 ? -1 : 1) * Math.pow(Math.abs(c), e), sz = (s < 0 ? -1 : 1) * Math.pow(Math.abs(s), e);
+          return [rx * r * cx, h * Math.pow(Math.max(0, 1 - Math.pow(r, 2.3)), 0.52), rz * r * sz];
+        }
+        function off(p, k) { var L = Math.sqrt(p[0] * p[0] + p[2] * p[2]) || 0.001, f = (L + k) / L; return [p[0] * f, p[1] + k * 0.7, p[2] * f]; }
+        groundsheet(g, w * 0.92, d * 0.92, Math.min(rx, rz) * 0.6);
+        g.add(surfMesh(function (u, v) { return P(u, 1 - v * 0.9); }, 0, Math.PI * 2, 0, 1, 80, 22, [4, 2], main));
+        g.add(surfMesh(function (u, v) { var p = P(u, 0.1 * (1 - v)); return p; }, 0, Math.PI * 2, 0, 1, 40, 3, [1, 1], main));
+        // 밑단 검정 띠
+        g.add(surfMesh(function (u, v) { var p = P(u, 1); return off([p[0], 0.002 + v * h * 0.07, p[2]], 0.006); }, 0, Math.PI * 2, 0, 1, 64, 2, [4, 1], dark));
+        // 꼭대기를 지나는 폴 3개 (60° 간격)
+        [0, Math.PI / 3, 2 * Math.PI / 3].forEach(function (th0) {
+          var pts = [], i;
+          for (i = 0; i <= 16; i++) { pts.push(off(P(th0, 1 - i / 16 * 0.999), 0.02)); }
+          for (i = 16; i >= 0; i--) { pts.push(off(P(th0 + Math.PI, 1 - i / 16 * 0.999), 0.02)); }
+          g.add(tube(pts, 0.013, poleM, 64, 6));
+        });
+        // 중간 높이 링 폴 2개(서로 엇갈린 육각 고리) — 삼각 격자처럼 보이게
+        /* 엇갈린 현(弦) 폴 6개: 바닥 한 점에서 120° 떨어진 바닥 점까지 — 꼭대기 옆을 지나 삼각 격자를 만든다 */
+        for (var ci = 0; ci < 6; ci++) {
+          var a0 = ci * Math.PI / 3 + Math.PI / 6, a1 = a0 + 2 * Math.PI / 3, pts = [];
+          for (var k = 0; k <= 24; k++) {
+            var t = k / 24, px = Math.cos(a0) + (Math.cos(a1) - Math.cos(a0)) * t, pz = Math.sin(a0) + (Math.sin(a1) - Math.sin(a0)) * t;
+            pts.push(off(P(Math.atan2(pz, px), Math.min(0.999, Math.sqrt(px * px + pz * pz))), 0.022));
+          }
+          g.add(tube(pts, 0.011, poleM, 48, 5));
+        }
+        // 위쪽 타원 벤트 4개
+        [Math.PI / 4, 3 * Math.PI / 4, 5 * Math.PI / 4, 7 * Math.PI / 4].forEach(function (th) {
+          g.add(surfMesh(function (u, v) { var a = th + (u - 0.5) * 0.42 * Math.sqrt(Math.max(0, 1 - Math.pow(2 * v - 1, 2))), r = 0.36 + 0.14 * v; return off(P(a, r), 0.008); }, 0, 1, 0, 1, 10, 8, [1, 1], MAT.mesh));
+        });
+        // 앞(+x) 삼각 문 패널 지퍼선
+        var dl2 = []; [[0.98, -0.34], [0.5, 0], [0.98, 0.34]].forEach(function (q) { dl2.push(off(P(q[1], q[0]), 0.012)); });
+        g.add(tube(dl2, 0.006, lineM, 12, 4));
+        var gl2 = []; for (var gq = 0; gq < 6; gq++) { var th2 = gq * Math.PI / 3 + Math.PI / 6, a2 = P(th2, 0.7); gl2.push([a2, [a2[0] * 2.0, 0.02, a2[2] * 2.0]]); }
+        guys(g, gl2);
+        return true;
+      }
+
+      if (/리틀하우스/.test(n)) {
+        var rl = hx * 0.62;                     // 능선 반길이
+        groundsheet(g, w * 0.9, d * 0.9, 0.05);
+        var C4 = [[hx, 0, rz], [-hx, 0, rz], [-hx, 0, -rz], [hx, 0, -rz]], R1 = [-rl, h, 0], R2 = [rl, h, 0];
+        g.add(quad(C4[0], C4[1], R1, R2, main, 0.04));            // +z 경사면
+        g.add(quad(C4[2], C4[3], R2, R1, main, 0.04));            // -z 경사면
+        g.add(quad(C4[1], C4[2], R1, R1, main, 0.03));            // -x 끝면
+        g.add(quad(C4[3], C4[0], R2, R2, main, 0.03));            // +x 끝면
+        g.add(tube([[-rl, h + 0.01, 0], [rl, h + 0.01, 0]], 0.008, lineM, 4, 4));
+        // 앞 끝면 문(지퍼)
+        g.add(tube([[hx * 0.98, 0.02, rz * 0.4], [rl + (hx - rl) * 0.3, h * 0.72, 0], [hx * 0.98, 0.02, -rz * 0.4]], 0.006, lineM, 10, 4));
+        [-1, 1].forEach(function (sx) { g.add(rod([sx * rl, 0, 0], [sx * rl, h, 0], 0.012, poleM)); });
+        guys(g, [[[hx * 0.98 * 0 + rl, h, 0], [hx + 1.0, 0.02, 0]], [[-rl, h, 0], [-hx - 1.0, 0.02, 0]]]);
+        return true;
+      }
+
+      if (/코트/.test(n)) {
+        // 야전침대(검정 프레임 + 원단) 위에 후드형 쉘 — 길이 방향은 긴 쪽
+        var LZ = d > w, L = (LZ ? d : w) / 2, Wd = (LZ ? w : d) / 2, cotH = 0.42;
+        var gg = grp(); if (LZ) { gg.rotation.y = -Math.PI / 2; } g.add(gg);
+        var fr = MAT.steelDark;
+        [-1, 1].forEach(function (sz) { gg.add(rod([-L, cotH, sz * Wd * 0.95], [L, cotH, sz * Wd * 0.95], 0.016, fr)); });
+        [-0.85, 0, 0.85].forEach(function (f) { gg.add(rod([f * L, 0.02, -Wd * 0.9], [f * L, cotH, Wd * 0.9], 0.012, fr)); gg.add(rod([f * L, 0.02, Wd * 0.9], [f * L, cotH, -Wd * 0.9], 0.012, fr)); });
+        gg.add(at(bx(L * 2 * 0.98, 0.02, Wd * 2 * 0.92, dark), 0, cotH + 0.01, 0));
+        var Hs = h - cotH;
+        function S(x, t) {                    // 머리 쪽(+x)이 높은 후드
+          var hh = Hs * (0.72 + 0.28 * (x + L) / (2 * L));
+          var st = Math.sin(t), ct = Math.cos(t);
+          var sc = x < -L * 0.75 ? Math.sqrt(Math.max(0, 1 - Math.pow((-L * 0.75 - x) / (L * 0.25), 2))) : 1;
+          return [x, cotH + hh * Math.pow(Math.abs(st), 0.8) * sc, Wd * (ct < 0 ? -1 : 1) * Math.pow(Math.abs(ct), 0.9) * sc];
+        }
+        gg.add(surfMesh(function (u, v) { return S(-L + 2 * L * u, v * Math.PI); }, 0, 1, 0, 1, 30, 18, [3, 2], main));
+        // 머리 쪽 끝면: 테두리만 원단, 가운데는 크게 열린 아치 입구(어두운 안쪽)
+        gg.add(surfMesh(function (u, v) { var p = S(L, u * Math.PI); return [L, cotH + (p[1] - cotH), p[2] * v]; }, 0, 1, 0, 1, 16, 3, [1, 1], dark));
+        gg.add(surfMesh(function (u, v) { var p = S(L, u * Math.PI); var q = [L + 0.004, cotH + (p[1] - cotH) * 0.86, p[2] * 0.86]; return [L + 0.004, q[1] + (p[1] - q[1]) * v, q[2] + (p[2] - q[2]) * v]; }, 0, 1, 0, 1, 24, 2, [1, 1], main));
+        [-0.75, -0.1, 0.55].forEach(function (f) { var pts = []; for (var k = 0; k <= 16; k++) { var p = S(f * L, Math.PI * k / 16); pts.push([p[0], p[1] + 0.012, p[2] * 1.02]); } gg.add(tube(pts, 0.009, poleM, 24, 5)); });
+        return true;
+      }
+      return false;
+    }
+
     function tentCK(g, def, w, d, h, ov) {
       var n = def.name || '', tone = tentTone(def);
       var cloth = clothMat(ov && ov.cloth ? ov.cloth : tone.cloth, 'tc'), inner = clothMat(ov && ov.inner ? ov.inner : tone.inner);
@@ -4587,6 +4734,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         var mo = msrOpts(def.name || ''); if (mo) { tentMSR(g, def, w, d, h, mo); blob(g, w, d); return; }
       }
       if (def.brand === '텐터') { var to = tenterOpts(def.name || ''); if (to && tentCK(g, def, w, d, h, to)) { blob(g, w, d); return; } }
+      if (def.brand === '그라운드커버' && tentGroundcover(g, def, w, d, h)) { blob(g, w, d); return; }
       if (def.brand === '플랜포티') { tentPlanForty(g, def, w, d, h); blob(g, w, d); return; }
       if (def.brand === '하임플래닛') {
         var hmo = heimOpts(def.name || '');
