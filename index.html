@@ -1277,22 +1277,22 @@ html.simfs-open,body.simfs-open{overflow:hidden}
  <button type="button" class="simbtn" data-un="-">마지막 빼기</button>
  <button type="button" class="simbtn" data-un="0">비우기</button>
  <span id="simUnitInfo" class="standlab"></span></span>
- <span class="simslide" id="simTtaBox" hidden><span class="standlab">TTA 옵션</span>
- <select id="simTtaPos" aria-label="TTA 클램프 위치">
- <option value="none">TTA 없음</option>
- <option value="front">앞(전면) 클램프 2개</option>
- <option value="back">뒤(후면) 클램프 2개</option>
- <option value="left">좌측 클램프 2개</option>
- <option value="right">우측 클램프 2개</option>
- </select>
- <select id="simTtaUnit" aria-label="TTA 상부 유닛" disabled>
- <option value="clamp">클램프 기본 (CK-300)</option>
- <option value="wind">윈드스크린 (CK-301)</option>
+ <span class="simslide" id="simTtaBox" hidden><span class="standlab">TTA 확장</span>
+ <button type="button" class="simbtn on" data-ttaside="back">뒤</button>
+ <button type="button" class="simbtn" data-ttaside="front">앞</button>
+ <button type="button" class="simbtn" data-ttaside="left">좌</button>
+ <button type="button" class="simbtn" data-ttaside="right">우</button>
+ <select id="simTtaUnit" aria-label="TTA 상부 유닛">
  <option value="lantern">랜턴행어 (CK-302)</option>
+ <option value="wind">윈드스크린 (CK-301)</option>
  <option value="frame">유닛프레임+메쉬 (CK-303)</option>
  <option value="tray">사이드트레이 (CK-304)</option>
+ <option value="clamp">클램프만 (CK-300)</option>
  </select>
- <button type="button" class="simbtn danger" id="simTtaDel" disabled>TTA 해제</button></span>
+ <button type="button" class="simbtn on" id="simTtaAdd">+ 추가</button>
+ <button type="button" class="simbtn" id="simTtaPop">- 빼기</button>
+ <button type="button" class="simbtn danger" id="simTtaDel">비우기</button>
+ <span id="simTtaInfo" class="standlab"></span></span>
  </div>
  <div class="simtools" id="simTools3">
  <button type="button" class="simbtn" id="simSave">세팅 저장</button>
@@ -4261,10 +4261,10 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
           });
         });
 
-        // 2. 깊이 33mm(0.033m) 내려앉은 원형 와이어 링 & V자 드롭 브릿지
-        var jr = 0.095; // 원형 조인트 링 반지름 9.5cm (직경 19cm)
+        // 2. 깊이 33mm(0.033m) 내려앉은 원형 와이어 링 & V자 드롭 브릿지 — 1.5U 대형 스케일!
+        var jr = 0.128; // 원형 조인트 링 반지름 12.8cm (직경 25.6cm, 1.5U 공간 꽉 차게 웅장한 크기)
         var dropY = fH - 0.033; // 33mm 낮게 위치
-        var jRing = new T3.Mesh(new T3.TorusGeometry(jr, rWire, 10, 48), silv);
+        var jRing = new T3.Mesh(new T3.TorusGeometry(jr, rWire, 12, 54), silv);
         jRing.rotation.x = Math.PI / 2;
         jRing.position.set(cx, dropY, 0);
         g.add(jRing);
@@ -4272,8 +4272,8 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         // 사각 테두리에서 원형 링으로 내려가는 V자형 브릿지 와이어 4가닥
         for (var bi = 0; bi < 4; bi++) {
           var bAng = bi * Math.PI / 2 + Math.PI / 4;
-          var edgeX = cx + Math.sign(Math.cos(bAng)) * (fW / 2 - 0.01);
-          var edgeZ = Math.sign(Math.sin(bAng)) * (fD / 2 - 0.01);
+          var edgeX = cx + Math.sign(Math.cos(bAng)) * (fW / 2 - 0.012);
+          var edgeZ = Math.sign(Math.sin(bAng)) * (fD / 2 - 0.012);
           var ringX = cx + Math.cos(bAng) * jr;
           var ringZ = Math.sin(bAng) * jr;
           g.add(rod([edgeX, fH - 0.002, edgeZ], [ringX, dropY, ringZ], rWire, silv));
@@ -4281,74 +4281,83 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
 
         // 3. GS-1000 강염버너 본체 (조인트 링 위에 얹힘)
         // 버너 하부 바디 (원형 링 안으로 들어감)
-        var bodyR = jr * 0.88;
-        g.add(at(cy(bodyR, bodyR * 0.82, 0.045, 36, dark), cx, dropY - 0.015, 0));
-        g.add(at(cy(bodyR * 0.98, bodyR * 0.98, 0.008, 36, silv), cx, dropY + 0.004, 0)); // 링에 걸리는 림
+        var bodyR = jr * 0.90;
+        g.add(at(cy(bodyR, bodyR * 0.82, 0.052, 40, dark), cx, dropY - 0.018, 0));
+        g.add(at(cy(bodyR * 0.98, bodyR * 0.98, 0.008, 40, silv), cx, dropY + 0.005, 0)); // 링에 걸리는 림
 
         // 접힌 다리 힌지 4개 (조인트 링에 안착되는 발)
         for (var li = 0; li < 4; li++) {
           var lAng = li * Math.PI / 2;
-          var legTip = bx(0.018, 0.012, 0.012, silv);
-          legTip.position.set(cx + Math.cos(lAng) * jr, dropY + 0.004, Math.sin(lAng) * jr);
+          var legTip = bx(0.022, 0.015, 0.014, silv);
+          legTip.position.set(cx + Math.cos(lAng) * jr, dropY + 0.005, Math.sin(lAng) * jr);
           legTip.rotation.y = -lAng;
           g.add(legTip);
         }
 
         // 상단 원통형 타공 윈드스크린 (바람막이)
-        var windR = jr * 0.72;
-        var windH = 0.038;
-        var windShield = cy(windR, windR, windH, 36, silv, true);
+        var windR = jr * 0.82;
+        var windH = 0.046;
+        var windShield = cy(windR, windR, windH, 40, silv, true);
         windShield.position.set(cx, dropY + windH / 2 + 0.008, 0);
         g.add(windShield);
-        var slitRing = new T3.Mesh(new T3.TorusGeometry(windR, 0.002, 6, 36), dark);
+        var slitRing = new T3.Mesh(new T3.TorusGeometry(windR, 0.0025, 8, 40), dark);
         slitRing.rotation.x = Math.PI / 2;
         slitRing.position.set(cx, dropY + windH * 0.55, 0);
         g.add(slitRing);
 
-        // 중앙 대형 화구 헤드
-        var headR = windR * 0.68;
-        g.add(at(cy(headR, headR * 0.9, 0.016, 28, dark), cx, dropY + 0.02, 0));
-        var fireRing = new T3.Mesh(new T3.TorusGeometry(headR * 0.65, 0.003, 6, 32), dim);
+        // 중앙 대형 화구 헤드 (8,500kcal 대화력)
+        var headR = windR * 0.78;
+        g.add(at(cy(headR, headR * 0.9, 0.022, 32, dark), cx, dropY + 0.024, 0));
+        var fireRing = new T3.Mesh(new T3.TorusGeometry(headR * 0.68, 0.004, 8, 36), dim);
         fireRing.rotation.x = Math.PI / 2;
-        fireRing.position.set(cx, dropY + 0.028, 0);
+        fireRing.position.set(cx, dropY + 0.034, 0);
         g.add(fireRing);
 
         // 황동 기화관 (Generator loop)
         var brassMat = new T3.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.88, roughness: 0.32 });
-        var genLoop = new T3.Mesh(new T3.TorusGeometry(headR * 0.42, 0.0035, 6, 24), brassMat);
+        var genLoop = new T3.Mesh(new T3.TorusGeometry(headR * 0.48, 0.0045, 8, 28), brassMat);
         genLoop.rotation.x = Math.PI / 2;
-        genLoop.position.set(cx, dropY + 0.032, 0);
+        genLoop.position.set(cx, dropY + 0.038, 0);
         g.add(genLoop);
 
-        // 4방향 대형 접이식 톱니 오덕(고토쿠) — 사방으로 넓게 펼쳐져 냄비를 받침
+        // 4방향 대형 접이식 톱니 오덕(고토쿠) — 사방 35cm로 웅장하게 펼쳐져 대형 냄비 완벽 지지
         for (var ga = 0; ga < 4; ga++) {
           var gan = ga * Math.PI / 2 + Math.PI / 4;
-          var r0 = headR * 0.35, r1 = jr * 1.25;
+          var r0 = headR * 0.32, r1 = jr * 1.36;
           var finLen = r1 - r0;
-          var fin = bx(finLen, 0.018, 0.005, silv);
-          fin.position.set(cx + Math.cos(gan) * (r0 + r1) / 2, dropY + windH + 0.01, Math.sin(gan) * (r0 + r1) / 2);
+          var fin = bx(finLen, 0.024, 0.006, silv);
+          fin.position.set(cx + Math.cos(gan) * (r0 + r1) / 2, dropY + windH + 0.014, Math.sin(gan) * (r0 + r1) / 2);
           fin.rotation.y = -gan;
           g.add(fin);
-          var oTip = bx(0.012, 0.026, 0.006, silv);
-          oTip.position.set(cx + Math.cos(gan) * (r1 - 0.004), dropY + windH + 0.012, Math.sin(gan) * (r1 - 0.004));
+          // 톱니 돌기 3개
+          [0.45, 0.72, 0.95].forEach(function (tp) {
+            var tx = cx + Math.cos(gan) * (r0 + finLen * tp);
+            var tz = Math.sin(gan) * (r0 + finLen * tp);
+            var tMesh = bx(0.008, 0.007, 0.006, silv);
+            tMesh.position.set(tx, dropY + windH + 0.028, tz);
+            tMesh.rotation.y = -gan;
+            g.add(tMesh);
+          });
+          var oTip = bx(0.014, 0.032, 0.007, silv);
+          oTip.position.set(cx + Math.cos(gan) * (r1 - 0.004), dropY + windH + 0.016, Math.sin(gan) * (r1 - 0.004));
           oTip.rotation.y = -gan;
           g.add(oTip);
         }
 
-        // 4. 하단 가스 호스 & 거꾸로 체결된 은색 액출 가스통
-        var gasX = cx + fW / 2 - 0.04, gasZ = fD / 2 + 0.045;
-        g.add(at(bx(0.028, 0.02, 0.02, silv), gasX, fH - 0.015, fD / 2));
-        var knob = cy(0.012, 0.012, 0.016, 16, dark);
+        // 4. 하단 가스 호스 & 거꾸로 체결된 은색 액출 가스통 (450g 대형 규격)
+        var gasX = cx + fW / 2 - 0.045, gasZ = fD / 2 + 0.05;
+        g.add(at(bx(0.032, 0.022, 0.024, silv), gasX, fH - 0.015, fD / 2));
+        var knob = cy(0.014, 0.014, 0.018, 16, dark);
         knob.rotation.x = Math.PI / 2;
-        knob.position.set(gasX, fH - 0.015, fD / 2 + 0.012);
+        knob.position.set(gasX, fH - 0.015, fD / 2 + 0.014);
         g.add(knob);
-        g.add(rod([cx, dropY - 0.035, 0], [cx + 0.06, dropY - 0.08, fD * 0.15], 0.005, MAT.black));
-        g.add(rod([cx + 0.06, dropY - 0.08, fD * 0.15], [gasX, fH - 0.025, fD / 2], 0.005, MAT.black));
+        g.add(rod([cx, dropY - 0.04, 0], [cx + 0.08, dropY - 0.09, fD * 0.18], 0.006, MAT.black));
+        g.add(rod([cx + 0.08, dropY - 0.09, fD * 0.18], [gasX, fH - 0.025, fD / 2], 0.006, MAT.black));
         var canSilver = new T3.MeshStandardMaterial({ color: 0xd0d4d8, metalness: 0.85, roughness: 0.28 });
-        var gasCan = cy(0.052, 0.052, 0.075, 24, canSilver);
-        gasCan.position.set(gasX, fH - 0.085, gasZ);
+        var gasCan = cy(0.055, 0.055, 0.13, 24, canSilver);
+        gasCan.position.set(gasX, fH - 0.11, gasZ);
         g.add(gasCan);
-        var canRim = cy(0.022, 0.022, 0.014, 16, dark);
+        var canRim = cy(0.024, 0.024, 0.016, 16, dark);
         canRim.position.set(gasX, fH - 0.042, gasZ);
         g.add(canRim);
         return;
@@ -4601,79 +4610,100 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       blob(g, w, d);
     }
 
+    function getTtaList(it) {
+      if (!it || !it.tta) return [];
+      if (Array.isArray(it.tta)) return it.tta.filter(function (q) { return q && q.pos && q.pos !== 'none'; });
+      return (it.tta.pos && it.tta.pos !== 'none') ? [it.tta] : [];
+    }
+
     function attachTableTTA(g, it, def, w, d, h) {
-      if (!it || !it.tta || !it.tta.pos || it.tta.pos === 'none') return;
-      var pos = it.tta.pos, unit = it.tta.unit || 'clamp';
+      var list = getTtaList(it);
+      if (!list.length) return;
       var tableTopY = h;
-      var span = (pos === 'front' || pos === 'back') ? Math.min(w * 0.55, 0.36) : Math.min(d * 0.55, 0.36);
-      var clP = [];
-      if (pos === 'front') {
-        clP = [[-span / 2, tableTopY, d / 2], [span / 2, tableTopY, d / 2]];
-      } else if (pos === 'back') {
-        clP = [[-span / 2, tableTopY, -d / 2], [span / 2, tableTopY, -d / 2]];
-      } else if (pos === 'left') {
-        clP = [[-w / 2, tableTopY, -span / 2], [-w / 2, tableTopY, span / 2]];
-      } else if (pos === 'right') {
-        clP = [[w / 2, tableTopY, -span / 2], [w / 2, tableTopY, span / 2]];
-      }
-      clP.forEach(function (pt) {
-        var clBody = bx(0.045, 0.055, 0.042, MAT.steelDark);
-        clBody.position.set(pt[0], pt[1] - 0.015, pt[2]);
-        g.add(clBody);
-        var clTop = cy(0.007, 0.007, 0.025, 12, MAT.steel);
-        clTop.position.set(pt[0], pt[1] + 0.015, pt[2]);
-        g.add(clTop);
-        var clKnob = cy(0.01, 0.01, 0.018, 12, MAT.blackSoft);
-        clKnob.position.set(pt[0], pt[1] - 0.045, pt[2]);
-        g.add(clKnob);
-      });
-      if (unit === 'wind') {
-        var wBox = (pos === 'front' || pos === 'back') ? bx(span + 0.08, 0.22, 0.005, MAT.steelDim) : bx(0.005, 0.22, span + 0.08, MAT.steelDim);
-        var mx = (clP[0][0] + clP[1][0]) / 2, mz = (clP[0][2] + clP[1][2]) / 2;
-        wBox.position.set(mx, tableTopY + 0.12, mz);
-        g.add(wBox);
-      } else if (unit === 'lantern') {
-        var p0 = clP[0];
-        var poleH = 0.68;
-        var pole = cy(0.006, 0.006, poleH, 12, MAT.steel);
-        pole.position.set(p0[0], tableTopY + poleH / 2 + 0.015, p0[2]);
-        g.add(pole);
-        var armDir = (pos === 'front') ? 0.08 : (pos === 'back' ? -0.08 : 0);
-        var armDirX = (pos === 'left') ? -0.08 : (pos === 'right' ? 0.08 : 0);
-        var hArm = rod([p0[0], tableTopY + poleH, p0[2]], [p0[0] + armDirX, tableTopY + poleH + 0.03, p0[2] + armDir], 0.005, MAT.steel);
-        g.add(hArm);
-        var lamp = cy(0.018, 0.022, 0.045, 12, new T3.MeshStandardMaterial({ color: 0x333333 }));
-        lamp.position.set(p0[0] + armDirX, tableTopY + poleH - 0.02, p0[2] + armDir);
-        g.add(lamp);
-        var bulb = cy(0.014, 0.014, 0.018, 12, new T3.MeshBasicMaterial({ color: 0xfffae0 }));
-        bulb.position.set(p0[0] + armDirX, tableTopY + poleH - 0.04, p0[2] + armDir);
-        g.add(bulb);
-      } else if (unit === 'frame') {
-        var fH = 0.44;
+      var sideCounts = { front: 0, back: 0, left: 0, right: 0 };
+      list.forEach(function (q) { if (sideCounts[q.pos] != null) sideCounts[q.pos]++; });
+      var sideIdx = { front: 0, back: 0, left: 0, right: 0 };
+
+      list.forEach(function (item) {
+        var pos = item.pos, unit = item.unit || 'clamp';
+        if (!pos || pos === 'none') return;
+        var totalOnSide = sideCounts[pos] || 1;
+        var myIdx = sideIdx[pos]++;
+        var off = (myIdx - (totalOnSide - 1) / 2) * 0.22; // 같은 면 다중 설치 시 좌우 오프셋
+
+        var span = (pos === 'front' || pos === 'back') ? Math.min(w * 0.42, 0.28) : Math.min(d * 0.42, 0.28);
+        var clP = [];
+        if (pos === 'front') {
+          clP = [[off - span / 2, tableTopY, d / 2], [off + span / 2, tableTopY, d / 2]];
+        } else if (pos === 'back') {
+          clP = [[off - span / 2, tableTopY, -d / 2], [off + span / 2, tableTopY, -d / 2]];
+        } else if (pos === 'left') {
+          clP = [[-w / 2, tableTopY, off - span / 2], [-w / 2, tableTopY, off + span / 2]];
+        } else if (pos === 'right') {
+          clP = [[w / 2, tableTopY, off - span / 2], [w / 2, tableTopY, off + span / 2]];
+        }
+
         clP.forEach(function (pt) {
-          var p = cy(0.006, 0.006, fH, 12, MAT.steel);
-          p.position.set(pt[0], tableTopY + fH / 2 + 0.015, pt[2]);
-          g.add(p);
+          var clBody = bx(0.045, 0.055, 0.042, MAT.steelDark);
+          clBody.position.set(pt[0], pt[1] - 0.015, pt[2]);
+          g.add(clBody);
+          var clTop = cy(0.007, 0.007, 0.025, 12, MAT.steel);
+          clTop.position.set(pt[0], pt[1] + 0.015, pt[2]);
+          g.add(clTop);
+          var clKnob = cy(0.01, 0.01, 0.018, 12, MAT.blackSoft);
+          clKnob.position.set(pt[0], pt[1] - 0.045, pt[2]);
+          g.add(clKnob);
         });
-        var mx = (clP[0][0] + clP[1][0]) / 2, mz = (clP[0][2] + clP[1][2]) / 2;
-        var trW = (pos === 'front' || pos === 'back') ? (span + 0.04) : 0.14;
-        var trD = (pos === 'front' || pos === 'back') ? 0.14 : (span + 0.04);
-        var trayMesh = bx(trW, 0.045, trD, MAT.perf);
-        trayMesh.position.set(mx, tableTopY + fH + 0.01, mz);
-        g.add(trayMesh);
-        var trayRim = bx(trW * 1.02, 0.008, trD * 1.02, MAT.steel);
-        trayRim.position.set(mx, tableTopY + fH + 0.03, mz);
-        g.add(trayRim);
-      } else if (unit === 'tray') {
-        var p0 = clP[0];
-        var outDirX = (pos === 'left') ? -0.12 : (pos === 'right' ? 0.12 : 0);
-        var outDirZ = (pos === 'front') ? 0.12 : (pos === 'back' ? -0.12 : 0);
-        var trayPole = rod([p0[0], tableTopY + 0.02, p0[2]], [p0[0] + outDirX, tableTopY + 0.06, p0[2] + outDirZ], 0.006, MAT.steel);
-        g.add(trayPole);
-        var cTray = cy(0.10, 0.095, 0.022, 24, MAT.steel);
-        cTray.position.set(p0[0] + outDirX, tableTopY + 0.07, p0[2] + outDirZ);
-        g.add(cTray);
-      }
+
+        if (unit === 'wind') {
+          var wBox = (pos === 'front' || pos === 'back') ? bx(span + 0.08, 0.22, 0.005, MAT.steelDim) : bx(0.005, 0.22, span + 0.08, MAT.steelDim);
+          var mx = (clP[0][0] + clP[1][0]) / 2, mz = (clP[0][2] + clP[1][2]) / 2;
+          wBox.position.set(mx, tableTopY + 0.12, mz);
+          g.add(wBox);
+        } else if (unit === 'lantern') {
+          var p0 = clP[0];
+          var poleH = 0.68;
+          var pole = cy(0.006, 0.006, poleH, 12, MAT.steel);
+          pole.position.set(p0[0], tableTopY + poleH / 2 + 0.015, p0[2]);
+          g.add(pole);
+          var armDir = (pos === 'front') ? 0.08 : (pos === 'back' ? -0.08 : 0);
+          var armDirX = (pos === 'left') ? -0.08 : (pos === 'right' ? 0.08 : 0);
+          var hArm = rod([p0[0], tableTopY + poleH, p0[2]], [p0[0] + armDirX, tableTopY + poleH + 0.03, p0[2] + armDir], 0.005, MAT.steel);
+          g.add(hArm);
+          var lamp = cy(0.018, 0.022, 0.045, 12, new T3.MeshStandardMaterial({ color: 0x333333 }));
+          lamp.position.set(p0[0] + armDirX, tableTopY + poleH - 0.02, p0[2] + armDir);
+          g.add(lamp);
+          var bulb = cy(0.014, 0.014, 0.018, 12, new T3.MeshBasicMaterial({ color: 0xfffae0 }));
+          bulb.position.set(p0[0] + armDirX, tableTopY + poleH - 0.04, p0[2] + armDir);
+          g.add(bulb);
+        } else if (unit === 'frame') {
+          var fH = 0.44;
+          clP.forEach(function (pt) {
+            var p = cy(0.006, 0.006, fH, 12, MAT.steel);
+            p.position.set(pt[0], tableTopY + fH / 2 + 0.015, pt[2]);
+            g.add(p);
+          });
+          var mx = (clP[0][0] + clP[1][0]) / 2, mz = (clP[0][2] + clP[1][2]) / 2;
+          var trW = (pos === 'front' || pos === 'back') ? (span + 0.04) : 0.14;
+          var trD = (pos === 'front' || pos === 'back') ? 0.14 : (span + 0.04);
+          var trayMesh = bx(trW, 0.045, trD, MAT.perf);
+          trayMesh.position.set(mx, tableTopY + fH + 0.01, mz);
+          g.add(trayMesh);
+          var trayRim = bx(trW * 1.02, 0.008, trD * 1.02, MAT.steel);
+          trayRim.position.set(mx, tableTopY + fH + 0.03, mz);
+          g.add(trayRim);
+        } else if (unit === 'tray') {
+          var p0 = clP[0];
+          var outDirX = (pos === 'left') ? -0.12 : (pos === 'right' ? 0.12 : 0);
+          var outDirZ = (pos === 'front') ? 0.12 : (pos === 'back' ? -0.12 : 0);
+          var trayPole = rod([p0[0], tableTopY + 0.02, p0[2]], [p0[0] + outDirX, tableTopY + 0.06, p0[2] + outDirZ], 0.006, MAT.steel);
+          g.add(trayPole);
+          var cTray = cy(0.10, 0.095, 0.022, 24, MAT.steel);
+          cTray.position.set(p0[0] + outDirX, tableTopY + 0.07, p0[2] + outDirZ);
+          g.add(cTray);
+        }
+      });
+    }
     }
 
     function buildTable(g, def, w, d, h) {
@@ -4722,14 +4752,10 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
             if (i < slots - 1 && !inside) { g.add(at(bx(0.012, 0.012, d - railW * 2, MAT.steelDim), -w / 2 + railW + slotW * (i + 1), h - 0.006, 0)); }
             continue;
           }
-          // 1유닛 실버 스텐 트레이가 빈틈없이 채워진 상판 (브러시드 스텐)
-          // 상판 윗면을 일반·멀티펑션 테이블과 똑같은 h 로 맞춘다 (옆에 붙여도 단차 없게)
-          var ins = bx(slotW - 0.014, 0.018, d - railW * 2 - 0.02, MAT.steel);
-          ins.position.set(cx, h - 0.009, 0);
-          g.add(ins);
-          // 트레이 테두리(상판과 같은 높이의 얇은 엣지)
+          // 유닛 미설치 시: 비어 있는 프레임 (속이 뻥 뚫려 바닥이 훤히 보임)
+          // 양쪽 긴 변 안쪽에 유닛이 걸리는 얇은 스텐 레일 턱만 표시
           [1, -1].forEach(function (sd) {
-            g.add(at(bx(0.008, 0.007, d - railW * 2 - 0.02, MAT.steelDim), cx + sd * (slotW / 2 - 0.012), h - 0.0035, 0));
+            g.add(at(bx(slotW - 0.008, 0.004, 0.008, MAT.steelDim), cx, h - 0.012, sd * (d / 2 - railW - 0.004)));
           });
           // 칸 구분 레일
           if (i < slots - 1) {
@@ -6332,7 +6358,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       g.add(bodyBox);
 
       // 본체 상단 림
-      var rimMat = isAlutec ? aluBlue : (isIceco ? MAT.alu : MAT.blackSoft);
+      var rimMat = alu ? MAT.alu : MAT.blackSoft;
       g.add(at(bx(w * 1.012, 0.018, d * 1.012, rimMat), 0, bodyH - 0.004, 0));
 
       var lid = roundedBox(w * 1.03, lidH, d * 1.03, Math.min(w, d) * 0.09, bodyMat, 0.01);
@@ -6340,12 +6366,12 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       g.add(lid);
 
       // 뚜껑 분할선 · 개스킷
-      var gasketMat = isAlutec ? aluBlue : (isIceco ? MAT.steelDim : MAT.rubber);
+      var gasketMat = alu ? MAT.steelDim : MAT.rubber;
       g.add(at(bx(w * 1.035, 0.007, d * 1.035, gasketMat), 0, bodyH + 0.003, 0));
 
       if (!isIceco) {
-        // 뚜껑 상면 몰드 패널 (알루텍은 블루 포인트)
-        var topMoldMat = isAlutec ? aluBlue : MAT.blackSoft;
+        // 뚜껑 상면 몰드 패널 (알루텍은 알루미늄)
+        var topMoldMat = alu ? MAT.alu : MAT.blackSoft;
         g.add(at(bx(w * 0.82, 0.006, d * 0.82, topMoldMat), 0, bodyH + lidH + 0.006, 0));
         var ly = bodyH + lidH + 0.012;
         [1, -1].forEach(function (sd) {
@@ -6356,16 +6382,17 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
 
       // 손잡이 홈 (뚜껑 앞)
       g.add(at(bx(w * 0.24, 0.012, 0.02, MAT.blackSoft), 0, bodyH + lidH * 0.5, -d * 0.515));
-      // 옆면 운반 손잡이 (아이스코·알루텍 손잡이는 블랙 소프트)
+      // 옆면 운반 손잡이 베이스
       [-1, 1].forEach(function (sd) {
-        g.add(at(bx(0.022, h * 0.14, d * 0.36, MAT.blackSoft), sd * (w / 2 + 0.008), bodyH * 0.55, 0));
+        g.add(at(bx(0.022, h * 0.14, d * 0.36, MAT.steelDim), sd * (w / 2 + 0.008), bodyH * 0.55, 0));
       });
 
       if (isAlutec) {
-        // 알루텍: 모서리 프로텍터 (파랑색 블루 포인트!)
+        // 알루텍: 모서리 프로텍터 (알루미늄 다이캐스팅 스태킹 코너)
+        var cornerMat = MAT.alu;
         [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (c) {
-          g.add(at(bx(0.035, bodyH * 0.98, 0.035, aluBlue), c[0] * (w / 2 - 0.012), bodyH / 2, c[1] * (d / 2 - 0.012)));
-          g.add(at(bx(0.038, lidH * 0.95, 0.038, aluBlue), c[0] * (w / 2 - 0.012), bodyH + lidH / 2 + 0.004, c[1] * (d / 2 - 0.012)));
+          g.add(at(bx(0.035, bodyH * 0.98, 0.035, cornerMat), c[0] * (w / 2 - 0.012), bodyH / 2, c[1] * (d / 2 - 0.012)));
+          g.add(at(bx(0.038, lidH * 0.95, 0.038, cornerMat), c[0] * (w / 2 - 0.012), bodyH + lidH / 2 + 0.004, c[1] * (d / 2 - 0.012)));
         });
         [-1, 1].forEach(function (sd) {
           for (var r2 = 0; r2 < 3; r2++) {
@@ -6396,26 +6423,30 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         });
         g.add(at(bx(w * 0.2, 0.036, 0.006, MAT.steelDim), 0, bodyH * 0.55, d / 2 + 0.006));
       }
-      // 래치 2개 (전면)
+      // 래치 2개 (전면) — 알루텍·아이스코는 버클 전체가 알루미늄
       [-1, 1].forEach(function (sd) {
-        var base = bx(0.05, 0.014, 0.024, MAT.black);
+        var lBaseMat = alu ? MAT.steelDim : MAT.black;
+        var lHookMat = alu ? MAT.alu : MAT.rubber;
+        var lPadMat = alu ? MAT.alu : MAT.rubber;
+        var base = bx(0.05, 0.014, 0.024, lBaseMat);
         base.position.set(sd * w * 0.24, bodyH + 0.01, d / 2 + 0.016);
         g.add(base);
-        var hook = bx(0.034, h * 0.16, 0.016, MAT.rubber);
+        var hook = bx(0.034, h * 0.16, 0.016, lHookMat);
         hook.position.set(sd * w * 0.24, bodyH - 0.04, d / 2 + 0.024);
         g.add(hook);
-        var pad = bx(0.055, 0.02, 0.006, MAT.rubber);
+        var pad = bx(0.055, 0.02, 0.006, lPadMat);
         pad.position.set(sd * w * 0.24, bodyH + 0.008, d / 2 + 0.03);
         g.add(pad);
         if (alu) {
-          g.add(at(bx(0.05, 0.03, 0.012, MAT.steelDim), sd * w * 0.26, bodyH * 0.99, d / 2 + 0.02));
+          g.add(at(bx(0.05, 0.03, 0.012, MAT.alu), sd * w * 0.26, bodyH * 0.99, d / 2 + 0.02));
         }
       });
-      // 손잡이
+      // 손잡이 — 알루텍은 손잡이 그립만 딱 알루텍 블루! 아이스코는 블랙 소프트
       if (alu) {
         [-1, 1].forEach(function (sd) {
           g.add(at(bx(0.03, bodyH * 0.16, d * 0.34, MAT.steelDim), sd * (w / 2 + 0.014), bodyH * 0.72, 0));
-          g.add(at(bx(0.014, bodyH * 0.1, d * 0.3, MAT.blackSoft), sd * (w / 2 + 0.028), bodyH * 0.72, 0));
+          var hGripMat = isAlutec ? aluBlue : MAT.blackSoft;
+          g.add(at(bx(0.014, bodyH * 0.1, d * 0.3, hGripMat), sd * (w / 2 + 0.028), bodyH * 0.72, 0));
         });
       } else if (thor) {
         [-1, 1].forEach(function (sd) {
@@ -7743,17 +7774,12 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         out.deco += '<rect x="1" y="1" width="' + fmt(rw) + '" height="' + fmt(d - 2) + '" fill="currentColor" opacity=".2"/>';
         out.deco += '<rect x="' + fmt(w - 1 - rw) + '" y="1" width="' + fmt(rw) + '" height="' + fmt(d - 2) + '" fill="currentColor" opacity=".2"/>';
         n = def.slots || 3;
-        var sw = (w - 2 * rw) / n, si;
+        var sw = (w - 2 * rw) / n;
         for (i = 0; i < n; i++) {
           var sx = rw + sw * i;
-          // 1유닛 실버 스텐 트레이가 빈틈없이 채워진 상판
+          // 유닛 미설치 시: 비어 있는 프레임 (레일 턱만 표시)
           out.deco += '<rect x="' + fmt(sx + 0.35) + '" y="' + fmt(rw + 0.35) + '" width="' + fmt(sw - 0.7) +
-            '" height="' + fmt(d - 2 * rw - 0.7) + '" rx="0.5" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="0.55" opacity=".55"/>';
-          // 브러시드 헤어라인
-          for (si = 1; si < 6; si++) {
-            out.deco += L2(sx + 0.9, rw + 0.6 + (d - 2 * rw - 1.2) * si / 6,
-              sx + sw - 0.9, rw + 0.6 + (d - 2 * rw - 1.2) * si / 6, 0.12, 0.35);
-          }
+            '" height="' + fmt(d - 2 * rw - 0.7) + '" rx="0.3" fill="none" stroke="currentColor" stroke-width="0.35" stroke-dasharray="1.2,1.2" opacity=".35"/>';
           if (i < n - 1) { out.deco += '<rect x="' + fmt(sx + sw - 0.5) + '" y="' + fmt(rw) + '" width="1.1" height="' + fmt(d - 2 * rw) + '" fill="currentColor" opacity=".4"/>'; }
         }
         // 코너 커넥터 + 다리
@@ -7782,47 +7808,70 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         break;
       }
       case 'corner': {
-        /* 스노우피크 MF 코너 R/L(CK-119TR/118TR, 496×496) — 90° 사분원(부채꼴).
-           직각으로 만나는 두 직선 변에 후크 2개(IGT 연결)와 스텐 브래킷 2개(+다리)가 달린다. */
+        /* 스노우피크 MF 코너 R/L(CK-119TR/118TR, 496×496×25) — 90° 사분원 상판.
+           실물 사진(mf_cR/mf_cL) 기준: 대나무 슬랫은 후크가 달린 직선변과 나란히 깔리고,
+           후크 2개는 그 변에, 스텐 브래킷(접는 다리) 2개는 직각으로 만나는 반대 직선변에 붙는다.
+           R = 오른쪽 아래에 직각 / L = 왼쪽 아래에 직각 (좌우 대칭). */
         var cl = def.side === 'L';
-        var cr = Math.min(w, d);
+        var cr = Math.min(w, d);                       // 반지름 49.6 = 직각 모서리에서 원호까지
         out.d = cl
-          ? 'M0 ' + fmt(d) + 'L0 ' + fmt(d - cr) + 'A' + fmt(cr) + ' ' + fmt(cr) + ' 0 0 1 ' + fmt(cr) + ' ' + fmt(d) + 'Z'
-          : 'M' + fmt(w) + ' ' + fmt(d) + 'L' + fmt(w - cr) + ' ' + fmt(d) + 'A' + fmt(cr) + ' ' + fmt(cr) + ' 0 0 1 ' + fmt(w) + ' ' + fmt(d - cr) + 'Z';
-        out.fill = '#F2E3C4';
-        // 대나무 결
-        n = Math.max(4, Math.round(d / 5));
-        for (i = 1; i < n; i++) { out.deco += L2(0.4, d * i / n, w - 0.4, d * i / n, 0.2, 0.5); }
-        // 스텐 엣지 밴드
-        out.deco += '<path d="' + out.d + '" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".25"/>';
-        // 아래 직선 변: IGT 레일에 거는 후크 2개
-        [cl ? 0.42 : 0.58, cl ? 0.72 : 0.28].forEach(function (fx) {
-          out.deco += R2(w * fx - 1.7, d - 3.6, 3.4, 2.8, 0.6, 0.8, 1.0);
-          out.deco += L2(w * fx, d - 0.8, w * fx, d - 0.1, 0.75, 1.3);
+          ? 'M0 ' + fmt(d) + 'L0 ' + fmt(d - cr) +
+            'A' + fmt(cr) + ' ' + fmt(cr) + ' 0 0 1 ' + fmt(cr) + ' ' + fmt(d) + 'Z'
+          : 'M' + fmt(w) + ' ' + fmt(d) + 'L' + fmt(w - cr) + ' ' + fmt(d) +
+            'A' + fmt(cr) + ' ' + fmt(cr) + ' 0 0 1 ' + fmt(w) + ' ' + fmt(d - cr) + 'Z';
+        out.fill = '#EDD9AF';
+        // 대나무 슬랫 — 후크 변(y=d)과 나란히, 사분원 안쪽 폭까지만
+        var cfN = Math.max(6, Math.round(cr / 4.4));
+        for (i = 1; i < cfN; i++) {
+          var cfY = d * i / cfN;
+          var cfHw = Math.sqrt(Math.max(0, cr * cr - (d - cfY) * (d - cfY)));
+          var cfX0 = cl ? 0 : w - cfHw, cfX1 = cl ? cfHw : w;
+          if (cfX1 - cfX0 > 1.6) { out.deco += L2(cfX0 + 0.5, cfY, cfX1 - 0.5, cfY, 0.4, 0.16); }
+        }
+        // 상판 테두리 — 대나무 엣지(스텐 밴드 없음)
+        out.deco += '<path d="' + out.d + '" fill="none" stroke="currentColor" stroke-width="1" opacity=".32"/>';
+        // 후크 변: IGT 레일에 거는 후크 2개 (원호 쪽에서 0.42 · 0.74)
+        [0.42, 0.74].forEach(function (fx) {
+          var hx = cl ? cr * (1 - fx) : w - cr + cr * fx;
+          out.deco += R2(hx - 1.6, d - 3.4, 3.2, 2.6, 0.5, 0.72, 0.9);
+          out.deco += L2(hx, d - 0.9, hx, d - 0.15, 0.85, 1.5);
         });
-        // 반대 직선 변: 스텐 브래킷 2개 + 접는 다리 빨간 점(LEGDOT)
-        var cdx = cl ? 3.6 : w - 3.6;
-        [d * 0.3, d * 0.68].forEach(function (fy) {
-          out.deco += R2(cdx - 1.7, fy - 1.7, 3.4, 3.4, 0.6, 0.75, 1.0);
-          out.deco += C2(cdx, fy, 0.95, 0.55, 0.9) + LEGDOT(cdx, fy);
+        // 반대 직선 변: 스텐 브래킷 2개 + 접는 다리 (직각 모서리에서 0.22 · 0.78)
+        var cfDx = cl ? 3.2 : w - 3.2;
+        [0.22, 0.78].forEach(function (fy) {
+          var by = d - cr * fy;
+          out.deco += R2(cfDx - 1.6, by - 1.6, 3.2, 3.2, 0.5, 0.72, 0.95);
+          out.deco += C2(cfDx, by, 0.85, 0.55, 0.85) + LEGDOT(cfDx, by);
         });
+        // 각인 — 원호 쪽, 후크 변 가까이 (R은 왼쪽 아래 / L은 오른쪽 아래)
+        var lgX = cl ? w * 0.78 : w * 0.22, lgY = d * 0.84, lgD = cl ? -1 : 1;
+        for (i = 0; i < 6; i++) {
+          var lgA = i * Math.PI / 3;
+          out.deco += L2(lgX - Math.cos(lgA) * 0.85, lgY - Math.sin(lgA) * 0.85,
+            lgX + Math.cos(lgA) * 0.85, lgY + Math.sin(lgA) * 0.85, 0.5, 0.26);
+        }
+        out.deco += L2(lgX + 1.5 * lgD, lgY, lgX + 5.4 * lgD, lgY, 0.45, 0.26);
         break;
       }
       case 'open': {
-        /* 스노우피크 MF 오픈 R/L (CK-219/218) — 990×430×25mm.
-           긴 앞변 99.0 · 짧은 뒷변 49.6(=IGT 짧은 변) · 깊이 43.0(49.6×sin60°)의
-           **60° 등변사다리꼴**. 6개를 돌려 놓으면 정육각형이 된다.
-           빗변에 후크 2개(IGT 연결)와 다리 브래킷 2개가 붙는다:
-           오픈 R = 왼쪽 빗변 후크 · 오른쪽 빗변 브래킷 / 오픈 L = 반대. */
+        /* 스노우피크 MF 오픈 R/L(CK-219/218, 990×430×25) — 등변사다리꼴 6개=정육각형.
+           w=99, d=43. 긴 밑변=99, 짧은 윗변=49.5(가운데), 좌우 빗변 각 49.6(=IGT 폭).
+           R = 왼쪽 빗변에 후크 2개(IGT 짧은 변에 걸림) / 오른쪽 빗변에 다리 브래킷 2개.
+           L = 좌우 대칭 (오른쪽 빗변에 후크 / 왼쪽 빗변에 다리). */
         var isOL = def.side === 'L';
         var oX1 = w * 0.25, oX2 = w * 0.75;
         var opts = [[0, d], [oX1, 0], [oX2, 0], [w, d]];
         out.d = poly(opts);
-        out.fill = '#F2E3C4';
-        n = Math.max(5, Math.round(w / 12));
-        for (i = 1; i < n; i++) { out.deco += L2(w * i / n, 0.4, w * i / n, d - 0.4, 0.13, 0.45); }
-        out.deco += '<path d="' + out.d + '" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".25"/>';
-        // 빗변 위의 t 지점에 후크/브래킷을 각도 맞춰 그린다
+        out.fill = '#EDD9AF';
+        // 대나무 슬랫 — 긴 변과 나란히, 사다리꼴 안쪽 폭까지만
+        var ofN = Math.max(8, Math.round(d / 4.4));
+        for (i = 1; i < ofN; i++) {
+          var ofY = d * i / ofN;
+          var ofIn = oX1 * (1 - ofY / d);
+          out.deco += L2(ofIn + 0.5, ofY, w - ofIn - 0.5, ofY, 0.4, 0.16);
+        }
+        out.deco += '<path d="' + out.d + '" fill="none" stroke="currentColor" stroke-width="1" opacity=".32"/>';
+        // 빗변 위의 t 지점에 후크/브래킷을 각도 맞춰 안쪽으로 그린다 (local +y = 상판 안쪽)
         function bevelMark(x1, y1, x2, y2, t, bracket) {
           var mx = x1 + (x2 - x1) * t, my = y1 + (y2 - y1) * t;
           var ang = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
@@ -7835,10 +7884,19 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
           }
           return g + '</g>';
         }
+        // 왼쪽 빗변: (0,d) → (oX1,0) / 오른쪽 빗변: (oX2,0) → (w,d)
         var hookL = [0, d, oX1, 0], hookR = [oX2, 0, w, d];
         var hookSide = isOL ? hookR : hookL, legSide = isOL ? hookL : hookR;
         [0.22, 0.78].forEach(function (f) { out.deco += bevelMark(hookSide[0], hookSide[1], hookSide[2], hookSide[3], f, false); });
         [0.22, 0.78].forEach(function (f) { out.deco += bevelMark(legSide[0], legSide[1], legSide[2], legSide[3], f, true); });
+        // 각인 — 다리 브래킷 쪽 빗변 끝, 긴 변 가까이
+        var ogX = isOL ? w * 0.26 : w * 0.74, ogY = d * 0.88, ogD = isOL ? -1 : 1;
+        for (i = 0; i < 6; i++) {
+          var ogA = i * Math.PI / 3;
+          out.deco += L2(ogX - Math.cos(ogA) * 0.85, ogY - Math.sin(ogA) * 0.85,
+            ogX + Math.cos(ogA) * 0.85, ogY + Math.sin(ogA) * 0.85, 0.5, 0.26);
+        }
+        out.deco += L2(ogX + 1.5 * ogD, ogY, ogX + 5.4 * ogD, ogY, 0.45, 0.26);
         break;
       }
       case 'mft': {
@@ -8257,42 +8315,54 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       }
     }
     // TTA 옵션 마커 (2D)
-    if (it.tta && it.tta.pos && it.tta.pos !== 'none') {
-      var tpos = it.tta.pos, tunit = it.tta.unit || 'clamp';
-      var tspan = (tpos === 'front' || tpos === 'back') ? Math.min(w * 0.55, 36) : Math.min(d * 0.55, 36);
-      var cp2 = [];
-      if (tpos === 'front') {
-        cp2 = [[w / 2 - tspan / 2, d - 1.8], [w / 2 + tspan / 2, d - 1.8]];
-      } else if (tpos === 'back') {
-        cp2 = [[w / 2 - tspan / 2, 0.4], [w / 2 + tspan / 2, 0.4]];
-      } else if (tpos === 'left') {
-        cp2 = [[0.4, d / 2 - tspan / 2], [0.4, d / 2 + tspan / 2]];
-      } else if (tpos === 'right') {
-        cp2 = [[w - 1.8, d / 2 - tspan / 2], [w - 1.8, d / 2 + tspan / 2]];
-      }
-      cp2.forEach(function (cp) {
-        out.deco += '<rect x="' + fmt(cp[0]) + '" y="' + fmt(cp[1]) + '" width="1.6" height="1.4" rx="0.3" fill="#222" opacity=".7"/>';
-      });
-      if (tunit === 'wind') {
-        if (tpos === 'front' || tpos === 'back') {
-          var wy = (tpos === 'front') ? (d - 1.1) : 1.1;
-          out.deco += '<line x1="' + fmt(w / 2 - tspan / 2 - 2) + '" y1="' + fmt(wy) + '" x2="' + fmt(w / 2 + tspan / 2 + 2) + '" y2="' + fmt(wy) + '" stroke="#444" stroke-width="0.8"/>';
-        } else {
-          var wx = (tpos === 'left') ? 1.1 : (w - 1.1);
-          out.deco += '<line x1="' + fmt(wx) + '" y1="' + fmt(d / 2 - tspan / 2 - 2) + '" x2="' + fmt(wx) + '" y2="' + fmt(d / 2 + tspan / 2 + 2) + '" stroke="#444" stroke-width="0.8"/>';
+    var ttaList = getTtaList(it);
+    if (ttaList.length) {
+      var sideCounts = { front: 0, back: 0, left: 0, right: 0 };
+      ttaList.forEach(function (q) { if (sideCounts[q.pos] != null) sideCounts[q.pos]++; });
+      var sideIdx = { front: 0, back: 0, left: 0, right: 0 };
+
+      ttaList.forEach(function (tItem) {
+        var tpos = tItem.pos, tunit = tItem.unit || 'clamp';
+        if (!tpos || tpos === 'none') return;
+        var totalOnSide = sideCounts[tpos] || 1;
+        var myIdx = sideIdx[tpos]++;
+        var off = (myIdx - (totalOnSide - 1) / 2) * 22; // 2D cm 오프셋
+
+        var tspan = (tpos === 'front' || tpos === 'back') ? Math.min(w * 0.42, 28) : Math.min(d * 0.42, 28);
+        var cp2 = [];
+        if (tpos === 'front') {
+          cp2 = [[w / 2 + off - tspan / 2, d - 1.8], [w / 2 + off + tspan / 2, d - 1.8]];
+        } else if (tpos === 'back') {
+          cp2 = [[w / 2 + off - tspan / 2, 0.4], [w / 2 + off + tspan / 2, 0.4]];
+        } else if (tpos === 'left') {
+          cp2 = [[0.4, d / 2 + off - tspan / 2], [0.4, d / 2 + off + tspan / 2]];
+        } else if (tpos === 'right') {
+          cp2 = [[w - 1.8, d / 2 + off - tspan / 2], [w - 1.8, d / 2 + off + tspan / 2]];
         }
-      } else if (tunit === 'lantern') {
-        out.deco += '<circle cx="' + fmt(cp2[0][0] + 0.8) + '" cy="' + fmt(cp2[0][1] + 0.7) + '" r="2.0" fill="#eab308" opacity=".85"/>';
-      } else if (tunit === 'frame') {
-        var trX = (tpos === 'front' || tpos === 'back') ? (w / 2 - tspan / 2) : (tpos === 'left' ? 2 : (w - 14));
-        var trY = (tpos === 'front' || tpos === 'back') ? (tpos === 'front' ? (d - 14) : 2) : (d / 2 - tspan / 2);
-        var trW = (tpos === 'front' || tpos === 'back') ? tspan : 12;
-        var trH = (tpos === 'front' || tpos === 'back') ? 12 : tspan;
-        out.deco += '<rect x="' + fmt(trX) + '" y="' + fmt(trY) + '" width="' + fmt(trW) + '" height="' + fmt(trH) + '" fill="none" stroke="#777" stroke-dasharray="1.2 0.8" stroke-width="0.5"/>';
-      } else if (tunit === 'tray') {
-        var trC = (tpos === 'front') ? [cp2[0][0], d + 2.5] : (tpos === 'back' ? [cp2[0][0], -2.5] : (tpos === 'left' ? [-2.5, cp2[0][1]] : [w + 2.5, cp2[0][1]]));
-        out.deco += '<circle cx="' + fmt(trC[0]) + '" cy="' + fmt(trC[1]) + '" r="3" fill="#ddd" stroke="#888" stroke-width="0.4" opacity=".8"/>';
-      }
+        cp2.forEach(function (cp) {
+          out.deco += '<rect x="' + fmt(cp[0]) + '" y="' + fmt(cp[1]) + '" width="1.6" height="1.4" rx="0.3" fill="#222" opacity=".7"/>';
+        });
+        if (tunit === 'wind') {
+          if (tpos === 'front' || tpos === 'back') {
+            var wy = (tpos === 'front') ? (d - 1.1) : 1.1;
+            out.deco += '<line x1="' + fmt(w / 2 + off - tspan / 2 - 2) + '" y1="' + fmt(wy) + '" x2="' + fmt(w / 2 + off + tspan / 2 + 2) + '" y2="' + fmt(wy) + '" stroke="#444" stroke-width="0.8"/>';
+          } else {
+            var wx = (tpos === 'left') ? 1.1 : (w - 1.1);
+            out.deco += '<line x1="' + fmt(wx) + '" y1="' + fmt(d / 2 + off - tspan / 2 - 2) + '" x2="' + fmt(wx) + '" y2="' + fmt(d / 2 + off + tspan / 2 + 2) + '" stroke="#444" stroke-width="0.8"/>';
+          }
+        } else if (tunit === 'lantern') {
+          out.deco += '<circle cx="' + fmt(cp2[0][0] + 0.8) + '" cy="' + fmt(cp2[0][1] + 0.7) + '" r="2.0" fill="#eab308" opacity=".85"/>';
+        } else if (tunit === 'frame') {
+          var trX = (tpos === 'front' || tpos === 'back') ? (w / 2 + off - tspan / 2) : (tpos === 'left' ? 2 : (w - 14));
+          var trY = (tpos === 'front' || tpos === 'back') ? (tpos === 'front' ? (d - 14) : 2) : (d / 2 + off - tspan / 2);
+          var trW = (tpos === 'front' || tpos === 'back') ? tspan : 12;
+          var trH = (tpos === 'front' || tpos === 'back') ? 12 : tspan;
+          out.deco += '<rect x="' + fmt(trX) + '" y="' + fmt(trY) + '" width="' + fmt(trW) + '" height="' + fmt(trH) + '" fill="none" stroke="#777" stroke-dasharray="1.2 0.8" stroke-width="0.5"/>';
+        } else if (tunit === 'tray') {
+          var trC = (tpos === 'front') ? [cp2[0][0], d + 2.5] : (tpos === 'back' ? [cp2[0][0], -2.5] : (tpos === 'left' ? [-2.5, cp2[0][1]] : [w + 2.5, cp2[0][1]]));
+          out.deco += '<circle cx="' + fmt(trC[0]) + '" cy="' + fmt(trC[1]) + '" r="3" fill="#ddd" stroke="#888" stroke-width="0.4" opacity=".8"/>';
+        }
+      });
     }
     return out;
   }
@@ -8358,21 +8428,21 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       ul.forEach(function (q) {
         var ux = rw + swu * q.from + 0.4, uw = swu * q.u - 0.8;
         if (q.o.kind === 'gangyeom') {
-          // 스노우피크 GP-040 조인트 와이어 프레임 + GS-1000 강염버너: 판이 아닌 와이어 구조
-          body += '<rect x="' + fmt(ux) + '" y="' + fmt(uy) + '" width="' + fmt(uw) + '" height="' + fmt(uh) + '" rx="1" fill="none" stroke="#71767a" stroke-width="1.2" vector-effect="non-scaling-stroke"/>';
-          var gcx = ux + uw / 2, gcy = uy + uh / 2, gr = Math.min(uw, uh) * 0.34;
+          // 스노우피크 GP-040 조인트 와이어 프레임 + GS-1000 강염버너: 1.5U 웅장한 대화력 스케일
+          body += '<rect x="' + fmt(ux) + '" y="' + fmt(uy) + '" width="' + fmt(uw) + '" height="' + fmt(uh) + '" rx="1" fill="none" stroke="#71767a" stroke-width="1.3" vector-effect="non-scaling-stroke"/>';
+          var gcx = ux + uw / 2, gcy = uy + uh / 2, gr = Math.min(uw, uh) * 0.44;
           // V자 드롭 브릿지 와이어 (네 모서리 -> 원형 링)
           [[ux + 1.2, uy + 1.2], [ux + uw - 1.2, uy + 1.2], [ux + 1.2, uy + uh - 1.2], [ux + uw - 1.2, uy + uh - 1.2]].forEach(function (pt) {
-            body += '<line x1="' + fmt(pt[0]) + '" y1="' + fmt(pt[1]) + '" x2="' + fmt(gcx + (pt[0] < gcx ? -gr * 0.7 : gr * 0.7)) + '" y2="' + fmt(gcy + (pt[1] < gcy ? -gr * 0.7 : gr * 0.7)) + '" stroke="#888c90" stroke-width="0.8" vector-effect="non-scaling-stroke"/>';
+            body += '<line x1="' + fmt(pt[0]) + '" y1="' + fmt(pt[1]) + '" x2="' + fmt(gcx + (pt[0] < gcx ? -gr * 0.7 : gr * 0.7)) + '" y2="' + fmt(gcy + (pt[1] < gcy ? -gr * 0.7 : gr * 0.7)) + '" stroke="#888c90" stroke-width="0.9" vector-effect="non-scaling-stroke"/>';
           });
-          // 원형 조인트 링
-          body += '<circle cx="' + fmt(gcx) + '" cy="' + fmt(gcy) + '" r="' + fmt(gr) + '" fill="none" stroke="#4a4e52" stroke-width="1.4" vector-effect="non-scaling-stroke"/>';
-          // 강염버너 화구 & 4방향 대형 오덕 (사방으로 뻗은 받침발)
-          body += '<circle cx="' + fmt(gcx) + '" cy="' + fmt(gcy) + '" r="' + fmt(gr * 0.6) + '" fill="none" stroke="#222" stroke-width="1.2" vector-effect="non-scaling-stroke"/>';
-          body += '<circle cx="' + fmt(gcx) + '" cy="' + fmt(gcy) + '" r="' + fmt(gr * 0.28) + '" fill="#222" opacity=".7"/>';
+          // 원형 조인트 링 (대형 직경)
+          body += '<circle cx="' + fmt(gcx) + '" cy="' + fmt(gcy) + '" r="' + fmt(gr) + '" fill="none" stroke="#4a4e52" stroke-width="1.5" vector-effect="non-scaling-stroke"/>';
+          // 강염버너 화구 & 4방향 대형 톱니 오덕 (외곽까지 뻗은 받침발)
+          body += '<circle cx="' + fmt(gcx) + '" cy="' + fmt(gcy) + '" r="' + fmt(gr * 0.68) + '" fill="none" stroke="#222" stroke-width="1.3" vector-effect="non-scaling-stroke"/>';
+          body += '<circle cx="' + fmt(gcx) + '" cy="' + fmt(gcy) + '" r="' + fmt(gr * 0.35) + '" fill="#222" opacity=".75"/>';
           for (var gi = 0; gi < 4; gi++) {
             var ga = gi * Math.PI / 2 + Math.PI / 4;
-            body += '<line x1="' + fmt(gcx + Math.cos(ga) * (gr * 0.25)) + '" y1="' + fmt(gcy + Math.sin(ga) * (gr * 0.25)) + '" x2="' + fmt(gcx + Math.cos(ga) * (gr * 1.18)) + '" y2="' + fmt(gcy + Math.sin(ga) * (gr * 1.18)) + '" stroke="#111" stroke-width="1.4" stroke-linecap="round" vector-effect="non-scaling-stroke"/>';
+            body += '<line x1="' + fmt(gcx + Math.cos(ga) * (gr * 0.28)) + '" y1="' + fmt(gcy + Math.sin(ga) * (gr * 0.28)) + '" x2="' + fmt(gcx + Math.cos(ga) * (gr * 1.38)) + '" y2="' + fmt(gcy + Math.sin(ga) * (gr * 1.38)) + '" stroke="#111" stroke-width="1.6" stroke-linecap="round" vector-effect="non-scaling-stroke"/>';
           }
           body += '<text x="' + fmt(gcx) + '" y="' + fmt(uy + uh - 2) + '" font-size="3.2" text-anchor="middle" fill="#222">' + q.o.s + '</text>';
           return;
@@ -8533,16 +8603,22 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       var isTbl = dT && (dT.cat === 'table' || isIgtSlide(dT) || (dT.shape && /table|igt|mft|corner|open|jikaro/.test(dT.shape)));
       ttaBox.hidden = !isTbl;
       if (isTbl && itT) {
-        var ttaPos = document.getElementById('simTtaPos');
-        var ttaUnit = document.getElementById('simTtaUnit');
+        var tList = getTtaList(itT);
+        ttaBox.querySelectorAll('[data-ttaside]').forEach(function (b) {
+          b.classList.toggle('on', b.getAttribute('data-ttaside') === ttaSide);
+        });
+        var ttaPop = document.getElementById('simTtaPop');
         var ttaDel = document.getElementById('simTtaDel');
-        var curTta = itT.tta || null;
-        if (ttaPos) { ttaPos.value = curTta ? (curTta.pos || 'none') : 'none'; }
-        if (ttaUnit) {
-          ttaUnit.value = curTta ? (curTta.unit || 'clamp') : 'clamp';
-          ttaUnit.disabled = !curTta || curTta.pos === 'none';
+        if (ttaPop) { ttaPop.disabled = !tList.length; }
+        if (ttaDel) { ttaDel.disabled = !tList.length; }
+        var ttaInf = document.getElementById('simTtaInfo');
+        if (ttaInf) {
+          var uNames = { lantern: '랜턴', wind: '윈드스크린', frame: '유닛프레임', tray: '사이드트레이', clamp: '클램프' };
+          var pNames = { front: '앞', back: '뒤', left: '좌', right: '우' };
+          ttaInf.textContent = tList.length
+            ? tList.map(function (q) { return (pNames[q.pos] || q.pos) + ':' + (uNames[q.unit] || q.unit); }).join(' + ') + ' (' + tList.length + '개)'
+            : '없음 (면·유닛 선택 후 +추가)';
         }
-        if (ttaDel) { ttaDel.disabled = !curTta || curTta.pos === 'none'; }
       }
     }
     var unBox = document.getElementById('simUnitBox');
@@ -9575,38 +9651,36 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       render();
     });
   }
-  var ttaPosEl = document.getElementById('simTtaPos');
-  if (ttaPosEl) {
-    ttaPosEl.addEventListener('change', function () {
-      if (st.sel.length !== 1) return;
-      var it = find(st.sel[0]); if (!it) return;
-      var v = ttaPosEl.value;
-      if (v === 'none') {
-        delete it.tta;
-      } else {
-        it.tta = it.tta || {};
-        it.tta.pos = v;
-        it.tta.unit = it.tta.unit || 'clamp';
+  var ttaSide = 'back';                       // TTA를 붙일 면 (back/front/left/right)
+  var ttaBoxEl = document.getElementById('simTtaBox');
+  if (ttaBoxEl) {
+    ttaBoxEl.addEventListener('click', function (e) {
+      var sb = e.target.closest ? e.target.closest('[data-ttaside]') : null;
+      if (sb) {
+        ttaSide = sb.getAttribute('data-ttaside');
+        render();
+        return;
       }
-      render();
-    });
-  }
-  var ttaUnitEl = document.getElementById('simTtaUnit');
-  if (ttaUnitEl) {
-    ttaUnitEl.addEventListener('change', function () {
-      if (st.sel.length !== 1) return;
-      var it = find(st.sel[0]); if (!it || !it.tta) return;
-      it.tta.unit = ttaUnitEl.value;
-      render();
-    });
-  }
-  var ttaDelEl = document.getElementById('simTtaDel');
-  if (ttaDelEl) {
-    ttaDelEl.addEventListener('click', function () {
       if (st.sel.length !== 1) return;
       var it = find(st.sel[0]); if (!it) return;
-      delete it.tta;
-      render();
+      var curList = getTtaList(it).slice();
+
+      if (e.target && e.target.id === 'simTtaAdd') {
+        var uEl = document.getElementById('simTtaUnit');
+        var uVal = (uEl && uEl.value) || 'lantern';
+        curList.push({ pos: ttaSide, unit: uVal });
+        it.tta = curList;
+        render();
+      } else if (e.target && e.target.id === 'simTtaPop') {
+        if (curList.length) {
+          curList.pop();
+          it.tta = curList;
+          render();
+        }
+      } else if (e.target && e.target.id === 'simTtaDel') {
+        delete it.tta;
+        render();
+      }
     });
   }
   var unitBoxEl = document.getElementById('simUnitBox');
