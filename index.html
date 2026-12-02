@@ -10276,6 +10276,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
     var it = find(st.sel[0]);
     if (!it) { return null; }
     var d = defOf(it);
+    if (d && d.cat === 'tv' && /stanbyme_20|stanbyme2|movingstyle/.test(d.key)) { return null; }   // 바퀴 달린 자체 스탠드형은 제외
     return (d && STAND_CATS[d.cat]) ? it : null;
   }
   function isWoodStove(it) {
@@ -10286,10 +10287,17 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
     if (isWoodStove(it)) {
       STAND_TABLE_KEYS.forEach(function (k) { if (CAT[k]) { out.push(CAT[k]); seen[k] = 1; } });
     }
+    var isTv = !!(it && defOf(it) && defOf(it).cat === 'tv');
     GEAR.forEach(function (d) {
       if (seen[d.key]) { return; }
       if (d.cat === 'stand' || (d.cat === 'table' && d.shape === 'stand')) { out.push(d); seen[d.key] = 1; }
     });
+    if (isTv) {                                                      // TV(스탠바이미 Go·포터블 모니터)는 테이블 위에도 올린다
+      GEAR.forEach(function (d) {
+        if (seen[d.key] || d.cat !== 'table' || (d.h || 0) < 20) { return; }
+        out.push(d); seen[d.key] = 1;
+      });
+    }
     return out;
   }
   function pickStand(stove) {
