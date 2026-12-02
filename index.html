@@ -5001,7 +5001,270 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       blob(g, w, d);
     }
 
+    /* =========================================================== 의자 (예시 사진 기준) */
+    var CHAIR_SPEC = {
+      hx_one: { t: 'bucket', fab: '#1d1f21', pipe: '#2fa3d3', frame: '#2fa3d3', mesh: 1 },
+      hx_two: { t: 'bucket', fab: '#1d1f21', pipe: '#2fa3d3', frame: '#2fa3d3', mesh: 1, high: 1, head: 1 },
+      hx_zero: { t: 'bucket', fab: '#1d1f21', pipe: '#3a3d40', frame: '#4a4d50', mesh: 1 },
+      hx_sunset: { t: 'bucket', fab: '#7d6747', pipe: '#6b583c', frame: '#2b2d2f', mesh: 1, high: 1, head: 1 },
+      hx_savanna: { t: 'bucket', fab: '#1b1c1e', pipe: '#1b1c1e', frame: '#3a3c3f', mesh: 1, high: 1, head: 1, cup: 1 },
+      hx_cafe_chair: { t: 'bucket', fab: '#3b5a44', pipe: '#2d3130', frame: '#5a5e61', mesh: 1, tall: 1 },
+      hx_swivel: { t: 'bucket', fab: '#1d1f21', pipe: '#2fa3d3', frame: '#2a8fb8', mesh: 1, swivel: 1 },
+      mt_mini: { t: 'bucket', fab: '#7c7d55', pipe: '#6d6e4b', frame: '#1e1f20', mesh: 1 },
+      mt_s: { t: 'bucket', fab: '#7c7d55', pipe: '#6d6e4b', frame: '#1e1f20', mesh: 1 },
+      mt_m: { t: 'bucket', fab: '#7c7d55', pipe: '#6d6e4b', frame: '#1e1f20', mesh: 1, high: 1 },
+      mt_l: { t: 'bucket', fab: '#7c7d55', pipe: '#6d6e4b', frame: '#1e1f20', mesh: 1, high: 1 },
+      mt_grande: { t: 'bucket', fab: '#7c7d55', pipe: '#6d6e4b', frame: '#1e1f20', mesh: 1, high: 1 },
+      sp_noga: { t: 'bucket', fab: '#56585a', pipe: '#3e4042', frame: '#1e1f20', pocket: 1 },
+      c9_nine3_high: { t: 'low', fab: '#1c1d1f', frame: '#c9ccce', arm: 'pad', seat: 0.38 },
+      c9_nine3_low: { t: 'low', fab: '#1c1d1f', frame: '#c9ccce', arm: 'pad', seat: 0.3 },
+      sp_lc30_kh: { t: 'low', fab: '#9f8a69', frame: '#c9ccce', arm: 'bamboo', seat: 0.3 },
+      sp_lc30_br: { t: 'low', fab: '#6a3a29', frame: '#c9ccce', arm: 'bamboo', seat: 0.3 },
+      sp_lcs_iv: { t: 'low', fab: '#d9d3c4', frame: '#1e1f20', arm: 'dark', seat: 0.3 },
+      sp_lcs_gy: { t: 'low', fab: '#7a6c62', frame: '#1e1f20', arm: 'bamboo', seat: 0.3 },
+      sp_entry_lcs: { t: 'low', fab: '#1c1d1f', frame: '#c9ccce', arm: 'bamboo', seat: 0.3 },
+      sp_recline: { t: 'low', fab: '#9b8170', frame: '#c9ccce', arm: 'bamboo', seat: 0.34, cushion: 1 },
+      sp_take: { t: 'take', fab: '#e8e1cf' },
+      sp_take_long: { t: 'take', fab: '#e8e1cf', long: 1 },
+      sp_fd_gy: { t: 'fd', fab: '#7a6c62', frame: '#1e1f20' },
+      sp_fd_rd: { t: 'fd', fab: '#8a1f2b', frame: '#c9ccce' },
+      sp_fd_mesh: { t: 'fd', fab: '#1a1b1c', frame: '#1e1f20', meshAll: 1 },
+      sp_fd_kids: { t: 'fd', fab: '#7a6c62', frame: '#1e1f20' },
+      sp_fdbench_gy: { t: 'fdbench', fab: '#7a6c62', frame: '#c9ccce' },
+      sp_fdbench_rd: { t: 'fdbench', fab: '#8a1f2b', frame: '#c9ccce' },
+      sp_fdbench_mesh: { t: 'fdbench', fab: '#1a1b1c', frame: '#1e1f20', meshAll: 1 },
+      sp_lc_ottoman: { t: 'ottoman', fab: '#b9692f', frame: '#c9ccce' },
+      sp_garden_bench: { t: 'garden' },
+      sp_rack_sotto: { t: 'sotto', fab: '#8a7a6e', frame: '#c9ccce' },
+      heka: { t: 'fd', fab: '#c4582a', frame: 'wood', wood: 1 }
+    };
+    function frameMat(hex) {
+      if (hex === 'wood') { return MAT.wood; }
+      var k = 'fr' + hex; if (MAT[k]) { return MAT[k]; }
+      MAT[k] = new T3.MeshStandardMaterial({ color: new T3.Color(hex), metalness: 0.55, roughness: 0.38 });
+      return MAT[k];
+    }
+    function bez2(a, b, c, t) { var s = 1 - t; return s * s * a + 2 * s * t * b + t * t * c; }
+
+    /* 헬리녹스·몬테라형 버킷 체어 — 천 한 장이 4개 폴 끝에 걸려 오목한 바가지 모양.
+       아래 허브(앞·뒤) 2개에서 다리 4개가 바닥으로 벌어지고, 위로 폴 4개가 천 모서리를 잡는다. */
+    function buildBucketChair(g, def, w, d, h, c) {
+      var fab = clothMat(c.fab, 'tc'), pipeM = frameMat(c.pipe), fr = frameMat(c.frame);
+      var tall = !!c.tall, seatH = tall ? Math.min(0.46, h * 0.53) : Math.min(h * 0.42, 0.36);
+      var zf = d * 0.38, zb = -d * 0.4, topY = h - (c.head ? 0.05 : 0.0);
+      var dip = tall ? 0.07 : 0.11;
+      var F = function (u, v) {
+        var y = bez2(seatH + 0.03, seatH - dip, topY, v), z = bez2(zf, -d * 0.12, zb, v);
+        var wid = w * (0.92 - 0.16 * Math.sin(Math.PI * Math.min(1, v * 1.15)) + (c.high ? -0.02 * v : 0));
+        var sx = (u - 0.5) * 2, lift = (sx * sx) * (0.07 * (1 - v) + 0.02);
+        return [sx * wid / 2, y + lift, z + Math.abs(sx) * 0.015 * v];
+      };
+      g.add(surfMesh(F, 0, 1, 0, 1, 20, 18, [1, 1], fab));
+      sling(g, F, fab, { pipe: 0.007, pipeMat: pipeM, useams: [0.12, 0.88] });
+      if (c.mesh) {                                                    // 등판 가운데 메쉬 패널(밝은 회색)
+        var meshM = new T3.MeshStandardMaterial({ color: 0x8e9294, roughness: 0.8, side: T3.DoubleSide, transparent: true, opacity: 0.92 });
+        g.add(surfMesh(function (u, v) { var p = F(0.3 + u * 0.4, 0.55 + v * 0.3); return [p[0], p[1] + 0.002, p[2] + 0.006]; }, 0, 1, 0, 1, 8, 6, [1, 1], meshM));
+        [0, 1].forEach(function (side) {                               // 옆 메쉬 창
+          g.add(surfMesh(function (u, v) { var p = F(side ? 0.86 + u * 0.1 : 0.04 + u * 0.1, 0.25 + v * 0.3); return [p[0], p[1] + 0.003, p[2]]; }, 0, 1, 0, 1, 3, 4, [1, 1], meshM));
+        });
+      }
+      if (c.head) { var hp = F(0.5, 0.97); softPad(g, w * 0.5, 0.07, 0.06, fab, hp[0], hp[1] - 0.02, hp[2] + 0.03, 0.025); }
+      if (c.pocket) { var pp = F(0.5, 0.02); softPad(g, w * 0.7, 0.1, 0.04, fab, 0, pp[1] - 0.1, pp[2] + 0.01, 0.015); }
+      var lab = F(0.5, 0.82); g.add(at(bx(0.05, 0.016, 0.003, MAT.ivory), lab[0], lab[1], lab[2] + 0.01));      // 무지 라벨 패치
+      // 프레임
+      var hubY = tall ? seatH * 0.55 : seatH * 0.42, hf = [0, hubY, d * 0.08], hr = [0, hubY, -d * 0.1];
+      if (c.swivel) {
+        hubY = seatH * 0.72; hf = [0, hubY, d * 0.06]; hr = [0, hubY, -d * 0.08];
+        g.add(at(cy(0.05, 0.05, 0.035, 20, fr), 0, hubY - 0.05, 0));
+        g.add(at(cy(0.018, 0.018, hubY - 0.08, 12, fr), 0, (hubY - 0.08) / 2 + 0.03, 0));
+        [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (q) {
+          g.add(rod([0, 0.06, 0], [q[0] * w * 0.42, 0.012, q[1] * d * 0.42], 0.009, fr));
+          g.add(at(cy(0.016, 0.018, 0.02, 10, MAT.rubber), q[0] * w * 0.42, 0.01, q[1] * d * 0.42));
+        });
+      } else {
+        [-1, 1].forEach(function (sx) {
+          g.add(rod(hf, [sx * w * 0.46, 0.012, d * 0.43], 0.0095, fr));
+          g.add(rod(hr, [sx * w * 0.46, 0.012, -d * 0.43], 0.0095, fr));
+          g.add(at(cy(0.014, 0.017, 0.02, 10, MAT.rubber), sx * w * 0.46, 0.01, d * 0.43));
+          g.add(at(cy(0.014, 0.017, 0.02, 10, MAT.rubber), sx * w * 0.46, 0.01, -d * 0.43));
+        });
+      }
+      g.add(rod(hf, hr, 0.009, fr));
+      [hf, hr].forEach(function (p) { var hb = cy(0.026, 0.026, 0.03, 16, MAT.blackSoft || MAT.black); hb.position.set(p[0], p[1], p[2]); g.add(hb); });
+      [[0, 0, hf], [1, 0, hf], [0, 1, hr], [1, 1, hr]].forEach(function (q) {
+        var tip = F(q[0], q[1]);
+        g.add(rod(q[2], [tip[0] * 0.98, tip[1] - 0.005, tip[2]], 0.0085, fr));
+        g.add(at(roundedBox(0.035, 0.03, 0.035, 0.01, MAT.blackSoft || MAT.black, 0.003), tip[0], tip[1] - 0.02, tip[2]));   // 폴 포켓
+      });
+      if (c.cup) { var cp = F(1, 0.15); var cupM = cy(0.04, 0.036, 0.07, 16, MAT.blackSoft, true); cupM.position.set(cp[0] + 0.05, cp[1] - 0.05, cp[2] - 0.05); g.add(cupM); }
+      blob(g, w, d);
+    }
+
+    /* 스노우피크 로우체어·쇼트·콤마나인형 — 뒤로 기운 등받이 기둥(뒷다리 겸), 앞 기둥 위 팔걸이,
+       좌판 아래 접이 링크, 위 가로대에서 좌판 앞까지 이어지는 천 한 장. */
+    function buildLowChair(g, def, w, d, h, c) {
+      var fab = clothMat(c.fab, 'tc'), fr = frameMat(c.frame), px = w / 2 - 0.02;
+      var seatH = c.seat || 0.3, armY = seatH + 0.2;
+      var zFront = d * 0.36, zSeatBack = -d * 0.18, zTop = -d * 0.46;
+      [-1, 1].forEach(function (sx) {
+        var x = sx * px;
+        g.add(rod([x, 0.015, -d * 0.24], [x * 0.98, h - 0.01, zTop], 0.011, fr));                  // 뒷다리+등받이 기둥
+        g.add(rod([x, 0.015, zFront + 0.02], [x, armY - 0.01, zFront - 0.02], 0.011, fr));          // 앞다리(팔걸이 기둥)
+        g.add(rod([x, seatH, zFront - 0.02], [x, seatH - 0.02, zSeatBack], 0.011, fr));            // 좌판 옆 레일
+        // 접이 링크 (앞 아래 → 뒤 좌판, 중간 힌지)
+        g.add(rod([x, 0.1, zFront], [x, 0.06, -d * 0.02], 0.008, fr));
+        g.add(rod([x, 0.06, -d * 0.02], [x, seatH - 0.03, zSeatBack + 0.02], 0.008, fr));
+        g.add(at(cy(0.012, 0.012, 0.016, 10, MAT.blackSoft).rotateZ(Math.PI / 2), x, 0.06, -d * 0.02));
+        g.add(at(bx(0.03, 0.02, 0.05, MAT.rubber), x, 0.01, zFront + 0.02));
+        g.add(at(bx(0.03, 0.02, 0.05, MAT.rubber), x, 0.01, -d * 0.24));
+        // 팔걸이
+        var armM = c.arm === 'bamboo' ? MAT.bamboo : (c.arm === 'dark' ? frameMat('#5b3a26') : MAT.blackSoft);
+        var arm = roundedBox(0.055, 0.022, d * 0.42, 0.01, armM, 0.003); arm.position.set(x, armY, zFront - d * 0.17); g.add(arm);
+        g.add(rod([x, armY, zFront - d * 0.38], [x * 0.99, armY + 0.02, -d * 0.36], 0.008, fr));
+      });
+      g.add(rod([-px, seatH, zFront - 0.02], [px, seatH, zFront - 0.02], 0.011, fr));                // 좌판 앞 가로대
+      g.add(rod([-px * 0.98, h - 0.01, zTop], [px * 0.98, h - 0.01, zTop], 0.012, fr));              // 위 가로대
+      // 천: 위 가로대 → 좌판 뒤(살짝 처짐) → 좌판 앞
+      var F = function (u, v) {
+        var x = (u - 0.5) * (w - 0.05), y, z, sag = Math.sin(Math.PI * u) * 0.025;
+        if (v < 0.62) { var t = v / 0.62; y = bez2(h - 0.02, seatH + 0.12, seatH - 0.02, t); z = bez2(zTop + 0.01, zSeatBack - 0.02, zSeatBack + 0.02, t) + sag * Math.sin(Math.PI * t); }
+        else { var t2 = (v - 0.62) / 0.38; y = bez2(seatH - 0.02, seatH - 0.03, seatH + 0.01, t2) - sag * Math.sin(Math.PI * t2); z = zSeatBack + 0.02 + (zFront - 0.03 - zSeatBack) * t2; }
+        return [x, y, z];
+      };
+      g.add(surfMesh(F, 0, 1, 0, 1, 14, 22, [1, 1], fab));
+      sling(g, F, fab, { pipe: 0.006, useams: [0.04, 0.96] });
+      var lb = F(0.82, 0.12); g.add(at(bx(0.04, 0.014, 0.003, MAT.ivory), lb[0], lb[1], lb[2] + 0.008));
+      if (c.cushion) {
+        softPad(g, w * 0.84, 0.07, d * 0.5, fab, 0, seatH, (zFront + zSeatBack) / 2, 0.03);
+        var bk = roundedBox(w * 0.82, (h - seatH) * 0.8, 0.08, 0.03, fab, 0.01); bk.position.set(0, seatH + 0.05, zSeatBack - 0.06); bk.rotation.x = -0.32; g.add(bk);
+      }
+      blob(g, w, d);
+    }
+
+    /* 스노우피크 테이크 체어 — 옆면 X다리(한쪽 나무·한쪽 알루), 앞·뒤 가로대에 천이 해먹처럼 걸린다 */
+    function buildTakeChair(g, def, w, d, h, c) {
+      var fab = clothMat(c.fab, 'tc'), alu = frameMat('#d2d5d7'), wood = MAT.wood, px = w / 2 - 0.02;
+      var seatH = c.long ? 0.36 : 0.4, topY = h - 0.01, zf = d * 0.32, zb = -d * 0.4;
+      [-1, 1].forEach(function (sx) {
+        var x = sx * px;
+        g.add(rod([x, 0.01, d * 0.4], [x * 0.97, topY, zb], 0.013, wood));          // 나무 다리 → 등 위
+        g.add(rod([x, 0.01, -d * 0.36], [x, seatH, zf], 0.011, alu));               // 알루 다리 → 좌판 앞
+        g.add(at(cy(0.01, 0.01, 0.02, 10, MAT.steelDark).rotateZ(Math.PI / 2), x, seatH * 0.55, d * 0.02));
+        if (c.long) {                                                              // 팔 스트랩(올리브)
+          g.add(at(bx(0.03, 0.006, d * 0.5, frameMat('#59603d')), x, seatH + 0.16, 0));
+        }
+      });
+      g.add(rod([-px, seatH, zf], [px, seatH, zf], 0.011, alu));
+      g.add(rod([-px * 0.97, topY, zb], [px * 0.97, topY, zb], 0.012, wood));
+      var F = function (u, v) {
+        var x = (u - 0.5) * (w - 0.04) * (1 - 0.08 * Math.sin(Math.PI * v));
+        var y = bez2(seatH, seatH - (c.long ? 0.16 : 0.18), topY, v), z = bez2(zf, -d * 0.05, zb, v);
+        var sx = (u - 0.5) * 2; y += sx * sx * 0.05 * (1 - v);
+        return [x, y, z];
+      };
+      g.add(surfMesh(F, 0, 1, 0, 1, 16, 18, [1, 1], fab));
+      sling(g, F, fab, { pipe: 0.007 });
+      blob(g, w, d);
+    }
+
+    /* FD 체어(디렉터스형) — 옆면 X다리(아래 끝은 바닥 레일로 이어짐), 좌판 천, 위쪽 등받이 띠, 천 감싼 팔걸이 */
+    function buildFdChair(g, def, w, d, h, c) {
+      var fab = c.meshAll ? new T3.MeshStandardMaterial({ color: 0x1b1c1d, roughness: 0.8, side: T3.DoubleSide, transparent: true, opacity: 0.9 }) : clothMat(c.fab, 'tc');
+      var fr = frameMat(c.frame), px = w / 2 - 0.02, kids = /kids/.test(def.key);
+      var seatH = kids ? 0.34 : 0.42, armY = seatH + 0.2, zf = d * 0.3, zb = -d * 0.3, r = c.wood ? 0.014 : 0.01;
+      [-1, 1].forEach(function (sx) {
+        var x = sx * px;
+        g.add(rod([x, 0.02, d * 0.42], [x, seatH, zb], r, fr));                     // X
+        g.add(rod([x, 0.02, -d * 0.42], [x, seatH, zf], r, fr));
+        g.add(rod([x, 0.02, d * 0.42], [x, 0.02, d * 0.2], r, fr));                 // 바닥 레일(앞·뒤 끝)
+        g.add(rod([x, 0.02, -d * 0.42], [x, 0.02, -d * 0.2], r, fr));
+        g.add(at(cy(0.01, 0.01, 0.02, 10, MAT.steelDark).rotateZ(Math.PI / 2), x, seatH * 0.5, 0));
+        g.add(rod([x, seatH, zf], [x, seatH, zb], r, fr));                          // 좌판 레일
+        g.add(rod([x, seatH, zf], [x, armY, zf], r, fr));                           // 앞 기둥
+        g.add(rod([x, seatH, zb], [x, h, zb - 0.02], r, fr));                       // 뒤 기둥(등)
+        if (c.wood) { g.add(at(bx(0.05, 0.025, d * 0.62, MAT.wood), x, armY, (zf + zb) / 2)); }
+        else {
+          var pad = roundedBox(0.05, 0.05, d * 0.6, 0.02, c.meshAll ? MAT.blackSoft : clothMat(c.fab, 'tc'), 0.005); pad.position.set(x, armY - 0.025, (zf + zb) / 2); g.add(pad);
+        }
+      });
+      var S = function (u, v) { return [(u - 0.5) * (w - 0.04), seatH - Math.sin(Math.PI * u) * 0.025, zf - v * (zf - zb)]; };
+      g.add(surfMesh(S, 0, 1, 0, 1, 12, 8, [1, 1], fab)); sling(g, S, fab, { pipe: 0.006 });
+      var bh = (h - seatH) * 0.42;
+      var B = function (u, v) { return [(u - 0.5) * (w - 0.04), h - bh + v * bh - 0.01, zb - 0.02 - Math.sin(Math.PI * u) * 0.02]; };
+      g.add(surfMesh(B, 0, 1, 0, 1, 12, 4, [1, 1], fab)); sling(g, B, fab, { pipe: 0.006 });
+      var lb = B(0.5, 0.5); g.add(at(bx(0.04, 0.03, 0.003, MAT.ivory), lb[0], lb[1], lb[2] + 0.006));
+      blob(g, w, d);
+    }
+
+    /* FD 벤치·오토만 — 양 끝 다리 프레임 + 좌판 천 (벤치는 가운데 가는 와이어 보강) */
+    function buildFdBench(g, def, w, d, h, c) {
+      var fab = c.meshAll ? new T3.MeshStandardMaterial({ color: 0x1b1c1d, roughness: 0.8, side: T3.DoubleSide, transparent: true, opacity: 0.9 }) : clothMat(c.fab, 'tc');
+      var fr = frameMat(c.frame), px = w / 2 - 0.03, pz = d / 2 - 0.02, ot = c.t === 'ottoman';
+      [-1, 1].forEach(function (sx) {
+        var x = sx * px;
+        if (ot) {
+          g.add(rod([x, 0.02, pz], [x, h, -pz], 0.011, fr)); g.add(rod([x, 0.02, -pz], [x, h, pz], 0.011, fr));
+          g.add(at(bx(0.03, 0.016, 0.05, MAT.rubber), x, 0.008, pz)); g.add(at(bx(0.03, 0.016, 0.05, MAT.rubber), x, 0.008, -pz));
+        } else {
+          [-1, 1].forEach(function (sz) {
+            g.add(rod([x, h, sz * pz], [x + sx * 0.05, 0.02, sz * pz], 0.011, fr));
+            g.add(at(cy(0.016, 0.018, 0.03, 10, MAT.rubber), x + sx * 0.05, 0.015, sz * pz));
+          });
+          g.add(rod([x + sx * 0.02, h * 0.4, -pz], [x + sx * 0.02, h * 0.4, pz], 0.008, fr));
+        }
+      });
+      [-1, 1].forEach(function (sz) { g.add(rod([-px, h, sz * pz], [px, h, sz * pz], 0.011, fr)); });
+      if (!ot) { g.add(rod([-px, h * 0.4, 0], [px, h * 0.4, 0], 0.002, MAT.steelDark)); }
+      var S = function (u, v) { return [(u - 0.5) * (w - 0.06), h - Math.sin(Math.PI * v) * 0.02, (v - 0.5) * (d - 0.02)]; };
+      g.add(surfMesh(S, 0, 1, 0, 1, 16, 6, [1, 1], fab)); sling(g, S, fab, { pipe: 0.006 });
+      blob(g, w, d);
+    }
+
+    /* 가든 벤치 — 대나무 슬랫 상판 + 양 끝 스텐 사각 다리 */
+    function buildGardenBench(g, def, w, d, h) {
+      var n = 9, i, sw = d / n;
+      for (i = 0; i < n; i++) { g.add(at(bx(w, 0.03, sw - 0.006, MAT.bamboo), 0, h - 0.015, -d / 2 + sw * (i + 0.5))); }
+      g.add(at(bx(w, 0.035, 0.012, MAT.bamboo), 0, h - 0.018, d / 2));
+      g.add(at(bx(w, 0.035, 0.012, MAT.bamboo), 0, h - 0.018, -d / 2));
+      [-1, 1].forEach(function (sx) {
+        [-1, 1].forEach(function (sz) { g.add(at(bx(0.035, h - 0.03, 0.035, frameMat('#d4d6d8')), sx * (w / 2 - 0.06), (h - 0.03) / 2, sz * (d / 2 - 0.04))); });
+        g.add(at(bx(0.03, 0.03, d - 0.08, frameMat('#d4d6d8')), sx * (w / 2 - 0.06), h - 0.05, 0));
+      });
+      blob(g, w, d);
+    }
+
+    /* 랙소토 소파 세트 — 낮은 알루 프레임 3조 위에 좌판·등 쿠션 2세트 + 대나무 팔걸이 */
+    function buildSotto(g, def, w, d, h, c) {
+      var fab = clothMat(c.fab, 'tc'), fr = frameMat(c.frame), seatH = Math.min(0.26, h * 0.7);
+      [-1, 0, 1].forEach(function (k) {
+        var x = k * (w / 2 - 0.04);
+        g.add(rod([x, 0.02, d * 0.4], [x, seatH - 0.06, -d * 0.3], 0.01, fr)); g.add(rod([x, 0.02, -d * 0.4], [x, seatH - 0.06, d * 0.3], 0.01, fr));
+        g.add(rod([x, seatH - 0.06, d * 0.38], [x, seatH - 0.06, -d * 0.38], 0.01, fr));
+      });
+      [-1, 1].forEach(function (k) {
+        softPad(g, w / 2 - 0.02, 0.1, d * 0.75, fab, k * w / 4, seatH - 0.06, d * 0.08, 0.035);
+        var bk = roundedBox(w / 2 - 0.03, 0.3, 0.1, 0.035, fab, 0.01); bk.position.set(k * w / 4, seatH, -d * 0.36); bk.rotation.x = -0.18; g.add(bk);
+        g.add(at(bx(0.05, 0.022, d * 0.5, MAT.bamboo), k * (w / 2 - 0.01), seatH + 0.1, 0));
+      });
+      blob(g, w, d);
+    }
+
+    function buildChairSpec(g, def, w, d, h) {
+      var c = CHAIR_SPEC[def.key];
+      if (!c) { return false; }
+      if (c.t === 'bucket') { buildBucketChair(g, def, w, d, h, c); }
+      else if (c.t === 'low') { buildLowChair(g, def, w, d, h, c); }
+      else if (c.t === 'take') { buildTakeChair(g, def, w, d, h, c); }
+      else if (c.t === 'fd') { buildFdChair(g, def, w, d, h, c); }
+      else if (c.t === 'fdbench' || c.t === 'ottoman') { buildFdBench(g, def, w, d, h, c); }
+      else if (c.t === 'garden') { buildGardenBench(g, def, w, d, h); }
+      else if (c.t === 'sotto') { buildSotto(g, def, w, d, h, c); }
+      else { return false; }
+      return true;
+    }
+
     function buildChair(g, def, w, d, h) {
+      if (buildChairSpec(g, def, w, d, h)) { return; }
       var wood = /kermit|커밋|헤카|heka/i.test(def.brand + def.key + ' ' + def.name);
       if (!wood) {
         var cm = def.cmodel || 'c1';
@@ -9184,6 +9447,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
   })();
 
   /* 검증용 디버그 훅 (화면 기능에는 영향 없음) */
+  window.__simClear = function () { st.items = []; st.sel = []; render(); };
   window.__simAdd = function (key, x, y) {
     var d = CAT[key]; if (!d) { return 'no ' + key; }
     var it = { id: 'i' + (st.seq++), key: key, x: x || 20, y: y || 20, rot: 0,
