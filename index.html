@@ -2571,10 +2571,10 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         /* 화창한 환경광에서 하얗게 뜨지 않도록 한 톤 진한 카푸치노를 원단 기본색으로 준다.
            (3D 는 조명·톤매핑을 거치며 밝아져 2D 의 #C7AF92 · #B89D7D 로 보인다) */
         return {
-          cloth: (def.cat === 'dock') ? '#AB8158' : '#BC9266',
-          cloth2: '#B08659',
-          trim: '#9E8466',
-          inner: '#7B6449'
+          cloth: (def.cat === 'dock') ? '#BE9A6E' : '#CDAC82',
+          cloth2: '#C2A077',
+          trim: '#AC9274',
+          inner: '#8A7355'
         };
       }
       // 4차: 프로파일이 실어 온 투톤 4색(플라이·패널·트림·이너)을 쓴다.
@@ -3190,8 +3190,11 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
 
     function tentDomeSquare(g, def, w, d, h) {
       var pal = tentTone(def), cloth = clothMat(pal.cloth), trim = clothMat(tint(pal.cloth, 0.86));
-      var rx = w / 2, wallH = h * 0.56, rise = h - wallH;
-      var eave = Math.min((def.eave || 0) / 100, d * 0.2);
+      var isOak = /오크돔/.test(def.name || '');
+      var rx = w / 2, wallH = h * (isOak ? 0.44 : 0.56), rise = h - wallH;
+      var ov = isOak ? Math.min((def.eave || 60) / 100 * 0.7, 0.5) : 0;   // 오크돔: 지붕이 앞으로 길게 나온 아치 후드
+      var RL = d + ov, zc = ov / 2;
+      var eave = isOak ? 0 : Math.min((def.eave || 0) / 100, d * 0.2);
       groundsheet(g, w, d, Math.min(w, d) * 0.12);
       // 직벽 4면 (살짝 안으로 처지는 결)
       [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (sd) {
@@ -3207,12 +3210,12 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       // 아치 지붕 (폭 방향 아치를 깊이로 압출)
       var roof = surfMesh(function (u, v) {
         var th = u * Math.PI;
-        return [rx * Math.cos(th), wallH + rise * Math.pow(Math.sin(th), 0.9), (v - 0.5) * d];
+        return [rx * Math.cos(th), wallH + rise * Math.pow(Math.sin(th), 0.9), zc + (v - 0.5) * RL];
       }, 0, 1, 0, 1, 30, 14, [2, 2], cloth);
       g.add(roof);
       var inner = surfMesh(function (u, v) {
         var th = u * Math.PI;
-        return [rx * 0.97 * Math.cos(th), wallH + rise * 0.97 * Math.pow(Math.sin(th), 0.9), (v - 0.5) * d * 0.97];
+        return [rx * 0.97 * Math.cos(th), wallH + rise * 0.97 * Math.pow(Math.sin(th), 0.9), zc + (v - 0.5) * RL * 0.97];
       }, 0, 1, 0, 1, 24, 10, [2, 2], MAT.inner);
       g.add(inner);
       // 앞뒤 아치 패널 + 출입문
@@ -3233,11 +3236,13 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       }
       g.add(tube(zip, 0.007, MAT.blackSoft, 26, 4));
       // 아치 폴대 3개 (슬리브) + 처마
-      [-0.33, 0, 0.33].forEach(function (f) {
+      var archZ = [-0.33 * d, 0, 0.33 * d];
+      if (isOak) { archZ = [-0.40 * d, -0.12 * d, 0.16 * d, d / 2 + ov - 0.01]; }
+      archZ.forEach(function (fz) {
         var pts = [];
         for (var j = 0; j <= 20; j++) {
           var th = Math.PI * j / 20;
-          pts.push([rx * 1.008 * Math.cos(th), wallH + rise * 1.004 * Math.pow(Math.sin(th), 0.9), f * d]);
+          pts.push([rx * 1.008 * Math.cos(th), wallH + rise * 1.004 * Math.pow(Math.sin(th), 0.9), fz]);
         }
         g.add(tube(pts, 0.012, clothMat(tint(pal.cloth, 0.9)), 40, 6));
       });
@@ -3245,14 +3250,32 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       [-0.82, -0.41, 0, 0.41, 0.82].forEach(function (xf) {
         var thx = Math.acos(Math.max(-0.999, Math.min(0.999, xf)));
         var yy = wallH + rise * Math.pow(Math.sin(thx), 0.9) + 0.004;
-        g.add(rod([rx * xf, yy, -d / 2 + 0.02], [rx * xf, yy, d / 2 - 0.02], 0.009, clothMat(tint(pal.cloth, 0.88))));
+        g.add(rod([rx * xf, yy, -d / 2 + 0.02], [rx * xf, yy, d / 2 + ov - 0.02], 0.009, clothMat(tint(pal.cloth, 0.88))));
       });
       // 모서리 수직 폴
       [[-rx, d / 2], [rx, d / 2], [-rx, -d / 2], [rx, -d / 2]].forEach(function (c) {
         g.add(rod([c[0] * 0.99, 0.02, c[1] * 0.99], [c[0] * 0.99, wallH, c[1] * 0.99], 0.012, MAT.steelDark));
       });
+      // 후드 옆면(앞 문 패널 앞쪽 벽)과 반원 옆창
+      if (isOak) {
+        [-1, 1].forEach(function (sd) {
+          g.add(surfMesh(function (u, v) { return [sd * (rx - 0.004), v * wallH, d / 2 + u * ov]; }, 0, 1, 0, 1, 4, 4, [1, 1], cloth));
+        });
+        [-1, 1].forEach(function (sd) {
+          [-0.26, 0.2].forEach(function (zf) {
+            var y0 = h * 0.22, y1 = h * 0.74, wz = d * 0.19;
+            g.add(surfMesh(function (u, v) {
+              var y = y0 + (y1 - y0) * v, wf = Math.pow(Math.max(0.02, 1 - Math.pow(v, 2.6)), 1 / 2.6);
+              var x;
+              if (y <= wallH) { x = rx; }
+              else { var sn = Math.min(0.999, Math.pow(Math.max(0, (y - wallH) / rise), 1 / 0.9)); x = rx * Math.sqrt(1 - sn * sn); }
+              return [sd * (x + 0.007), y, zf * d + (u - 0.5) * 2 * wz * wf];
+            }, 0, 1, 0, 1, 14, 12, [1, 1], MAT.mesh));
+          });
+        });
+      }
       // 측면 메쉬 창
-      [-1, 1].forEach(function (sd) {
+      if (!isOak) [-1, 1].forEach(function (sd) {
         var win = new T3.Mesh(new T3.PlaneGeometry(d * 0.34, wallH * 0.42), MAT.mesh);
         win.position.set(sd * (rx + 0.004), wallH * 0.52, 0);
         win.rotation.y = sd * Math.PI / 2;
