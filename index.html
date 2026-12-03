@@ -4784,11 +4784,505 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       set([2508], { t: 'pyr', sides: 6, c: '#1f2022', adoor: 1 });
       set([2509], { t: 'geo', c: '#ece9e2' }); set([2510], { t: 'tunnel', hoops: [0.85, 1, 1, 0.9], c: '#ece9e2', n: 2.6 });
       set([2511], { t: 'geo', c: '#2f3a4a' });
+      /* ---- 2026-12 추가: 국산·해외 29개 브랜드 446종 (제품 사진 대조) */
+      // ---- TFS
+      set([59], {"t":"geo","c":"#e2e7e5"});   // 로보텍 70D
+      set([60], {"t":"tunnel","c":"#cbd5da","hoops":[1,0.88],"vf":0.3,"vr":0.2});   // 요토플러스 70D
+      set([61], {"t":"dome","fly":"#dcc6a6","floor":"#c9ae8c","vest":0.2,"extra":true});   // 스카이돔 프로 70D
+      set([62], {"t":"dome","fly":"#d9dad9","floor":"#bfbfbf","box":true,"eave":0.42,"vest":0.15});   // 우든 하우스
+      set([63], {"t":"dome","fly":"#c6d4db","vest":0.25});   // 스타 4
+      set([64], {"t":"clip","c":"#909090","c2":"#8a8a8a"});   // 엔란 2P
+      set([65], {"t":"tunnel","c":"#5f6061","hoops":[0.95,1,0.95],"vf":0.08,"vr":0.08,"n":2.6});   // 워치타워
+      set([66], {"t":"tunnel","c":"#a63549","hoops":[1,0.95],"vf":0.3,"vr":0.25});   // 요토 프로
+      set([67], {"t":"dome","fly":"#d4c1a3","floor":"#8c6c5c","vest":0.25});   // 제미니
+      set([558], {"t":"dome","fly":"#ab8d5e","vest":0.2});   // 스타 2
+      set([559], {"t":"dome","fly":"#5e6572","vest":0.3});   // 스타 3
+      set([1348], {"t":"dome","fly":"#9c9c9c","floor":"#2a2a2a","vest":0.2});   // 솔리타리 1P 3S
+      set([1349], {"t":"dome","fly":"#9e9c98","floor":"#2a2a2a","vest":0.3});   // 스카이라인 1.5P
+      set([1350], {"t":"pyr","sides":6,"wall":0,"c":"#ddceb8"});   // 아카츠키
+      set([1351], {"t":"tunnel","c":"#9e8667","hoops":[1,0.95],"vf":0.3,"vr":0.25});   // 요토 프로 EU
+      // ---- 네루디자인웍스
+      set([2006], {"t":"geo","c":"#7a6e52"});   // 케이브
+      set([2007], {"t":"spdome","c":"#7e2836","vest":0.5});   // 파티오
+      // ---- 네이처하이크
+      set([240], {"t":"dome","fly":"#5d8c4c","floor":"#2e2f2c","inner":"#4f7a42","vest":0.25,"eave":0.4,"box":true});   // 자동 원터치 텐트 3인
+      set([243], {"t":"dome","fly":"#cfcdc8","floor":"#8f8d88","inner":"#c4c2bd","fly2":"#d2d0cb","vest":0.25,"eave":0.4,"box":true,"pole":"#b0323a"});   // 자동 원터치 텐트 4인
+      set([244], {"t":"dome","fly":"#b2a786","floor":"#2c2c2a"});   // UL 스타리버2
+      set([245], {"t":"aircab","air":false,"c":"#8c7b62","c2":"#9a896f","eave":0.62,"win":2,"awning":1,"ac":"#8e8170"});   // 빌리지 6.0 퀵오픈 텐트
+      set([246], {"t":"aircab","air":false,"c":"#ead9c2","c2":"#e6d6c0","eave":0.62,"win":2,"awning":1,"ac":"#d4d4d1"});   // 앙고2 캐노피 자동텐트(실버코팅)
+      set([247], {"t":"aircab","air":false,"c":"#ead9c2","c2":"#e6d6c0","eave":0.62,"win":2,"awning":1,"ac":"#d4d4d1"});   // 앙고3 캐노피 자동텐트(실버코팅)
+      set([248], {"t":"aircab","air":false,"c":"#ead9c2","c2":"#e6d6c0","eave":0.62,"win":2,"awning":1,"ac":"#3b3b3b"});   // 앙고3 캐노피 자동텐트(블랙코팅)
+      set([249], {"t":"dome","fly":"#ecedec","floor":"#3c4a56","inner":"#e4e6e6","eave":0.45});   // 빌락1
+      set([250], {"t":"dome","fly":"#ecedec","floor":"#3c4a56","inner":"#e4e6e6","eave":0.45});   // 빌락2
+      set([251], {"t":"dome","fly":"#5f8c42","floor":"#2f3a2a","inner":"#e0e2d8","eave":0.42});   // 클라우드 피크2 텐트
+      set([252], {"t":"dome","fly":"#dedbd8","floor":"#a8352c","inner":"#e6e6e4"});   // PRO 클라우드업1 20D
+      set([253], {"t":"dome","fly":"#dedbd8","floor":"#a8352c","inner":"#e6e6e4"});   // PRO 클라우드업2 20D
+      set([254], {"t":"dome","fly":"#a99f83","floor":"#6f6a58"});   // PRO 클라우드업3 20D
+      set([255], {"t":"dome","fly":"#e8e3df","floor":"#e0a22a"});   // 클라우드업2 10D 슈퍼라이트 프로페셔널
+      set([256], {"t":"tunnel","hoops":[0.5,1],"c":"#e4e4e4","pole":"#3d4b5a","vr":0.1,"vf":0.14});   // 듀반1
+      set([257], {"t":"tunnel","hoops":[1,0.92,0.55],"c":"#e0e0e0","pole":"#3d4b5a","vr":0.18,"vf":0.06});   // 듀반2
+      set([258], {"t":"aircab","air":false,"c":"#957e60","c2":"#a48d70","eave":0.62,"win":3,"awning":1,"ac":"#a89c88"});   // 빌리지 13 릿지 자동 텐트(티타늄 블랙코팅)
+      set([259], {"t":"aircab","air":false,"c":"#5d5e58","c2":"#b4b7b5","eave":0.72,"win":3,"awning":1,"ac":"#a3a5a2"});   // 케이프 12.9 스퀘어 퀵 오프닝 텐트
+      set([260], {"t":"aircab","air":false,"c":"#5d5e58","c2":"#b4b7b5","eave":0.72,"win":2,"awning":1,"ac":"#a3a5a2"});   // 케이프 8.3 스퀘어 퀵 오프닝 텐트
+      set([261], {"t":"aircab","air":false,"c":"#66645c","c2":"#c3c1bb","eave":0.75,"win":2});   // 케이프 6 퀵오픈 텐트
+      set([262], {"t":"aircab","air":false,"c":"#6b675d","c2":"#9b968a","eave":0.72,"win":2,"awning":1,"ac":"#a29e94"});   // 케이프 5.2 스퀘어 퀵 셋업 텐트
+      set([263], {"t":"dome","fly":"#8c9289","floor":"#454a40","inner":"#d08a4a","vaxis":"x","vest":0.3,"eave":0.42});   // 코타 클라우드 텐트
+      set([264], {"t":"pyr","sides":8,"wall":0.04,"c":"#78735d","adoor":1});   // 패스처 파이어 옥타곤 피라미드 텐트
+      set([265], {"t":"aircab","c":"#ece4d6","c2":"#e2d7c6","beam":"#8f735c","eave":0.7,"win":2,"awning":1,"ac":"#45474a"});   // Pro 앙고 에어텐트 3인용(펌프내장형)
+      set([266], {"t":"aircab","c":"#e2e4e3","c2":"#cfd2d1","beam":"#a3a7a6","eave":0.7,"win":2,"awning":1,"ac":"#3e3f41"});   // Pro 앙고 에어텐트 4인용(펌프내장형)
+      set([267], {"t":"aircab","c":"#ebe9e1","c2":"#d6cfbb","beam":"#d2cbb6","eave":0.62,"win":2,"awning":1,"ac":"#a99d7a"});   // 빌리지 8.5 에어텐트
+      set([268], {"t":"aircab","c":"#e8d8c2","c2":"#dfcbb0","beam":"#e3d3bd","eave":0.5,"win":2});   // 젠 6.3 코튼 에어 텐트
+      set([269], {"t":"dome","fly":"#45607f","floor":"#2c3a4a","inner":"#e0e2e4","eave":0.42});   // 클라우드 피크2 텐트(15D)
+      set([270], {"t":"dome","fly":"#dde5e2","floor":"#2f3a3e"});   // UL 몽가1
+      set([271], {"t":"dome","fly":"#dde5e2","floor":"#2f3a3e"});   // UL 몽가2
+      set([272], {"t":"dome","fly":"#dddddd","floor":"#3a3a3a"});   // UL 클라우드업1
+      set([273], {"t":"dome","fly":"#dddddd","floor":"#3a3a3a"});   // UL 클라우드업2
+      set([275], {"t":"tunnel","hoops":[1,0.85],"c":"#7a7563","vr":0.22,"vf":0.28,"n":2.4});   // UL 오파러스2
+      set([276], {"t":"tunnel","hoops":[1,0.85],"c":"#7a7563","vr":0.22,"vf":0.28,"n":2.4});   // UL 오파러스3
+      set([277], {"t":"dome","fly":"#c9a65a","floor":"#9b7f42","inner":"#5a4a32","box":true,"eave":0.45,"vest":0.2});   // 듄 7.6 원룸 텐트
+      set([278], {"t":"dome","fly":"#c3a254","floor":"#9b7f42","inner":"#5a4a32","box":true,"eave":0.45,"vaxis":"x","vest":0.3});   // 듄 10.9 캐노피 텐트
+      set([279], {"t":"spdome","c":"#e4e0e0","vest":0.5,"pole":"#b0323a"});   // 하이비4 텐트 40D
+      set([280], {"t":"geo","c":"#ebebeb"});   // 클라우드버스트 쉘터
+      set([281], {"t":"dome","fly":"#c9d353","floor":"#76766a"});   // EXT 스타 트레일1
+      set([282], {"t":"dome","fly":"#ae9f7b","floor":"#3a3a32","eave":0.42});   // 마시프 솔로 텐트
+      set([283], {"t":"dome","fly":"#b4b1a9","floor":"#5a5a52","box":true,"eave":0.42});   // 샨디 원룸 텐트
+      set([284], {"t":"spdome","c":"#b7b5aa","vest":0.45,"both":true});   // 샨디 투룸 텐트
+      set([285], {"t":"dome","fly":"#ede5e5","floor":"#a8302c","vaxis":"x"});   // 클라우드업2 플러스 텐트 20D
+      set([286], {"t":"dome","fly":"#ede5e5","floor":"#a8302c","vaxis":"x"});   // 클라우드업3 플러스 텐트 20D
+      set([287], {"t":"tunnel","air":1,"hoops":[0.8,0.92,1],"c":"#e4e6e7","c2":"#3f6a9c","beam":"#2c4a73","n":3,"vf":0.14,"vr":0.08});   // 웜홀 4인용 에어텐트
+      set([288], {"t":"tunnel","air":1,"hoops":[0.8,0.92,1],"c":"#e4e6e7","c2":"#3f6a9c","beam":"#2c4a73","n":3,"vf":0.14,"vr":0.08});   // 웜홀 6인용 에어텐트
+      set([289], {"t":"tunnel","air":1,"hoops":[0.85,1,1,0.95,0.85],"c":"#dfe3e6","c2":"#8fb4d4","beam":"#2f5f8a","n":3,"vf":0.1,"vr":0.08});   // 웜홀 10인용 에어텐트
+      set([290], {"t":"aircab","c":"#e8d9c3","c2":"#dfccb1","beam":"#e3d4be","eave":0.5,"win":3});   // 젠 12 코튼 에어 텐트
+      set([1881], {"t":"radial","c":"#e5e6ea","radial":{"prof":"flat","e":0.6,"scallop":0.5,"open":0.4}});   // 지니쉘터
+      set([2193], {"t":"dome","fly":"#e6e6e3","floor":"#8a8f92","eave":0.35,"brow":false});   // VIK 1
+      set([2194], {"t":"dome","fly":"#557042","floor":"#3e4a35","eave":0.35,"brow":false});   // VIK 2
+      // ---- 니모
+      set([837], {"t":"dome","fly":"#ee9a2a","floor":"#4a4540"});   // 쿠나이 2P
+      set([838], {"t":"dome","fly":"#ee9a2a","floor":"#4a4540"});   // 쿠나이 3P
+      set([839], {"t":"dome","fly":"#a29b5c","floor":"#2b2c2a"});   // 타니 OSMO 2P
+      set([840], {"t":"dome","fly":"#737b6e","floor":"#2f3130","inner":"#9aa6a0"});   // 드라곤플라이 오스모 바이크팩 1P
+      set([841], {"t":"dome","fly":"#646a60","floor":"#262827","inner":"#9aa6a0"});   // 드라곤플라이 오스모 바이크팩 2P
+      set([842], {"t":"dome","fly":"#a7a84e","floor":"#4b4f52","inner":"#a9bcb8"});   // 드라곤플라이 오스모 1P
+      set([843], {"t":"dome","fly":"#a7a84e","floor":"#4b4f52","inner":"#a9bcb8"});   // 드라곤플라이 오스모 2P
+      set([844], {"t":"dome","fly":"#a7a84e","floor":"#4b4f52","inner":"#a9bcb8"});   // 드라곤플라이 오스모 3P
+      set([845], {"t":"dome","fly":"#d9dc8e","floor":"#7e7c70","inner":"#d6dccb"});   // 메이플라이 오스모 2P
+      set([846], {"t":"dome","fly":"#d9dc8e","floor":"#7e7c70","inner":"#d6dccb"});   // 메이플라이 오스모 3P
+      set([847], {"t":"dome","fly":"#bdb8b0","floor":"#55504a","inner":"#c9cbd6","box":true,"eave":0.45});   // 오로라 2P
+      set([848], {"t":"dome","fly":"#bdb8b0","floor":"#55504a","inner":"#c9cbd6","box":true,"eave":0.45});   // 오로라 3P
+      set([849], {"t":"dome","fly":"#b4b462","floor":"#2e2f2b","inner":"#b9c2b8"});   // 호넷 OSMO 1P
+      set([850], {"t":"dome","fly":"#b4b462","floor":"#2e2f2b","inner":"#b9c2b8"});   // 호넷 OSMO 2P
+      set([851], {"t":"dome","fly":"#b6bbc3","floor":"#545b6a","inner":"#9cc6cf"});   // 호넷 엘리트 오스모 1P
+      set([852], {"t":"dome","fly":"#b6bbc3","floor":"#545b6a","inner":"#9cc6cf"});   // 호넷 엘리트 오스모 2P
+      set([853], {"t":"dome","fly":"#c9c95c","floor":"#4f5962","inner":"#dfe3dc"});   // 다이거 오스모 2P
+      set([854], {"t":"dome","fly":"#c9c95c","floor":"#4f5962","inner":"#dfe3dc"});   // 다이거 오스모 3P
+      set([855], {"t":"dome","fly":"#d4d064","floor":"#5a6268","inner":"#dfe3dc"});   // 다이거 오스모 릿지 2P
+      set([856], {"t":"dome","fly":"#d4d064","floor":"#5a6268","inner":"#dfe3dc"});   // 다이거 오스모 릿지 3P
+      set([857], {"t":"dome","fly":"#7a7d6a","floor":"#4b4e40","inner":"#c9cbd6","box":true,"eave":0.45});   // 오로라 릿지 2P
+      set([858], {"t":"dome","fly":"#7a7d6a","floor":"#4b4e40","inner":"#c9cbd6","box":true,"eave":0.45});   // 오로라 릿지 3P
+      set([859], {"t":"dome","fly":"#9ea592","floor":"#3e4538"});   // 아톰 오스모 1P
+      set([860], {"t":"dome","fly":"#9ea592","floor":"#3e4538"});   // 아톰 오스모 2P
+      set([861], {"t":"dome","fly":"#18a2c1","floor":"#0b6e86","inner":"#d9e4e1","vest":0.45,"eave":0.4});   // 스위치 2P
+      set([862], {"t":"pyr","sides":6,"wall":0.02,"c":"#e2e5e2"});   // 펜탈라이트 4P 멀티캠
+      set([863], {"t":"dome","fly":"#a18b71","floor":"#8a7860"});   // 트래커 오스모 1P
+      set([864], {"t":"dome","fly":"#a18b71","floor":"#8a7860"});   // 트래커 오스모 2P
+      set([865], {"t":"dome","fly":"#a8956e","floor":"#4a3a2a","fly2":"#9c8a64"});   // 코디악 2P
+      set([866], {"t":"dome","fly":"#857247","floor":"#4a3a2a","fly2":"#f0822e"});   // 코디악 3P
+      set([867], {"t":"dome","fly":"#f58422","floor":"#f07a1c","fly2":"#7d7670","vaxis":"x","vest":0.35,"extra":true});   // 초고리 2P
+      set([868], {"t":"dome","fly":"#f58422","floor":"#f07a1c","fly2":"#7d7670","vaxis":"x","vest":0.35,"extra":true});   // 초고리 3P
+      set([869], {"t":"landlock","c":"#d6d63c","trim":"#5f6766","n":3.8,"end":0.16});   // 웨건탑 8P
+      set([870], {"t":"landlock","c":"#d6d63c","trim":"#5f6766","n":3.8,"end":0.16});   // 웨건탑 6P
+      // ---- 더스턴기어
+      set([1054], {"t":"aframe","c":"#6b7970","c2":"#6b7970","wall":0,"ridge":0.6});   // X-Mid 1
+      set([1055], {"t":"aframe","c":"#69756a","c2":"#69756a","wall":0,"ridge":0.6});   // X-Mid 2
+      set([1056], {"t":"aframe","c":"#819794","c2":"#819794","wall":0,"ridge":0.6});   // X-Mid Pro 1
+      set([1057], {"t":"aframe","c":"#89968c","c2":"#89968c","wall":0,"ridge":0.6});   // X-Mid Pro 2
+      set([1058], {"t":"aframe","c":"#6b7970","c2":"#6b7970","wall":0,"ridge":0.6});   // X-Mid 1 Solid
+      set([1059], {"t":"aframe","c":"#525e56","c2":"#525e56","wall":0,"ridge":0.6});   // X-Mid 2 Solid
+      set([1060], {"t":"aframe","c":"#89968c","c2":"#89968c","wall":0,"ridge":0.6});   // X-Mid Pro 2+
+      set([1061], {"t":"dome","fly":"#5f6a62","floor":"#4c544e","vest":0.25});   // X-Dome 1+
+      set([1062], {"t":"dome","fly":"#646f68","floor":"#525d59","vest":0.25});   // X-Dome 2
+      set([1063], {"t":"dome","fly":"#87a19d","floor":"#5a706d","vest":0.25});   // X-Dome Pro 1+
+      // ---- 도쿄크래프트
+      set([1311], {"t":"mid","c":"#8e8e90"});   // 다이아포트 TC
+      set([1312], {"t":"mid","c":"#8b8c91"});   // 다이아포트 라이트
+      set([1313], {"t":"landlock","c":"#3e474a","trim":"#22292c","n":2.6,"end":0.25,"canopy":1.2});   // 텐비
+      set([1314], {"t":"landlock","c":"#9aa6ad","trim":"#2f4a4f","n":3.0,"end":0.12});   // 윙포트
+      set([1315], {"t":"radial","c":"#4f5b67","radial":{"prof":"peak","e":0.5,"scallop":0.5,"door":true}});   // 그라하스
+      set([1316], {"t":"dome","fly":"#7189ae","floor":"#4b5a73","vest":0.25});   // 오구니스 돔
+      set([1317], {"t":"radial","c":"#6686a7","radial":{"prof":"flat","e":0.55,"scallop":0.5,"door":true}});   // 하비솔
+      set([1318], {"t":"dome","fly":"#566371","vest":0.3});   // 나이트로버
+      set([1319], {"t":"loaf","c":"#5b616c","loaf":{"n":2.3,"rear":0.8,"arches":3,"win":0,"visor":true,"sag":0.04}});   // 에피카
+      set([1320], {"t":"pyr","sides":6,"wall":0.05,"adoor":1,"c":"#9cabb6"});   // 오브셀
+      set([1321], {"t":"aircab","c":"#cfc9c4","c2":"#a8927e","beam":"#8a7a6a","eave":0.62,"win":3,"awning":1,"ac":"#cfc9c4"});   // 하나레 에어프레임
+      set([1322], {"t":"dome","fly":"#546b81","inner":"#1b2531","box":true,"vest":0.15});   // 캥거루 텐트 TC 2P
+      set([1323], {"t":"dome","fly":"#5b7189","inner":"#1b2531","box":true,"vest":0.15});   // 캥거루 텐트 TC 4P
+      // ---- 라디트
+      set([8], {"t":"landlock","c":"#c0d9de","trim":"#9fbcc4","n":3.4,"end":0.15});   // 세리노아
+      set([9], {"t":"tunnel","hoops":[0.9,1,0.92],"c":"#c0d9de","vf":0.2,"vr":0.18,"n":2.4});   // 솔롱고
+      set([10], {"t":"spdome","c":"#c0d9de","vest":0.4});   // 아르카
+      set([11], {"t":"pyr","sides":6,"wall":0.04,"c":"#c3dbdf"});   // 렉시콘
+      set([12], {"t":"geo","c":"#c4dbe0"});   // 가우르
+      set([13], {"t":"dome","fly":"#c3dbdf","floor":"#2f3a40","vest":0.3});   // 키비툴리
+      set([14], {"t":"clip","c":"#b6ccd4","c2":"#b6ccd4"});   // 키로
+      set([15], {"t":"mid","c":"#b6ced6"});   // 만타
+      set([16], {"t":"bell","sides":4,"wall":0.45,"c":"#bdd3dc"});   // 카테나
+      set([17], {"t":"tunnel","hoops":[1,0.72],"c":"#b8d4d6","vf":0.3,"vr":0.18});   // 듀렉
+      set([18], {"t":"pyr","sides":4,"wall":0.05,"poles":2,"ridge":0.35,"c":"#cadee4"});   // 아키와
+      // ---- 몬테라
+      set([595], {"t":"dome","fly":"#a3adb0","floor":"#3a3c3e","vest":0.15});   // 오르비스
+      set([596], {"t":"aircab","c":"#454440","c2":"#454440","eave":0.8,"win":2});   // 큐벡스 2.8
+      set([597], {"t":"aircab","c":"#5a5957","c2":"#5a5957","eave":0.65,"win":3,"arch":1});   // 큐벡스 6.4
+      set([598], {"t":"tunnel","c":"#5a5a5a","hoops":[1,0.97,0.93,0.9],"vf":0.15,"vr":0.1,"n":2.6});   // 몽뜨
+      set([599], {"t":"tunnel","c":"#42474e","hoops":[1,0.95,0.88,0.8],"vf":0.15,"vr":0.15,"n":2.6});   // 콘치
+      set([600], {"t":"dome","fly":"#504f4e","floor":"#333333","box":true,"vest":0.2});   // 마스 돔
+      set([601], {"t":"tunnel","c":"#454542","hoops":[1,0.85,0.8],"vf":0.3,"vr":0.12,"awning":1});   // 게일
+      // ---- 무라코
+      set([2394], {"t":"landlock","c":"#21242f","trim":"#181a22","n":3.4,"end":0.25});   // ZIZ 텐트 쉘터
+      set([2395], {"t":"dome","fly":"#353540","floor":"#25252e","vest":0.25});   // RAPIDE X1-2P
+      set([2396], {"t":"tunnel","c":"#202830","hoops":[0.85,1,0.8],"vf":0.3,"vr":0.3,"sag":0.08});   // NORM 2P
+      set([2404], {"t":"tunnel","c":"#262933","hoops":[0.85,1,0.8],"vf":0.3,"vr":0.3,"sag":0.08});   // NORM 3P
+      // ---- 백컨트리
+      set([602], {"t":"dome","fly":"#c9cbcc","floor":"#3a3c3e","inner":"#e8821e"});   // 재너두 1.5 다이니마
+      set([603], {"t":"dome","fly":"#5e5a3f","floor":"#3a3c3e","inner":"#e8821e"});   // 재너두 1.5 익스패디션
+      set([604], {"t":"dome","fly":"#3f8fd6","floor":"#4a4c4e","inner":"#e88a2c"});   // 재너두 2
+      set([605], {"t":"dome","fly":"#2fa3dc","floor":"#4a4c4e","inner":"#e88a2c"});   // 재너두 2 익스패디션
+      set([606], {"t":"dome","fly":"#2d7ea8","floor":"#4a4c4e","inner":"#e88a2c"});   // 재너두 2.5 익스패디션
+      set([607], {"t":"dome","fly":"#3083b0","floor":"#4a4c4e","inner":"#e88a2c"});   // 재너두 4 익스패디션
+      set([608], {"t":"aircab","air":false,"arch":1,"c":"#d4d4d6","c2":"#d4d4d6","eave":0.86,"win":1});   // 240 쉘터 라이트 에디션
+      set([609], {"t":"aircab","air":false,"arch":1,"c":"#6b6650","c2":"#7f7b62","eave":0.86,"win":1});   // 240 쉘터 얼티메이트
+      set([610], {"t":"aircab","air":false,"arch":1,"c":"#6c6a55","c2":"#7d7a62","eave":0.86,"win":1});   // 280 쉘터 얼티메이트 DAC
+      set([611], {"t":"aircab","air":false,"arch":1,"c":"#3d3d3e","c2":"#454546","eave":0.86,"win":1});   // 280 쉘터 얼티메이트 SE
+      set([612], {"t":"aircab","air":false,"arch":1,"c":"#5d5a44","c2":"#7d7a5e","eave":0.86,"win":1});   // 320 쉘터 얼티메이트
+      set([613], {"t":"aircab","air":false,"c":"#6f6b55","c2":"#8a8670","eave":0.8,"win":1});   // 360 쉘터 얼티메이트
+      set([614], {"t":"geo","c":"#5a514b"});   // 오리손
+      set([615], {"t":"geo","c":"#6c6d55"});   // 오리손 얼티메이트
+      set([616], {"t":"dome","fly":"#5c6b60","floor":"#1f2120"});   // 로제떼 2p 프리미엄
+      set([617], {"t":"dome","fly":"#5c6b60","floor":"#1f2120"});   // 로제떼 2p 프리미엄 리버스콤비
+      set([618], {"t":"dome","fly":"#8fb7c6","floor":"#5d6366"});   // 로제떼 라이트 2p
+      set([619], {"t":"pyr","sides":8,"wall":0.1,"c":"#f03a3c","c2":"#2c2a30"});   // 실바 4p 프리미엄
+      set([620], {"t":"tunnel","hoops":[0.85,1,0.75],"c":"#6d6a52","vf":0.25,"vr":0.2});   // 툰드라 얼티메이트
+      set([621], {"t":"dome","fly":"#6e6e4e","floor":"#3f3e2e"});   // 써밋울프 2p
+      set([622], {"t":"dome","fly":"#6f6e50","floor":"#3e3d2e","inner":"#e5953a","vest":0.35});   // 씨에스타 4p 익스패디션
+      set([623], {"t":"aircab","air":false,"c":"#6a6a48","c2":"#6f6d4c","eave":0.7,"win":1});   // 이지쉘터
+      set([624], {"t":"dome","fly":"#6e625c","floor":"#3a3230","inner":"#d87a3a"});   // 프론토 2p
+      set([625], {"t":"dome","fly":"#e8e8e8","floor":"#45454d"});   // 세틀라이트 2P
+      // ---- 블랙다이아몬드
+      set([1091], {"t":"dome","fly":"#ead361","floor":"#222222","vest":0.12,"brow":false});   // 아와니 S26
+      set([1092], {"t":"dome","fly":"#f9e568","floor":"#222222","vest":0.12,"brow":false});   // 엘도라도 S26
+      set([1093], {"t":"dome","fly":"#b3c645","floor":"#2c3640","vest":0.12,"brow":false});   // 퍼스트라이트 3P
+      set([1094], {"t":"tunnel","c":"#019fef","hoops":[0.8,1,0.95,0.85],"vf":0.25,"vr":0.12});   // 미션 2P
+      set([1095], {"t":"tunnel","c":"#019fef","hoops":[0.8,1,0.95,0.85],"vf":0.25,"vr":0.12});   // 미션 3P
+      set([1096], {"t":"tunnel","c":"#01a5f2","hoops":[0.8,1,0.95,0.85],"vf":0.25,"vr":0.12});   // 미션 4P
+      set([1097], {"t":"dome","fly":"#fbe779","fly2":"#b6b0a6","floor":"#2a2a2a","vest":0.45});   // 밤쉘터
+      set([1098], {"t":"pyr","sides":4,"wall":0,"c":"#019ee1","c2":"#263143"});   // 메가 스노우
+      set([1099], {"t":"pyr","sides":4,"wall":0,"c":"#01c7ed"});   // 메가 라이트 4P
+      set([3205], {"t":"dome","fly":"#ccdd7b","floor":"#2c3333","vest":0.12,"brow":false});   // 퍼스트라이트 2P
+      // ---- 빅아그네스
+      set([1225], {"t":"dome","fly":"#5c5f52","floor":"#3e3f37"});   // 카퍼스퍼 UL1
+      set([1226], {"t":"dome","fly":"#5c5f52","floor":"#3e3f37"});   // 카퍼스퍼 UL2
+      set([1227], {"t":"dome","fly":"#5c5f52","floor":"#3e3f37"});   // 카퍼스퍼 UL2 XL
+      set([1228], {"t":"dome","fly":"#5c5f52","floor":"#3e3f37"});   // 카퍼스퍼 UL3
+      set([1229], {"t":"dome","fly":"#5c5f52","floor":"#3e3f37"});   // 카퍼스퍼 UL4
+      set([1230], {"t":"dome","fly":"#4a4648","floor":"#2e2b2c","eave":0.35});   // 플라이크릭 UL1
+      set([1231], {"t":"dome","fly":"#4a4648","floor":"#2e2b2c","eave":0.35});   // 플라이크릭 UL2
+      set([1232], {"t":"dome","fly":"#a7b2a8","floor":"#b9c330"});   // 타이거월 UL1
+      set([1233], {"t":"dome","fly":"#a7b2a8","floor":"#b9c330"});   // 타이거월 UL2
+      set([1234], {"t":"dome","fly":"#b7bea4","floor":"#b9c330"});   // 타이거월 2 플래티넘
+      set([1235], {"t":"mid","c":"#4d5559"});   // 스트링릿지 VST 1.5
+      set([1236], {"t":"aframe","wall":0,"ridge":0.4,"c":"#4d5559"});   // 스트링릿지 VST 2.5
+      set([1237], {"t":"dome","fly":"#4e5958","floor":"#0f6b4f"});   // 사비스 VST 2
+      set([1238], {"t":"dome","fly":"#4e5958","floor":"#0f6b4f"});   // 사비스 VST 3
+      set([1239], {"t":"dome","fly":"#454d50","floor":"#0f6b4f"});   // 피치파인 VST 1.5
+      set([1240], {"t":"dome","fly":"#8c8b75","floor":"#5e5d4c"});   // 블랙테일 2
+      set([1241], {"t":"dome","fly":"#8c8b75","floor":"#5e5d4c"});   // 블랙테일 3
+      set([1242], {"t":"dome","fly":"#cdbd3c","floor":"#5a5c48","vest":0.45});   // 블랙테일 호텔 2
+      set([1243], {"t":"dome","fly":"#cdbd3c","floor":"#5a5c48","vest":0.45});   // 블랙테일 호텔 3
+      set([1244], {"t":"landlock","c":"#c8b59a","trim":"#a8957a","n":3.6,"end":0.18});   // 와이오밍트레일 4
+      set([1245], {"t":"dome","fly":"#8d9c8f","floor":"#c4a06a","inner":"#c9a46c","box":true,"fly2":"#c9a46c"});   // 빅하우스 4
+      set([1246], {"t":"dome","fly":"#8d9c8f","floor":"#c4a06a","inner":"#c9a46c","box":true,"fly2":"#c9a46c"});   // 빅하우스 6
+      set([1247], {"t":"dome","fly":"#d8323f","floor":"#6a6566"});   // 쉴드 2
+      set([1248], {"t":"dome","fly":"#cc3338","floor":"#cc3338","inner":"#d6d6d2","box":true,"fly2":"#d9d9d6"});   // 가드스테이션 8
+      set([1249], {"t":"pyr","sides":4,"wall":0.02,"c":"#d2c4a8"});   // 골드캠프 3
+      // ---- 사마야
+      set([1207], {"t":"dome","fly":"#c4c7cd","pole":"#24252c","vest":0.25});   // 스마트 2
+      set([1208], {"t":"dome","fly":"#dddce9","pole":"#24252c","vest":0.2});   // 인스턴트 3 울트라
+      set([1209], {"t":"dome","fly":"#d8d8e6","fly2":"#e98b9c","pole":"#24252c","vest":0.25});   // 인스턴트 2 엣지
+      set([1210], {"t":"dome","fly":"#dadbe5","fly2":"#4c5cb4","pole":"#24252c","vest":0.25});   // 인스턴트 3 엣지
+      set([1211], {"t":"dome","fly":"#4e60c2","floor":"#26272f","pole":"#1d1d22","vest":0.15,"band":"#22232b"});   // 2.5
+      set([1212], {"t":"dome","fly":"#4c5ebf","floor":"#26272f","pole":"#1d1d22","vest":0.15,"band":"#22232b"});   // 3.5
+      set([1214], {"t":"dome","fly":"#4b5dc1","floor":"#d9dbe2","pole":"#1d1d22","vest":0.15,"band":"#d9dbe2"});   // 3.5 다이니마
+      set([1215], {"t":"dome","fly":"#5567c6","floor":"#24252d","pole":"#1d1d22","vest":0.2,"band":"#22232b"});   // 알피니스트 3
+      set([1217], {"t":"dome","fly":"#ededed","floor":"#7a7a7a","vest":0.2,"band":"#8a8a8a"});   // 어사우트 2 울트라
+      set([1218], {"t":"dome","fly":"#f1efed","floor":"#c9c9c9","pole":"#222222","vest":0.15,"band":"#cfcfcf"});   // 래디컬 1
+      set([1219], {"t":"dome","fly":"#edebed","floor":"#c5c5c7","pole":"#222222","vest":0.2,"band":"#c8c8ca"});   // 어사우트 3 울트라
+      set([1220], {"t":"spdome","c":"#dfe2ea","vest":0.4,"dark":true});   // 하이캠프 3
+      set([1221], {"t":"spdome","c":"#dde0e8","vest":0.4,"dark":true});   // 하이캠프 4
+      set([1222], {"t":"spdome","c":"#d4d6de","vest":0.4,"dark":true});   // 하이캠프 4 다이니마
+      set([2965], {"t":"geo","c":"#80a7a1"});   // 베이스캠프 10
+      // ---- 산들로
+      set([1195], {"t":"dome","fly":"#ec3c26","floor":"#3a3a3a","vest":0.15,"band":"#3a3a3a"});   // 누리 1.2
+      set([1196], {"t":"dome","fly":"#c62b27","floor":"#3a3533","vest":0.15,"band":"#3a3533"});   // 산마루 엣지 2P
+      set([1197], {"t":"dome","fly":"#c9272d","floor":"#2c2c2c","vest":0.2,"band":"#2c2c2c"});   // 반디 2P
+      set([1198], {"t":"dome","fly":"#4f493e","box":true,"eave":0.45,"vest":0.15});   // 300 와이드 쉘터
+      set([1199], {"t":"dome","fly":"#e84b47","fly2":"#1f1d1d","vest":0.25});   // 히말라야 1P
+      set([1200], {"t":"dome","fly":"#c62e3b","fly2":"#1f1d1f","vest":0.25});   // 히말라야 2P
+      set([1201], {"t":"dome","fly":"#d52329","floor":"#1e1e1e","vest":0.2,"band":"#1e1e1e"});   // 가온 1.0
+      set([1202], {"t":"dome","fly":"#d52329","floor":"#1e1e1e","vest":0.2,"band":"#1e1e1e"});   // 가온 2.0
+      set([1203], {"t":"dome","fly":"#2e3456","fly2":"#aaa7ba","floor":"#d6c3a0","vest":0.2});   // 라온힐조
+      set([1204], {"t":"dome","fly":"#da332e","vest":0.2});   // 사나래
+      set([1205], {"t":"aircab","c":"#5f6056","c2":"#2f312c","air":false,"arch":1,"eave":0.6,"win":2});   // 280 쉘터
+      set([1206], {"t":"dome","fly":"#6e7a89","box":true,"eave":0.45,"vest":0.15});   // 260 쉘터
+      // ---- 스노우라인
+      set([398], {"t":"landlock","c":"#46484c","trim":"#6e7074","n":3.8,"end":0.12});   // 인듀어런스 2.0
+      set([399], {"t":"aircab","c":"#5c5f4b","c2":"#5c5f4b","beam":"#4e513f","eave":0.72,"win":2});   // 휘떼 에어 프로
+      set([400], {"t":"landlock","c":"#2a2c2f","n":2.5,"end":0.22,"dark":true});   // 미라클 X
+      set([401], {"t":"landlock","c":"#4b5443","trim":"#3e4538","n":3.8,"end":0.15});   // 새턴 에어텐트
+      set([402], {"t":"geo","square":1,"c":"#2f6b54"});   // 크로스빅쉘터
+      set([403], {"t":"landlock","c":"#3e3f41","n":2.6,"end":0.3});   // 비스타리빙쉘터
+      set([404], {"t":"aframe","wall":0.0,"ridge":0.75,"c":"#2b2b2c"});   // 원터치 피크닉
+      set([405], {"t":"clip","c":"#4d4b42","c2":"#4d4b42"});   // 오토썬쉐이드
+      set([406], {"t":"aircab","c":"#e6dcc4","c2":"#ede5d2","beam":"#d9ceb4","eave":0.72,"win":3});   // 휘떼 에어 4.8
+      set([407], {"t":"landlock","c":"#58574b","trim":"#3a3a34","n":3.0,"end":0.2});   // 프라임디럭스
+      set([408], {"t":"tunnel","hoops":[0.85,1,0.97,0.9],"c":"#b59670","vf":0.28,"vr":0.08,"n":2.2});   // 새턴2룸 DX
+      set([409], {"t":"dome","box":true,"fly":"#d6ee5c","floor":"#8a8e90","vest":0.12});   // 원터치 오토 쉐이드
+      set([410], {"t":"pyr","sides":6,"wall":0.05,"c":"#b29679","adoor":1});   // 미에르트원피크
+      set([411], {"t":"dome","fly":"#2e2e30","floor":"#262627"});   // 쉘터돔 2P
+      set([412], {"t":"dome","fly":"#2e2e30","floor":"#262627"});   // 쉘터돔 4P
+      set([413], {"t":"landlock","c":"#b79669","n":2.9,"end":0.2});   // 미라클 스크린
+      set([414], {"t":"landlock","c":"#303337","n":2.7,"end":0.25});   // 새턴쉘터
+      set([415], {"t":"loaf","c":"#dfe0da","loaf":{"n":2.6,"rear":0.95,"arches":2,"win":0,"sag":0.03}});   // 데크쉘터
+      set([2167], {"t":"landlock","c":"#d9d8d0","trim":"#2d2e2e","n":3.0,"end":0.2});   // 미라클 패밀리 텐트
+      // ---- 아버아웃도어
+      set([1332], {"t":"aircab","arch":1,"c":"#2c2d30","c2":"#2c2d30","beam":"#26272a","eave":0.65,"win":2});   // 헥소나 에어 텐트
+      set([1333], {"t":"loaf","c":"#8a8072","loaf":{"n":2.4,"rear":1,"arches":2,"win":0,"back":"flat","sag":0.02}});   // 터널 250 에어 텐트
+      set([1419], {"t":"loaf","c":"#2a2a2b","loaf":{"n":2.4,"rear":1,"arches":3,"win":0,"back":"flat","sag":0.02}});   // 터널 210 쉘터 텐트
+      set([1420], {"t":"loaf","c":"#2f3430","loaf":{"n":2.9,"rear":0.55,"arches":2,"win":1,"back":"flat","sag":0.02}});   // 베이커 에어 텐트 4P
+      set([1421], {"t":"loaf","c":"#56604f","loaf":{"n":2.9,"rear":0.55,"arches":2,"win":0,"back":"flat","visor":true,"sag":0.02}});   // 베이커 에어 텐트 2P
+      set([1422], {"t":"bell","sides":6,"wall":0.45,"c":"#a39b89","c2":"#3b3d37"});   // 오토 핏 하우스 원터치 텐트
+      set([1423], {"t":"landlock","c":"#3b3e34","n":2.6,"end":0.3});   // 오발5
+      set([1424], {"t":"tunnel","hoops":[0.85,1,0.8],"c":"#efe5a0","vf":0.22,"vr":0.14});   // 레몬에이드 4.0
+      set([1425], {"t":"tunnel","hoops":[0.8,0.9,1,1],"c":"#dcd6c4","vf":0.08,"vr":0.14,"n":2.8,"awning":1});   // 매시브 터널 텐트
+      set([1426], {"t":"aframe","wall":0.35,"ridge":0.9,"c":"#e8d6b8"});   // 캔버스하우스 5.5
+      set([1427], {"t":"aircab","air":false,"c":"#ece7dd","c2":"#ece7dd","eave":0.7,"win":2,"awning":1,"ac":"#ece7dd"});   // 플레인 오토 캐빈 텐트
+      set([1428], {"t":"radial","c":"#4f5848","radial":{"prof":"peak","e":0.7,"scallop":0.5,"door":true}});   // 스페이스 돔 쉘터
+      set([1429], {"t":"aircab","air":false,"arch":1,"c":"#c9a885","c2":"#c9a885","eave":0.6,"win":2});   // 라운지 쉘터
+      set([1430], {"t":"bell","sides":6,"wall":0.3,"c":"#94805a","c2":"#94805a"});   // 크라운 쉘터
+      set([1431], {"t":"bell","sides":6,"wall":0.3,"c":"#4f5546","c2":"#4f5546"});   // 크라운 쉘터 더 카키
+      // ---- 어썸홀리데이
+      set([716], {"t":"dome","fly":"#6a7069","floor":"#2a2a2a","inner":"#c8a866"});   // 래디언스 1.5P EX
+      set([717], {"t":"dome","fly":"#4a6676","floor":"#3b5260"});   // 원
+      set([718], {"t":"tunnel","hoops":[0.85,1],"c":"#ee5a95","vf":0.25,"vr":0.2});   // 테라패스 3P
+      set([719], {"t":"dome","fly":"#c8121e","floor":"#7a0c12"});   // 래디언스 2P UL
+      set([720], {"t":"dome","fly":"#cbbba1","floor":"#8a7a66"});   // 스위프트 UL 2
+      set([721], {"t":"dome","fly":"#b6ccd4","floor":"#8fa7b0","vest":0.25});   // 오아식스
+      set([722], {"t":"dome","fly":"#b8cad3","floor":"#2d3a44","vaxis":"x","vest":0.4});   // 에토스
+      set([723], {"t":"landlock","c":"#c8cdd6","n":4.2,"end":0.3});   // 님버스 UL
+      set([724], {"t":"pyr","sides":6,"wall":0.05,"c":"#b6b9c0"});   // 문헤일로
+      set([725], {"t":"dome","fly":"#6a86e0","floor":"#3c3f45"});   // 리토 D
+      set([726], {"t":"dome","fly":"#bcc2ca","floor":"#4a4d52"});   // 리토
+      set([727], {"t":"aircab","air":false,"arch":1,"c":"#c9ae8a","c2":"#c9ae8a","eave":0.75,"win":2});   // 이지스 쉘터
+      set([777], {"t":"dome","fly":"#d0b898","floor":"#8a7a66"});   // 래디언스 2P EX
+      set([778], {"t":"dome","fly":"#7f8272","fly2":"#33372f","floor":"#33372f"});   // 래디언스 4P EX
+      set([779], {"t":"dome","fly":"#c4234a","floor":"#4a2a3a","inner":"#e05a20"});   // 스위프트 1P
+      set([780], {"t":"dome","fly":"#dbc6c0","floor":"#b8a29c"});   // 이더리얼 2P
+      // ---- 위켄트립
+      set([490], {"t":"loaf","c":"#55607a","loaf":{"n":2.6,"rear":0.95,"arches":3,"win":1}});   // 모델 D
+      set([491], {"t":"radial","c":"#2c2c2e","radial":{"prof":"flat","e":0.6,"scallop":0.5,"door":true}});   // 모델 O
+      set([492], {"t":"loaf","c":"#8a94a2","loaf":{"n":2.6,"rear":0.95,"arches":4,"win":1,"visor":true}});   // 모델 K
+      set([493], {"t":"tunnel","hoops":[0.85,1,0.95,0.85],"c":"#62676a","vf":0.25,"vr":0.15,"n":2.4,"awning":1});   // 모델 V
+      set([494], {"t":"loaf","c":"#e2d9c6","loaf":{"n":2.2,"rear":1,"arches":2,"win":2,"front":"open","back":"flat"}});   // 마롱 L
+      set([495], {"t":"loaf","c":"#e2d9c6","loaf":{"n":2.2,"rear":1,"arches":2,"win":1,"front":"open","back":"flat"}});   // 마롱 M
+      // ---- 제로그램
+      set([344], {"t":"dome","fly":"#c6cfdf","floor":"#9aa6b8","vest":0.2,"pole":"#3a8fbf"});   // 엘찰텐 UL 1P+
+      set([345], {"t":"clip","c":"#c6cacd","c2":"#c6cacd"});   // 제로1 프로
+      set([346], {"t":"dome","fly":"#c8d6e4","floor":"#a8b8c8","vest":0.25});   // 스루하이커 1P
+      set([347], {"t":"dome","fly":"#d2dbe4","floor":"#c0c8d0","vest":0.25});   // 엘찰텐 프로 1.5P [DAC]
+      set([348], {"t":"dome","fly":"#afb0b4","floor":"#8e8f94","vest":0.25});   // 23 엘찰텐 제로본 1.5P
+      set([349], {"t":"dome","fly":"#d2dbe4","floor":"#c0c8d0","vest":0.25});   // 엘찰텐 프로 2P [DAC]
+      set([350], {"t":"dome","fly":"#d2dbe4","floor":"#c0c8d0","vest":0.25});   // 엘찰텐 프로 2.5P [DAC]
+      set([351], {"t":"dome","fly":"#afb0b4","floor":"#8e8f94","vest":0.25});   // 23 엘찰텐 제로본 2P
+      set([352], {"t":"dome","fly":"#afb0b4","floor":"#8e8f94","vest":0.25});   // 23 엘찰텐 제로본 2.5P
+      set([353], {"t":"tunnel","c":"#c8cfdb","hoops":[1,0.95],"vf":0.22,"vr":0.18});   // 오크리프 2P
+      // ---- 제이크라
+      set([3126], {"t":"geo","c":"#2b2b2b","open":1});   // 제이터널
+      set([3127], {"t":"geo","c":"#4c534f"});   // 제이크라운 5.0
+      set([3128], {"t":"radial","c":"#f3aa30","radial":{"prof":"flat","e":0.45,"open":0.75,"scallop":0.4}});   // 제이파라 7.5
+      set([3129], {"t":"aircab","c":"#272727","c2":"#272727","air":false,"arch":1,"eave":0.75,"win":3});   // 제이챔버
+      set([3130], {"t":"dome","fly":"#706d35","box":true,"pole":"#e4de8a","vest":0.25,"eave":0.5});   // 제이스퀘어돔 S
+      set([3131], {"t":"dome","fly":"#6c6a34","box":true,"pole":"#e4de8a","vest":0.25,"eave":0.5});   // 제이스퀘어돔 M
+      set([3132], {"t":"dome","fly":"#6f6d36","box":true,"pole":"#e4de8a","vest":0.25,"eave":0.5});   // 제이스퀘어돔 L
+      set([3133], {"t":"aframe","c":"#232323","c2":"#232323","wall":0,"ridge":0.75});   // 제이엑스 2.5
+      set([3134], {"t":"aframe","c":"#c41f30","c2":"#c41f30","wall":0,"ridge":0.75});   // 제이엑스 2.5 TC
+      set([3138], {"t":"dome","fly":"#cbd0cb","vest":0.35,"vaxis":"x"});   // 제이듀오라이트
+      // ---- 제인아츠
+      set([1124], {"t":"tunnel","c":"#a8926f","hoops":[0.75,1],"vf":0.3,"vr":0.2,"awning":1});   // 우카
+      set([1125], {"t":"tunnel","c":"#b49e6b","hoops":[0.8,1],"vf":0.3,"vr":0.3,"awning":1});   // 로로M
+      set([1126], {"t":"tunnel","c":"#b59b7f","hoops":[1,1],"vf":0.25,"vr":0.25,"sag":0.07});   // 오키토마2
+      set([1127], {"t":"tunnel","c":"#b49b80","hoops":[1,0.95,0.95,1],"vf":0.25,"vr":0.25,"sag":0.06});   // 로가
+      set([1128], {"t":"tunnel","c":"#b69c7e","hoops":[0.8,1],"vf":0.25,"vr":0.3});   // 로로
+      set([1129], {"t":"station","c":"#a09176","end":0.3,"lift":0.25});   // 긴가
+      set([1130], {"t":"pyr","sides":4,"wall":0.05,"c":"#968965"});   // 우타 TC S
+      set([1131], {"t":"pyr","sides":4,"wall":0.05,"c":"#95875e"});   // 우타 TC L
+      set([1132], {"t":"tunnel","c":"#c1aa8b","hoops":[0.8,1,0.9],"vf":0.2,"vr":0.15});   // 기모그 투룸
+      set([1133], {"t":"bell","sides":6,"wall":0.25,"adoor":1,"c":"#b39978"});   // 제쿠 M
+      set([1134], {"t":"bell","sides":6,"wall":0.25,"adoor":1,"c":"#9d8664"});   // 제쿠 M TC
+      // ---- 카즈미
+      set([369], {"t":"aircab","c":"#2f3235","c2":"#2f3235","eave":0.75,"win":3});   // AON 필드 오스카 하우스 에어텐트
+      set([370], {"t":"geo","c":"#6e6f6e","square":1});   // 비바돔 쉘터X
+      set([371], {"t":"landlock","c":"#6d6c70","trim":"#4a4a4c","n":4.0,"end":0.15,"lid":true});   // 알비온 텐트 V2.0
+      set([372], {"t":"aircab","c":"#2c2c2c","c2":"#2c2c2c","eave":0.7,"win":2,"air":false,"awning":1,"ac":"#2c2c2c"});   // 와일드 필드 오스카 하우스
+      set([373], {"t":"landlock","c":"#595959","trim":"#3a3a3a","n":4.2,"end":0.15,"lid":true});   // 알비온 에어텐트
+      set([374], {"t":"aircab","c":"#5b5b5b","c2":"#5b5b5b","eave":0.75,"win":2,"arch":1});   // AON T-250 에어쉘터
+      // ---- 캠빌
+      set([564], {"t":"aircab","c":"#2e2e2e","c2":"#333333","eave":0.8,"win":3,"beam":"#262626"});   // 도널 R3
+      set([565], {"t":"dome","fly":"#242120","floor":"#1c1a19","vest":0.2});   // 고동 4P 에어
+      set([566], {"t":"geo","c":"#4a4a4a"});   // 킹크랩 에어
+      set([567], {"t":"aircab","c":"#5a5a5a","c2":"#606060","eave":0.8,"win":2,"beam":"#4a4a4a"});   // 하드레버 도널 R2
+      set([568], {"t":"aircab","c":"#2b2b2b","eave":0.68,"win":2,"beam":"#222222"});   // 케빈 1-Bay 10
+      set([569], {"t":"aircab","c":"#9a9474","c2":"#d2b964","eave":0.7,"win":3,"beam":"#5a5a46"});   // 케빈 3-Bay 27.3
+      set([570], {"t":"aircab","c":"#2b2b2b","c2":"#2b2b2b","eave":0.72,"win":3,"beam":"#222222"});   // 터틀돔 에어
+      set([571], {"t":"aircab","c":"#2a2a2e","eave":0.82,"win":3,"skylight":1,"beam":"#222226"});   // 박스 에어 쉘터
+      set([572], {"t":"aircab","c":"#2a2b2b","eave":0.85,"win":2,"beam":"#222222"});   // 박스 4P 에어
+      set([573], {"t":"geo","c":"#2e2e2e","square":1});   // 크랩 에어
+      set([574], {"t":"aircab","c":"#2a2a2a","eave":0.78,"win":2,"beam":"#222222"});   // 박스 2P 에어
+      set([575], {"t":"dome","fly":"#2f2f2f","floor":"#222222","vest":0.25});   // 고동 2P 에어
+      set([576], {"t":"geo","c":"#262626"});   // 호박 팝업 TPU 쉘터
+      set([577], {"t":"geo","c":"#232323"});   // 호박 팝업 메쉬 쉘터
+      set([578], {"t":"dome","fly":"#1f2128","floor":"#16171c","vest":0.25});   // 고동 S
+      set([579], {"t":"dome","fly":"#262626","floor":"#1c1c1c","vest":0.35});   // 고동 2P
+      set([580], {"t":"dome","fly":"#202020","floor":"#161616","vest":0.35});   // 크랩 2P
+      set([587], {"t":"dome","fly":"#7d6a48","floor":"#4a3c28","box":true,"vest":0.3});   // 넙치
+      set([588], {"t":"dome","fly":"#e3dccd","floor":"#7aa4b4","box":true,"vest":0.2});   // 옥토 S
+      set([589], {"t":"dome","fly":"#2b2b2d","floor":"#3e3e40","box":true,"vest":0.3});   // 꼬막 S
+      set([590], {"t":"dome","fly":"#2a2b2d","floor":"#1e1e20","box":true,"vest":0.2});   // 꼬막 M
+      set([591], {"t":"dome","fly":"#ece9e0","floor":"#222226","box":true,"vest":0.15});   // 레빗
+      set([592], {"t":"aframe","c":"#2a2a2a","c2":"#222222","wall":0.05,"ridge":0.85});   // A형텐트
+      set([594], {"t":"geo","c":"#e8e6e6","square":1});   // 터틀돔
+      set([2799], {"t":"radial","c":"#2a2a2a","radial":{"prof":"peak","e":0.5,"open":0.75}});   // 옥토 M
+      set([2800], {"t":"aircab","air":false,"c":"#5d5e50","c2":"#5d5e50","eave":0.72,"win":2});   // 사우나 텐트
+      set([2802], {"t":"aircab","air":false,"c":"#a48c5e","c2":"#a48c5e","eave":0.72,"win":2});   // 에이 쉘터
+      set([2860], {"t":"loaf","c":"#2c2c2c","loaf":{"n":2.4,"rear":0.95,"arches":2,"win":0}});   // 스네이크 에어 0.5 베스티블 세트
+      // ---- 코베아
+      set([375], {"t":"landlock","c":"#4f5245","trim":"#3a3c34","n":2.8,"end":0.2});   // 고스트 팬텀 에어
+      set([376], {"t":"tunnel","hoops":[0.88,1,0.9],"c":"#55604a","vf":0.26,"vr":0.12,"awning":1});   // 베이스터널 510 AL
+      set([377], {"t":"tunnel","hoops":[0.88,1,0.9],"c":"#a8987a","vf":0.2,"vr":0.14});   // 베이스터널 510 TPU
+      set([378], {"t":"tunnel","hoops":[0.88,1,1,0.9],"c":"#a39a84","vf":0.22,"vr":0.1,"awning":1});   // 필드640
+      set([379], {"t":"dome","fly":"#d8d4d4","floor":"#c8a8a0","pole":"#c0623e","vest":0.2});   // 코어라이트 1.5 알파인
+      set([380], {"t":"mid","c":"#7a7a7c"});   // 코어라이트 TP2
+      set([382], {"t":"landlock","c":"#9c8468","trim":"#2a2a30","n":2.8,"end":0.22});   // 고스트 플러스
+      set([383], {"t":"radial","c":"#aaa296","radial":{"prof":"flat","e":0.5,"scallop":0.55,"door":true}});   // 와일드 델타
+      set([384], {"t":"tunnel","hoops":[0.88,1,1,0.9],"c":"#363c30","vf":0.22,"vr":0.1,"awning":1});   // 몬스터
+      set([385], {"t":"aframe","c":"#a6d6ea","c2":"#a6d6ea","wall":0.12,"ridge":0.75});   // 팝 허브
+      set([386], {"t":"dome","fly":"#c58e63","fly2":"#3f4238","floor":"#3f4238","vaxis":"x","vest":0.25,"brow":false});   // 와우 패밀리 골드
+      set([387], {"t":"dome","fly":"#e8eaee","fly2":"#8f96a2","floor":"#8f96a2","vaxis":"x","vest":0.25,"brow":false});   // 와우 쉐이드 L
+      set([388], {"t":"tunnel","hoops":[0.9,1,0.85],"c":"#1e1e1e","vf":0.2,"vr":0.12,"win":2});   // 투어링 II
+      set([389], {"t":"radial","c":"#ece9e2","radial":{"prof":"flat","e":0.5,"scallop":0.55,"door":true,"visor":true}});   // 레트로 캐슬
+      set([390], {"t":"landlock","c":"#efece4","trim":"#a08458","n":2.8,"end":0.22});   // 레트로 고스트
+      set([391], {"t":"tunnel","hoops":[0.9,1,0.85],"c":"#b8afa2","vf":0.24,"vr":0.12,"awning":1});   // 와일드 폭스트롯2
+      set([393], {"t":"radial","c":"#ebe8e3","radial":{"prof":"flat","e":0.55,"scallop":0.55,"door":true}});   // 에버닌 메리
+      set([394], {"t":"dome","fly":"#8e8c80","floor":"#6a6960","pole":"#b8bcc4","vest":0.25});   // 베이스 허브 돔 2P
+      set([816], {"t":"tunnel","hoops":[0.88,1,1,0.9],"c":"#36373c","c2":"#c9cacc","vf":0.22,"vr":0.1,"awning":1});   // 이스턴 시그니처
+      set([817], {"t":"dome","fly":"#cf8f5a","fly2":"#575a47","floor":"#4a4a3c","vaxis":"x","vest":0.35});   // 이지돔 II
+      set([818], {"t":"dome","fly":"#e8e6e0","floor":"#4a4a4e","vaxis":"x","vest":0.4});   // 네스트돔
+      set([819], {"t":"spdome","c":"#c4bcb4","vest":0.5});   // 크레센도
+      set([820], {"t":"dome","fly":"#e3c06a","fly2":"#7d8a4a","floor":"#6f7c40","vaxis":"x","vest":0.3});   // 허니콤
+      set([821], {"t":"dome","fly":"#c99a62","floor":"#3c3c34","vaxis":"x","vest":0.35});   // 갤럭시돔
+      set([822], {"t":"tunnel","hoops":[0.88,1,1,0.9],"c":"#9a7a62","vf":0.22,"vr":0.1,"awning":1});   // 카바나
+      set([2254], {"t":"tunnel","hoops":[0.88,1,0.95],"c":"#6f5a42","vf":0.24,"vr":0.1,"awning":1});   // 네스트 W
+      // ---- 콜맨
+      set([823], {"t":"dome","fly":"#d08a2c","floor":"#a86a20","vest":0.22});   // 인스턴트 업 돔/S
+      set([824], {"t":"dome","box":true,"fly":"#d08a2c","floor":"#a86a20","vest":0.35,"vaxis":"x"});   // 인스턴트 업 돔/240
+      set([825], {"t":"dome","fly":"#4b3431","floor":"#e8e4dc","vest":0.4,"vaxis":"x"});   // 웨더마스터 노토스 돔 270
+      set([826], {"t":"dome","fly":"#d3c8bb","floor":"#a89c8c","vest":0.4});   // 투어링 돔/LX(내추럴 카모)
+      set([827], {"t":"dome","fly":"#e6e9ef","fly2":"#2c2c2e","floor":"#8a3030","vest":0.35});   // 터프돔 3025 플러스
+      set([828], {"t":"dome","fly":"#d29545","floor":"#1f5452","vest":0.35});   // 터프 와이드 돔 V/300 스타트 패키지
+      set([829], {"t":"landlock","c":"#a9875a","trim":"#6b5232","n":3.4,"end":0.22,"canopy":1.4});   // 터프스크린 2ROOM TX/MDX
+      set([830], {"t":"landlock","c":"#6b6b3c","trim":"#e0d9c2","n":3.4,"end":0.22,"canopy":0});   // 터프 스크린 2룸 하우스 (올리브/샌드)
+      set([831], {"t":"landlock","c":"#d9dce3","trim":"#b9bdc6","n":3.4,"end":0.22,"canopy":1.4});   // 터프 스크린 2룸 하우스/LDX+ (암막텐트)
+      set([832], {"t":"landlock","c":"#6b4a3a","trim":"#e4dccd","n":3.0,"end":0.25,"canopy":1.5});   // 웨더마스터 4S 와이드 2룸 코쿤 lll
+      set([833], {"t":"bell","sides":4,"wall":0.45,"c":"#6b7034","c2":"#ece4cf"});   // 파티 캐빈 / 3025
+      set([834], {"t":"geo","open":1,"c":"#d1883a"});   // 쉘터 파티 쉐이드 라이트 300
+      set([835], {"t":"aircab","air":false,"arch":1,"c":"#6b6b3a","c2":"#e6e0cc","eave":0.6,"win":2});   // 카 사이드 텐트/3025
+      set([2363], {"t":"aircab","air":false,"c":"#c2944e","c2":"#5f6f3f","eave":0.55,"win":3});   // 노스타 인스턴트 업 라이티드 10P 다크룸
+      set([2364], {"t":"aircab","air":false,"c":"#c99c5e","c2":"#687740","eave":0.55,"win":3});   // 노스타 인스턴트 업 스카이라이트 10P
+      set([2365], {"t":"aircab","air":false,"c":"#5a6573","c2":"#5a6573","eave":0.55,"win":3});   // 인스턴트 업 다크룸 10P
+      // ---- 폴러스터프
+      set([1250], {"t":"dome","fly":"#a13e81","vest":0.15});   // 투맨 텐트
+      set([1251], {"t":"dome","fly":"#ea6b36","vest":0.15});   // 투맨 텐트 텐 베럴 콜라보
+      set([1252], {"t":"dome","fly":"#c6dc6c","vest":0.15});   // 투맨 텐트 스테이플 서멀 콜라보
+      set([1253], {"t":"dome","fly":"#3d8567","vest":0.15});   // 투맨 텐트 스테이플 토포 콜라보
+      set([1254], {"t":"dome","fly":"#9b7e56","vest":0.15});   // 투맨 텐트 필터017 코요테 콜라보
+      set([1255], {"t":"dome","fly":"#e7e1d7","vest":0.15});   // 투맨 텐트 라스타클랏 콜라보
+      set([1256], {"t":"dome","fly":"#3f3f3d","fly2":"#e1d9c5","vest":0.15});   // 투맨 텐트 다크 씨즈 콜라보
+      set([1257], {"t":"dome","fly":"#b9442d","vest":0.15});   // 투맨 텐트 크레이그 켈리 콜라보
+      set([1258], {"t":"dome","fly":"#6c4e3c","vest":0.15});   // 원맨 텐트
+      set([1259], {"t":"dome","fly":"#e9e6e0","vest":0.15});   // 원맨 텐트 씨씨 콜라보
+      set([1260], {"t":"aframe","c":"#e9713f","c2":"#e9713f","wall":0.08,"ridge":0.75});   // 포맨 텐트
+      set([1261], {"t":"dome","fly":"#c9bb98","vest":0.12,"brow":false});   // 팝 아웃 텐트
+      // ---- 헬로스
+      set([127], {"t":"radial","c":"#5e6368","radial":{"prof":"flat","e":0.75,"scallop":0.6,"open":0.55}});   // 에어돔 4.0 이글루
+      set([128], {"t":"tunnel","c":"#2d2e2f","hoops":[0.6,1,0.6],"vf":0.28,"vr":0.28});   // 뉴 라바 1.5p
+      set([129], {"t":"radial","c":"#3a3d3e","radial":{"prof":"flat","e":0.7,"scallop":0.45,"open":0.35}});   // 슬러그 쉘터v2.0
+      set([130], {"t":"dome","fly":"#585747","floor":"#45443a","box":true,"vest":0.15});   // EGG DOME
+      set([131], {"t":"dome","fly":"#dcdedb","floor":"#6e7070","vest":0.2});   // 씨스타 2.5p
+      set([342], {"t":"radial","c":"#948a6c","radial":{"prof":"flat","e":0.7,"scallop":0.45,"door":true}});   // 슬러그 쉘터v2.0 (38EXPLORE)
+      set([343], {"t":"radial","c":"#868581","radial":{"prof":"flat","e":0.7,"scallop":0.45,"door":true}});   // 슬러그 쉘터v2.0 (DEVISE WORKS)
+      // ---- 헬리녹스
+      set([132], {"t":"landlock","c":"#7e7053","trim":"#5e5440","n":3.8,"end":0.08});   // 택티컬 필드 터널 4.35
+      set([133], {"t":"dome","fly":"#85775c","floor":"#6a5e48","box":true,"extra":true,"vest":0.2});   // 노나돔 4.0
+      set([134], {"t":"tunnel","c":"#2a2a2b","hoops":[0.85,1,0.8],"vf":0.2,"vr":0.2});   // 에이치쉑 3.5P
+      set([135], {"t":"dome","fly":"#3b3b3b","floor":"#2a2a2a","vest":0.25});   // 알파인돔 1.5P
+      set([136], {"t":"dome","fly":"#404041","floor":"#2a2a2a","vest":0.25});   // 알파인돔 2P
+      set([775], {"t":"dome","fly":"#2f3033","floor":"#222222","vest":0.25,"extra":true});   // 4P 돔
+      // ---- 힐맨
+      set([792], {"t":"geo","c":"#3b3b3c"});   // 벙커돔 그랑데
+      set([793], {"t":"geo","c":"#353532","pole":"#9a2b2b"});   // 벙커돔 블랙에디션 ver.3
+      set([794], {"t":"dome","fly":"#f4492f","floor":"#2a2a2a","vaxis":"x","vest":0.25});   // 터틀4
+      set([795], {"t":"dome","fly":"#5a5a55","floor":"#1e1e1f","vest":0.3});   // 안단테 2P
+      set([796], {"t":"dome","fly":"#c2ad8f","floor":"#7a6a55","vest":0.3});   // 안단테 4P
+      set([797], {"t":"dome","fly":"#f7b51a","floor":"#3a3a3a"});   // 윈드1
+      set([798], {"t":"tunnel","hoops":[0.75,1],"c":"#6e6350","vf":0.35,"vr":0.12});   // 윈드UP2
+      set([799], {"t":"dome","fly":"#f9b02a","floor":"#3a3530"});   // 클라우드2 L
+      set([800], {"t":"dome","fly":"#f0a035","floor":"#3a3530"});   // 클라우드2 T
+      set([801], {"t":"dome","fly":"#e2643f","floor":"#3a2a25","vaxis":"x","vest":0.3});   // 클라우드UP 스마트
+      set([802], {"t":"dome","fly":"#f23c55","floor":"#3a2a2c","vaxis":"x","vest":0.3});   // 얼리버드 업 스마트
+      set([803], {"t":"dome","fly":"#b5081f","floor":"#1d1d22"});   // 플레어 1P
+      set([804], {"t":"dome","fly":"#c4091f","floor":"#1d1d22"});   // 플레어 2P
+      set([805], {"t":"dome","fly":"#8a7558","floor":"#3a3128"});   // 비바체 2P
+      set([806], {"t":"dome","fly":"#f9a41c","floor":"#3a3530"});   // 클라우드2 L 플러스
+      set([807], {"t":"dome","fly":"#ebebeb","floor":"#c8352c","vaxis":"x","vest":0.3});   // 클라우드 UP 2
+      set([808], {"t":"dome","fly":"#ebebeb","floor":"#c8352c","vaxis":"x","vest":0.3});   // 클라우드 UP 3
+      set([809], {"t":"dome","fly":"#ececec","floor":"#b6362e","vaxis":"x","vest":0.3});   // 라이트 하우스 4P
+      set([810], {"t":"dome","fly":"#4a87a0","floor":"#2f5666"});   // 얼리버드 업 2
+      set([811], {"t":"dome","fly":"#f8b934","floor":"#3a3530","vaxis":"x","vest":0.45});   // 돌핀 2
+      set([812], {"t":"tunnel","hoops":[1,0.75],"c":"#fbb92b","vf":0.22,"vr":0.18});   // 투어 2
+      set([813], {"t":"dome","fly":"#79786c","floor":"#4a4a42"});   // 윈드 원
+      set([814], {"t":"geo","c":"#f8c94a"});   // 벙커돔
+      set([815], {"t":"dome","fly":"#2b2c2d","floor":"#1c1c1c"});   // 윈드1 블랙에디션
+      set([836], {"t":"geo","c":"#e8e8e8","pole":"#b02a35"});   // 벙커돔 VER.2
       return M;
     })();
     function buildFamT(g, def, w, d, h) {
-      var o = FAMT[def.id]; if (!o) { return false; }
-      if (o.t === 'dome') { tentMSR(g, def, w, d, h, { fly: o.fly, floor: o.floor, inner: o.inner }); return true; }
+      var o = (window.__FAMT_OVR && window.__FAMT_OVR[def.id]) || FAMT[def.id]; if (!o) { return false; }
+      if (o.t === 'dome') {
+        var dmo = { fly: o.fly, floor: o.floor, inner: o.inner };
+        ['fly2', 'vest', 'eave', 'box', 'vaxis', 'band', 'extra', 'brow', 'tip'].forEach(function (k) { if (o[k] != null) { dmo[k] = o[k]; } });
+        tentMSR(g, def, w, d, h, dmo); return true;
+      }
+      /* 기존 전용 빌더 재사용 — 긴 쪽을 x로 세운다 */
+      if (o.t === 'spdome' || o.t === 'landlock' || o.t === 'station' || o.t === 'loaf') {
+        if (d > w * 1.05) { var gr = grp(); gr.rotation.y = Math.PI / 2; g.add(gr); g = gr; var tw = w; w = d; d = tw; }
+        if (o.t === 'spdome') { tentSPDome(g, def, w, d, h, { cloth: o.c, vest: o.vest, both: o.both, dark: o.dark, red: false, end: o.end, lift: o.lift, taper: o.taper, closed: o.closed }); return true; }
+        if (o.t === 'landlock') { tentLandlock(g, def, w, d, h, { cloth: o.c, trim: o.trim || o.c2 || o.c, red: false, n: o.n, end: o.end, canopy: o.canopy, lid: o.lid, dark: o.dark }); return true; }
+        if (o.t === 'station') { tentStation(g, def, w, d, h, { cloth: o.c, end: o.end, lift: o.lift, taper: o.taper, closed: o.closed }); return true; }
+        return !!tentCK(g, def, w, d, h, { cloth: o.c, loaf: o.loaf || { n: 2.2, rear: 0.9, arches: 3, win: 1 } });
+      }
+      if (o.t === 'radial') { return !!tentCK(g, def, w, d, h, { cloth: o.c, radial: o.radial || { prof: 'flat', e: 0.6, scallop: 0.5, door: true } }); }
+      if (o.t === 'mid') { tentMSRPyramid(g, def, w, d, h, !!o.mesh, o.c); return true; }
+      if (o.t === 'clip') {
+        if (d > w * 1.05) { var gc = grp(); gc.rotation.y = Math.PI / 2; g.add(gc); tentSDClip(gc, def, d, w, h, [o.c, o.c2 || o.c]); return true; }
+        tentSDClip(g, def, w, d, h, [o.c, o.c2 || o.c]); return true;
+      }
       if (o.t === 'geo') {
         var rad = o.open ? { prof: 'flat', e: 0.55, open: 0.6 } : (o.long ? { prof: 'flat', e: 0.7, scallop: 0.5, door: true } : (o.square ? { prof: 'flat', e: 0.45, scallop: 0.55, door: true } : { prof: 'flat', e: 0.85, scallop: 0.45, door: true }));
         tentCK(g, def, w, d, h, { cloth: o.c, radial: rad });
@@ -5339,7 +5833,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         if (sdo && sdo.clip) { tentSDClip(g, def, w, d, h, sdo.clip); blob(g, w, d); return; }
         if (sdo) { tentMSR(g, def, w, d, h, sdo); blob(g, w, d); return; }
       }
-      if (FAMT[def.id] && buildFamT(g, def, w, d, h)) { blob(g, w, d); return; }
+      if ((FAMT[def.id] || (window.__FAMT_OVR && window.__FAMT_OVR[def.id])) && buildFamT(g, def, w, d, h)) { blob(g, w, d); return; }
       if (def.brand === '스프링바') { tentSpringbar(g, def, w, d, h); blob(g, w, d); return; }
       if (def.brand === '내셔널지오그래픽') { tentNGCabin(g, def, w, d, h); blob(g, w, d); return; }
       if (def.brand === '플랜포티') { tentPlanForty(g, def, w, d, h); blob(g, w, d); return; }
