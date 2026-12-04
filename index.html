@@ -1498,6 +1498,10 @@ html.simfs-open,body.simfs-open{overflow:hidden}
     });
   }
 
+  var section = document.getElementById('c-camp');
+  var countBox = document.getElementById('count');
+  var emptyBox = document.getElementById('emptyState');
+
   function run() {
     var qv = q ? norm(q.value) : '';
     var shown = 0;
@@ -1523,6 +1527,15 @@ html.simfs-open,body.simfs-open{overflow:hidden}
     });
     if (cnt) {
       cnt.textContent = active ? ('표시 중 ' + shown + '곳 / 전체 ' + cards.length + '곳') : (cards.length + '곳');
+    }
+    /* 상단 공통 검색은 .item 만 세므로, 캠핑장이 걸렸는데 '결과 없음'으로 덮이지 않게 맞춰 준다 */
+    var onCamp = section && section.offsetParent !== null;
+    if (active && onCamp) {
+      section.classList.remove('is-empty');
+      if (shown > 0) {
+        if (emptyBox) { emptyBox.hidden = true; }
+        if (countBox) { countBox.innerHTML = '표시 중 <b>' + shown + '</b>곳 / 전체 ' + cards.length + '곳'; }
+      }
     }
     paintChips();
   }
