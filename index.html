@@ -9456,9 +9456,11 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         out.deco += '<ellipse cx="' + fmt(cx) + '" cy="' + fmt(cy) + '" rx="' + fmt(w * 0.3) + '" ry="' + fmt(d * 0.26) + '" fill="#E8752A" stroke="none" opacity=".9"/>';
         out.deco += '<ellipse cx="' + fmt(cx) + '" cy="' + fmt(cy) + '" rx="' + fmt(w * 0.15) + '" ry="' + fmt(d * 0.12) + '" fill="#FFD27A" stroke="none" opacity=".95"/>';
         out.deco += L2(cx - w * 0.28, cy - d * 0.12, cx + w * 0.28, cy + d * 0.12, 2.2, 1) + L2(cx - w * 0.28, cy + d * 0.12, cx + w * 0.28, cy - d * 0.12, 2.2, 1);
-        if (def.pit === 'mesh') { for (i = 1; i < 9; i++) { out.deco += L2(w * i / 9, 1.6, w * i / 9, d - 1.6, 0.16, 0.45); out.deco += L2(1.6, d * i / 9, w - 1.6, d * i / 9, 0.16, 0.45); } }
+        if (def.pit === 'mesh') { for (i = 1; i < 9; i++) { out.deco += '<line x1="' + fmt(w * i / 9) + '" y1="1.6" x2="' + fmt(w * i / 9) + '" y2="' + fmt(d - 1.6) + '" stroke="#9aa0a3" stroke-width="0.5" opacity=".5"/>' + '<line x1="1.6" y1="' + fmt(d * i / 9) + '" x2="' + fmt(w - 1.6) + '" y2="' + fmt(d * i / 9) + '" stroke="#9aa0a3" stroke-width="0.5" opacity=".5"/>'; } }
         if (def.pit === 'panel') {
-          out.deco += R2(1.2, d * 0.06, w * 0.1, d * 0.88, 0.6, 0.5, 0.9) + R2(w - 1.2 - w * 0.1, d * 0.06, w * 0.1, d * 0.88, 0.6, 0.5, 0.9) + L2(cx, 1.6, cx, d - 1.6, 0.35, 0.8);
+          out.deco += '<rect x="1.2" y="' + fmt(d * 0.06) + '" width="' + fmt(w * 0.1) + '" height="' + fmt(d * 0.88) + '" rx="0.6" fill="none" stroke="#9aa0a3" stroke-width="0.9" opacity=".7"/>' +
+            '<rect x="' + fmt(w - 1.2 - w * 0.1) + '" y="' + fmt(d * 0.06) + '" width="' + fmt(w * 0.1) + '" height="' + fmt(d * 0.88) + '" rx="0.6" fill="none" stroke="#9aa0a3" stroke-width="0.9" opacity=".7"/>' +
+            '<line x1="' + fmt(cx) + '" y1="1.6" x2="' + fmt(cx) + '" y2="' + fmt(d - 1.6) + '" stroke="#9aa0a3" stroke-width="0.6" opacity=".45"/>';
         }
         if (def.pit === 'grill') { for (i = 1; i < 6; i++) { out.deco += L2(w * i / 6, 1.5, w * i / 6, d - 1.5, 0.5, 0.6); } }
         break;
