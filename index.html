@@ -2098,7 +2098,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       for (i = 0; i < 18; i++) {
         g = x.createRadialGradient(Math.random() * s, Math.random() * s, 0, Math.random() * s, Math.random() * s, 60 + Math.random() * 150);
         var up = Math.random() > 0.5;
-        g.addColorStop(0, up ? 'rgba(255,255,255,0.055)' : 'rgba(0,0,0,0.05)');
+        g.addColorStop(0, up ? 'rgba(255,255,255,0.025)' : 'rgba(0,0,0,0.022)');
         g.addColorStop(1, 'rgba(255,255,255,0)');
         x.fillStyle = g; x.fillRect(0, 0, s, s);
       }
@@ -2553,7 +2553,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         transparent: true, roughness: 1, metalness: 0, depthWrite: false
       });
       MAT.glow = new T3.MeshStandardMaterial({ color: 0x120c06, emissive: 0xff4d05, emissiveIntensity: 1.3, roughness: 1 });
-      MAT.glass = new T3.MeshStandardMaterial({ color: 0x20272a, metalness: 0.2, roughness: 0.08, transparent: true, opacity: 0.3 });
+      MAT.glass = new T3.MeshStandardMaterial({ color: 0x20272a, metalness: 0.2, roughness: 0.08, transparent: true, opacity: 0.26, depthWrite: false });
       /* TPU 우레탄창 — 살짝 광택·푸른 투명 */
       MAT.tpu = new T3.MeshStandardMaterial({
         color: 0xeaf7fb, metalness: 0.0, roughness: 0.04, transparent: true, opacity: 0.14,
@@ -2576,9 +2576,9 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       var kkFabric = /^#(BC9266|AB8158|B08659|9E8466|7B6449)$/i.test(hex);
       var m = new T3.MeshPhysicalMaterial({
         map: fabricTex(hex, kind === 'tc' ? 'tc' : 'rs'), roughness: 0.82, metalness: 0,
-        side: T3.DoubleSide, envMapIntensity: kkFabric ? 0.32 : 0.45,
-        sheen: kkFabric ? 0.12 : 0.25, sheenRoughness: 0.72,
-        sheenColor: kkFabric ? new T3.Color(hex) : new T3.Color(hex).lerp(new T3.Color(0xffffff), 0.5)
+        side: T3.DoubleSide, envMapIntensity: kkFabric ? 0.32 : 0.4,
+        sheen: kkFabric ? 0.12 : 0.16, sheenRoughness: 0.72,
+        sheenColor: kkFabric ? new T3.Color(hex) : new T3.Color(hex).lerp(new T3.Color(0xffffff), 0.3)
       });
       MAT.cloth[k] = m;
       return m;
@@ -2658,6 +2658,22 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       var mesh = new T3.Mesh(geo, m);
       mesh.castShadow = true; mesh.receiveShadow = true;
       return mesh;
+    }
+    function plateXY(w, hh, t, r, m) {
+      /* 모서리가 둥근 얇은 판(정면에 붙는 조작부·명판): XY 평면, 가운데 기준, 두께 t */
+      var geo = new T3.ExtrudeGeometry(rrShape(w, hh, r), { depth: t, bevelEnabled: false, curveSegments: 6 }); geo.translate(0, 0, -t / 2);
+      var o = new T3.Mesh(geo, m); o.castShadow = true; o.receiveShadow = true; return o;
+    }
+    function holedPanel(W, H, holes, t, m) {
+      /* 구멍 뚫린 판(문틀·유리창 테두리): XY 평면, 두께 t(Z 중심). holes = [[cx, cy, 반폭, 반높이], ...] */
+      var sh = new T3.Shape(); sh.moveTo(-W / 2, -H / 2); sh.lineTo(W / 2, -H / 2); sh.lineTo(W / 2, H / 2); sh.lineTo(-W / 2, H / 2); sh.lineTo(-W / 2, -H / 2);
+      (holes || []).forEach(function (q) {
+        var x0 = q[0] - q[2], x1 = q[0] + q[2], y0 = q[1] - q[3], y1 = q[1] + q[3], r = Math.min(q[2], q[3]) * 0.12;
+        var p = new T3.Path(); p.moveTo(x0 + r, y0); p.lineTo(x1 - r, y0); p.quadraticCurveTo(x1, y0, x1, y0 + r); p.lineTo(x1, y1 - r); p.quadraticCurveTo(x1, y1, x1 - r, y1);
+        p.lineTo(x0 + r, y1); p.quadraticCurveTo(x0, y1, x0, y1 - r); p.lineTo(x0, y0 + r); p.quadraticCurveTo(x0, y0, x0 + r, y0); sh.holes.push(p);
+      });
+      var geo = new T3.ExtrudeGeometry(sh, { depth: t, bevelEnabled: false, curveSegments: 3 }); geo.translate(0, 0, -t / 2);
+      var o = new T3.Mesh(geo, m); o.castShadow = true; o.receiveShadow = true; return o;
     }
     function roundedBox(w, h, d, r, m, bevel) {
       var mesh = new T3.Mesh(new T3.ExtrudeGeometry(rrShape(w, d, r), {
@@ -2826,9 +2842,12 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       }
       // 4차: 프로파일이 실어 온 투톤 4색(플라이·패널·트림·이너)을 쓴다.
       if (def && def.cloth) {
+        /* 채도 높은 원단(주황·빨강·노랑·초록 플라이)은 크림을 거의 섞지 않아 사진 색을 지키고, 무채색·짙은 색만 조금 밝힌다 */
+        var satOf = function (hx) { if (!/^#[0-9a-f]{3,6}$/i.test(String(hx))) { return 0; } var c0 = hex2rgb(hx), mx = Math.max(c0.r, c0.g, c0.b), mn = Math.min(c0.r, c0.g, c0.b); return mx ? (mx - mn) / mx : 0; };
+        var mixK = function (hx, base) { var s0 = satOf(hx); return s0 > 0.45 ? 0.05 : (s0 > 0.25 ? base * 0.55 : base); };
         return {
-          cloth: mixCol(def.cloth, '#f3eddf', 0.28),
-          cloth2: mixCol(def.cloth2 || def.cloth, '#f3eddf', 0.22),
+          cloth: mixCol(def.cloth, '#f3eddf', mixK(def.cloth, 0.28)),
+          cloth2: mixCol(def.cloth2 || def.cloth, '#f3eddf', mixK(def.cloth2 || def.cloth, 0.22)),
           trim: def.trim || shade(def.cloth, 0.72),
           inner: def.inner || '#3a3f33'
         };
@@ -3436,9 +3455,47 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       g.add(grpD);
     }
 
+    function tentSquareDome(g, def, w, d, h) {
+      /* 사각 돔(크로스 폴 돔·원터치): 땅에서부터 가파르게 솟아 위가 둥근 초타원 돔 한 장 + 대각 X 폴 + 앞 출입문(지퍼 아치)
+         + 아래 흙막이 띠 + 짧은 앞 처마. 실물 사진의 '벽이 곧게 서다가 둥글게 넘어가는' 실루엣. */
+      var pal = tentTone(def), cloth = clothMat(pal.cloth), trim = clothMat(pal.trim || tint(pal.cloth, 0.82));
+      var hw = w / 2, hd = d / 2, P = 2.4, Q = 2.0, E = 2 / 5;
+      var S = function (a, r) {
+        var c = Math.cos(a), s = Math.sin(a);
+        var x = Math.sign(c) * Math.pow(Math.abs(c), E) * hw * r, z = Math.sign(s) * Math.pow(Math.abs(s), E) * hd * r;
+        return [x, h * Math.pow(Math.max(0, 1 - Math.pow(r, P)), 1 / Q), z];
+      };
+      groundsheet(g, w, d, Math.min(w, d) * 0.15);
+      g.add(surfMesh(function (u, v) { return S(u * Math.PI * 2, 1 - v); }, 0, 1, 0, 1, 64, 18, [4, 2], cloth));
+      g.add(surfMesh(function (u, v) { var p = S(u * Math.PI * 2, 1 - v); return [p[0] * 0.97, p[1] * 0.96, p[2] * 0.97]; }, 0, 1, 0, 1, 40, 10, [2, 2], MAT.inner));
+      // 아래 흙막이 띠(짙은 트림)
+      g.add(surfMesh(function (u, v) { var p = S(u * Math.PI * 2, 1), q = S(u * Math.PI * 2, 0.985); return [p[0] * 1.004, v * h * 0.06, p[2] * 1.004]; }, 0, 1, 0, 1, 64, 1, [4, 1], trim));
+      // 대각 X 폴(표면 위 슬리브) — 네 모서리(45°)에서 꼭대기를 지나 반대 모서리로
+      [Math.PI / 4, Math.PI * 3 / 4].forEach(function (a0) {
+        var pts = [];
+        for (var i = 0; i <= 24; i++) { var t = -1 + 2 * i / 24, a = t < 0 ? a0 + Math.PI : a0, r = Math.abs(t), p = S(a, Math.max(r, 0.001)); pts.push([p[0] * 1.01, p[1] + 0.012, p[2] * 1.01]); }
+        g.add(tube(pts, 0.011, clothMat(tint(pal.cloth, 0.8)), 48, 6));
+      });
+      // 앞(+z) 출입문: 문 판(조금 짙은 원단) + 지퍼 아치
+      var door = clothMat(tint(pal.cloth, 0.86)), dw = 0.42;
+      g.add(surfMesh(function (u, v) { var a = Math.PI / 2 + (u - 0.5) * dw * 2, r = 1 - v * 0.62, p = S(a, r); return [p[0] * 1.004, p[1], p[2] * 1.004 + 0.004]; }, 0, 1, 0, 1, 12, 10, [1, 1], door));
+      var zip = [];
+      for (var k = 0; k <= 16; k++) { var tt = k / 16, ang = Math.PI / 2 + (tt - 0.5) * dw * 2, rr = 1 - 0.62 * Math.sin(Math.PI * tt), pz = S(ang, rr); zip.push([pz[0] * 1.008, pz[1] + 0.004, pz[2] * 1.008 + 0.006]); }
+      g.add(tube(zip, 0.006, MAT.blackSoft, 32, 4));
+      // 짧은 앞 처마(브림) — 문 위로 살짝 내민 차양
+      var top = S(Math.PI / 2, 0.42);
+      g.add(surfMesh(function (u, v) { var x = (u - 0.5) * w * 0.5; return [x, top[1] - v * h * 0.08 - Math.abs(u - 0.5) * 0.05, top[2] + v * Math.min(0.35, d * 0.14)]; }, 0, 1, 0, 1, 8, 3, [1, 1], cloth));
+      // 옆 창(메쉬) 양쪽
+      [-1, 1].forEach(function (sx) {
+        g.add(surfMesh(function (u, v) { var a = (sx > 0 ? 0 : Math.PI) + (u - 0.5) * 0.5, r = 0.95 - v * 0.3, p = S(a, r); return [p[0] * 1.006, p[1], p[2] * 1.006]; }, 0, 1, 0, 1, 6, 4, [1, 1], MAT.mesh));
+      });
+      // 모서리 팩다운 가이라인
+      guys(g, [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(function (c) { var p = S(Math.atan2(c[1], c[0]), 0.62); return [[p[0], p[1], p[2]], [c[0] * hw * 1.3, 0.01, c[1] * hd * 1.3]]; }));
+    }
     function tentDomeSquare(g, def, w, d, h) {
       var pal = tentTone(def), cloth = clothMat(pal.cloth), trim = clothMat(tint(pal.cloth, 0.86));
       var isOak = /오크돔/.test(def.name || '');
+      if (!isOak) { tentSquareDome(g, def, w, d, h); return; }
       var rx = w / 2, wallH = h * (isOak ? 0.44 : 0.56), rise = h - wallH;
       var ov = isOak ? Math.min((def.eave || 60) / 100 * 0.7, 0.5) : 0;   // 오크돔: 지붕이 앞으로 길게 나온 아치 후드
       var RL = d + ov, zc = ov / 2;
@@ -5584,6 +5641,12 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       }
       if (def.brand === '스노우피크' && /^도크돔/.test(def.name || '')) { tentSPDome(g, def, w, d, h, { both: true, vest: 0.55 }); blob(g, w, d); return; }
       var kd = (window.simTentKind || simTentKind)(def), k = kd.k;
+      /* 에어텐트 기본형(air_box)은 둥근 유르트가 아니라 실물처럼 굵은 에어빔 아치 + 곧은 벽 + 큰 창의 에어 캐빈으로 */
+      if (k === 'air_box' && def.cloth) {
+        var ao = { t: 'aircab', air: true, c: def.cloth, c2: def.cloth2 || def.cloth, win: 2, eave: 0.72 };
+        tentFam(g, def, w, d, h, ao);
+        blob(g, w, d); return;
+      }
       if (k === 'poly') { tentPoly(g, def, w, d, h, kd.n || def.sides || 6, def.wall); }
       else if (k === 'dome_square' || k === 'dome_std' || k === 'popup') { tentDomeSquare(g, def, w, d, h); }
       else if (k === 'dome_tapered') { tentTapered(g, def, w, d, h); }
@@ -6300,6 +6363,26 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       if (TABLE_SPEC[def.key]) { buildTableSpec(g, def, w, d, h, TABLE_SPEC[def.key]); return; }
       var shape = def.shape, topT = 0.024, y = h - topT;
       if (def.cat === 'stand' && buildStandModel(g, def, w, d, h)) { blob(g, w, d); return; }
+      if (shape === 'stand' && /메시|메쉬|mesh|랙|rack|우드|wood/i.test(def.name || '')) {
+        /* 필드랙·메시 스태킹 테이블(캠핑문 등): 가는 와이어 프레임 + 메시(또는 우드) 상판 + 양 끝 U자 접이 다리 */
+        var nm = def.name || '', stn = /스텐|stainless/i.test(nm) || /fd22/.test(def.key || ''), woodTop = /우드|wood/i.test(nm) && !/메시|메쉬|mesh/i.test(nm);
+        var fr = stn ? MAT.steel : (MAT.frameBlack || (MAT.frameBlack = new T3.MeshStandardMaterial({ color: 0x1f2022, metalness: 0.5, roughness: 0.45 })));
+        var yT = h - 0.006, hw = w / 2 - 0.005, hd = d / 2 - 0.005;
+        [[-hw, -hd, hw, -hd], [-hw, hd, hw, hd], [-hw, -hd, -hw, hd], [hw, -hd, hw, hd]].forEach(function (q) { g.add(rod([q[0], yT, q[1]], [q[2], yT, q[3]], 0.005, fr)); });
+        if (woodTop) {
+          var nP = Math.max(3, Math.round(d / 0.09));
+          for (var pi = 0; pi < nP; pi++) { g.add(at(bx(w - 0.03, 0.012, (d - 0.02) / nP - 0.004, MAT.wood), 0, yT + 0.002, -hd + 0.01 + (d - 0.02) * (pi + 0.5) / nP)); }
+        } else {
+          var stp = 0.022, nx = Math.round(w / stp), nz = Math.round(d / stp);
+          for (var ix = 1; ix < nx; ix++) { var xx = -hw + 2 * hw * ix / nx; g.add(rod([xx, yT - 0.002, -hd], [xx, yT - 0.002, hd], 0.0014, fr)); }
+          for (var iz = 1; iz < nz; iz++) { var zz = -hd + 2 * hd * iz / nz; g.add(rod([-hw, yT, zz], [hw, yT, zz], 0.0014, fr)); }
+        }
+        [-1, 1].forEach(function (sx) {
+          edgeTube(g, [[sx * (hw - 0.02), yT - 0.004, -hd + 0.01], [sx * (hw - 0.005), 0.004, -hd + 0.02], [sx * (hw - 0.005), 0.004, hd - 0.02], [sx * (hw - 0.02), yT - 0.004, hd - 0.01]], 0.004, fr, false);
+        });
+        blob(g, w, d);
+        return;
+      }
       if (shape === 'stand') {
         // 난로 받침 테이블 — 스틸 상판 + 다리 4
         g.add(at(bx(w, 0.018, d, MAT.steelDim), 0, h - 0.009, 0));
@@ -7166,7 +7249,8 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       if (c.pocket) { var pp = F(0.5, 0.02); softPad(g, w * 0.7, 0.1, 0.04, fab, 0, pp[1] - 0.1, pp[2] + 0.01, 0.015); }
       var lab = F(0.5, 0.9); g.add(at(bx(0.04, 0.012, 0.003, c.light ? MAT.blackSoft : MAT.ivoryDark), lab[0], lab[1], lab[2] + 0.01));   // 작은 무지 라벨
       // 프레임
-      var hubY = tall ? seatH * 0.55 : seatH * 0.42, hf = [0, hubY, d * 0.08], hr = [0, hubY, -d * 0.1];
+      /* 실물처럼 앞·뒤 허브를 떼어 놓는다(앞 허브=앞다리+시트 앞 폴, 뒤 허브=뒷다리+등받이 폴, 가운데 폴로 연결) */
+      var hubY = tall ? seatH * 0.5 : seatH * 0.36, hf = [0, hubY, d * 0.19], hr = [0, hubY * 1.06, -d * 0.17];
       if (c.swivel) {
         hubY = seatH * 0.72; hf = [0, hubY, d * 0.06]; hr = [0, hubY, -d * 0.08];
         g.add(at(cy(0.05, 0.05, 0.035, 20, fr), 0, hubY - 0.05, 0));
@@ -7584,41 +7668,53 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
           g.add(at(bx(0.02, legH, 0.02, MAT.steelDark), sgn[0] * (w / 2 - 0.032), legH / 2, sgn[1] * (d / 2 - 0.032)));
         });
       }
-      // 화실 몸체 — 5면 상자
+      // 화실 몸체 — 뒤·위·아래 판 + 유리 구멍이 뚫린 앞문·옆판(창 테두리가 생기고 안이 들여다보인다)
       var bt = 0.022;
-      g.add(at(bx(bhw, bh, bt, bodyM), 0, cy0, -bhd / 2 + bt / 2));
-      [-1, 1].forEach(function (sd) { g.add(at(bx(bt, bh, bhd, bodyM), sd * (bhw / 2 - bt / 2), cy0, 0)); });
+      var gy = legH + bh * 0.45;
+      var bigG = SP.glass === 'big' || SP.glass === 'three' || SP.glass === 'four';
+      var gw = bhw * (bigG ? 0.8 : (SP.glass === 'side' ? 0.34 : 0.66)), gh = bh * (bigG ? 0.62 : 0.5);
+      var gx = SP.glass === 'side' ? -bhw * 0.22 : 0;
+      var sideGlass = { '1': SP.glass === 'side' || triple, '-1': triple };
+      var sgw = bhd * 0.74;
       g.add(at(bx(bhw, bt, bhd, bodyM), 0, legH + bh - bt / 2, 0));
       g.add(at(bx(bhw, bt, bhd, bodyM), 0, legH + bt / 2, 0));
-      g.add(at(bx(bhw - bt * 2, bh - bt * 2, 0.008, MAT.dark), 0, cy0, -bhd / 2 + bt + 0.004));
-      // 장작 + 불꽃 (안쪽)
-      var gy = legH + bh * 0.42, ghh = bh * 0.55;
-      [[-0.028, 0.02], [0.022, 0.017]].forEach(function (lg) {
-        var log = cy(lg[1], lg[1], bhw * 0.68, 10, MAT.wood);
-        log.rotation.z = Math.PI / 2;
-        log.position.set(0, gy - ghh * 0.3 + lg[0] * 0.6, 0);
+      var front = holedPanel(bhw, bh, [[gx, gy - cy0, gw / 2, gh / 2]], bt, bodyM); front.position.set(0, cy0, bhd / 2 - bt / 2); g.add(front);
+      var back = SP.glass === 'four' ? holedPanel(bhw, bh, [[0, gy - cy0, gw / 2, gh / 2]], bt, bodyM) : bx(bhw, bh, bt, bodyM);
+      back.position.set(0, cy0, -bhd / 2 + bt / 2); g.add(back);
+      [-1, 1].forEach(function (sd) {
+        var sp0 = sideGlass[String(sd)] ? holedPanel(bhd - bt * 2, bh, [[0, gy - cy0, sgw / 2, gh / 2]], bt, bodyM) : bx(bt, bh, bhd - bt * 2, bodyM);
+        if (sideGlass[String(sd)]) { sp0.rotation.y = Math.PI / 2; }
+        sp0.position.set(sd * (bhw / 2 - bt / 2), cy0, 0); g.add(sp0);
+      });
+      // 그을린 화실 안쪽(뒷벽·바닥·천장, 유리 없는 옆벽)
+      var soot = MAT.soot || (MAT.soot = new T3.MeshStandardMaterial({ color: 0x15130f, roughness: 0.95, metalness: 0.1, side: T3.DoubleSide }));
+      if (SP.glass !== 'four') { g.add(at(bx(bhw - bt * 2, bh - bt * 2, 0.004, soot), 0, cy0, -bhd / 2 + bt + 0.003)); }
+      g.add(at(bx(bhw - bt * 2, 0.004, bhd - bt * 2, soot), 0, legH + bt + 0.002, 0));
+      g.add(at(bx(bhw - bt * 2, 0.004, bhd - bt * 2, soot), 0, legH + bh - bt - 0.002, 0));
+      [-1, 1].forEach(function (sd) { if (!sideGlass[String(sd)]) { g.add(at(bx(0.004, bh - bt * 2, bhd - bt * 2, soot), sd * (bhw / 2 - bt - 0.003), cy0, 0)); } });
+      // 화실 바닥의 장작 + 불꽃
+      var floorY = legH + bt + 0.004, lr = Math.max(0.014, Math.min(0.03, bh * 0.05));
+      [[-0.03, 0], [0.03, 0], [0, 1]].forEach(function (lg, k) {
+        var log = cy(lr, lr * 0.92, bhw * 0.62, 9, k === 2 ? (MAT.charLog || MAT.wood) : MAT.wood);
+        log.rotation.z = Math.PI / 2; log.rotation.y = k === 2 ? 0.25 : 0;
+        log.position.set(0, floorY + lr + lg[1] * lr * 1.6, lg[0] * Math.min(1, bhd / 0.3));
         g.add(log);
       });
-      fireAt(g, 0, gy - ghh * 0.48, bhd * 0.08, bhw * 0.72, ghh * 1.05, 1.4);
+      fireAt(g, 0, floorY + 0.004, 0, Math.min(bhw * 0.8, bhd * 0.9), bh * 0.68, 1.4);
       FLAMES.push(MAT.flame);
-      // 유리면 — 트리플은 3면(앞·좌·우), 쿼드는 4면
-      var gw = bhw * (SP.glass === 'big' || SP.glass === 'three' || SP.glass === 'four' ? 0.86 : (SP.glass === 'side' ? 0.3 : 0.74)), gh = bh * (SP.glass === 'big' || SP.glass === 'three' || SP.glass === 'four' ? 0.66 : 0.5);
+      // 내열유리 — 문 구멍 바로 안쪽
       var glassM = MAT.glass;
-      var glassFace = function (x, z, rotY) {
-        var gl = new T3.Mesh(new T3.PlaneGeometry(rotY ? bhd * 0.8 : gw, gh), glassM);
-        gl.position.set(x, gy, z);
-        if (rotY) { gl.rotation.y = rotY; }
-        g.add(gl);
-        // 내열유리 테두리
-        var fr2 = rotY ? bhd * 0.8 : gw;
-        if (!rotY) {
-          [1, -1].forEach(function (sd) { g.add(at(bx(fr2 + 0.02, 0.008, 0.01, MAT.steelDim), x, gy + sd * (gh / 2 + 0.006), z + 0.004)); });
-        }
-      };
-      glassFace(SP.glass === 'side' ? -bhw * 0.25 : 0, bhd / 2 - 0.002, 0);
-      if (SP.glass === 'side') { glassFace(bhw / 2 - 0.002, 0, Math.PI / 2); }
-      if (triple) { glassFace(bhw / 2 - 0.002, 0, Math.PI / 2); glassFace(-bhw / 2 + 0.002, 0, -Math.PI / 2); }
-      if (SP.glass === 'four') { var gb = new T3.Mesh(new T3.PlaneGeometry(gw, gh), glassM); gb.position.set(0, gy, -bhd / 2 - 0.003); gb.rotation.y = Math.PI; g.add(gb); }
+      var gF = new T3.Mesh(new T3.PlaneGeometry(gw, gh), glassM); gF.position.set(gx, gy, bhd / 2 - bt * 0.6); g.add(gF);
+      [-1, 1].forEach(function (sd) {
+        if (!sideGlass[String(sd)]) { return; }
+        var gS = new T3.Mesh(new T3.PlaneGeometry(sgw, gh), glassM); gS.rotation.y = sd * Math.PI / 2; gS.position.set(sd * (bhw / 2 - bt * 0.6), gy, 0); g.add(gS);
+      });
+      if (SP.glass === 'four') { var gb = new T3.Mesh(new T3.PlaneGeometry(gw, gh), glassM); gb.position.set(0, gy, -bhd / 2 + bt * 0.6); gb.rotation.y = Math.PI; g.add(gb); }
+      // 문 테두리(살짝 튀어나온 프레임) + 경첩
+      var frm = MAT.steelDim;
+      [[0, gh / 2 + 0.012, gw + 0.036, 0.012], [0, -gh / 2 - 0.012, gw + 0.036, 0.012]].forEach(function (q) { g.add(at(bx(q[2], q[3], 0.008, frm), gx + q[0], gy + q[1], bhd / 2 + 0.004)); });
+      [-1, 1].forEach(function (sd) { g.add(at(bx(0.012, gh + 0.036, 0.008, frm), gx + sd * (gw / 2 + 0.012), gy, bhd / 2 + 0.004)); });
+      [-0.3, 0.3].forEach(function (fy) { g.add(at(cy(0.006, 0.006, 0.03, 8, MAT.steelDark), gx - gw / 2 - 0.022, gy + gh * fy, bhd / 2 + 0.008)); });
       if (SP.band) { g.add(at(bx(bhw * 1.01, bh * 0.16, 0.006, MAT.blackSoft), 0, legH + bh * 0.1, bhd / 2 + 0.004)); }
       if (SP.grille) { for (var gi2 = 0; gi2 < 5; gi2++) { g.add(at(bx(bhw * 0.95, 0.006, 0.006, MAT.steel), 0, legH + 0.015 + gi2 * 0.012, bhd / 2 + 0.006)); } }
       if (SP.racks) {                                                           // 양옆 접이식 와이어 선반
@@ -7629,8 +7725,8 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         });
       }
       // 도어 손잡이
-      g.add(at(bx(0.02, 0.02, 0.05, MAT.steel), gw / 2 + 0.05, gy, bhd / 2 + 0.02));
-      g.add(at(bx(0.012, gh + 0.03, 0.012, MAT.steelDim), gw / 2 + 0.008, gy, bhd / 2 + 0.006));
+      g.add(at(bx(0.016, 0.016, 0.04, MAT.steel), gx + gw / 2 + 0.045, gy, bhd / 2 + 0.024));
+      g.add(at(bx(0.05, 0.012, 0.012, MAT.black), gx + gw / 2 + 0.045, gy, bhd / 2 + 0.046));
       // 상판(플랫 스토브 탑) + 레일
       g.add(at(bx(bhw * 1.03, 0.016, bhd * 1.03, SP.col && SP.col !== 'black' ? bodyM : MAT.black), 0, topY - 0.008, 0));
       g.add(at(bx(bhw * 0.98, 0.012, 0.014, MAT.steelDim), 0, topY - 0.024, bhd / 2 - 0.007));
@@ -7639,6 +7735,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       });
       // 측면 공기 홀
       [-1, 1].forEach(function (sd) {
+        if (sideGlass[String(sd)]) { return; }
         for (var i = 0; i < 4; i++) {
           g.add(at(bx(0.006, 0.028, bh * 0.08, MAT.black), sd * (bhw / 2 + 0.001), legH + bh * (0.28 + i * 0.13), -bhd * 0.18));
         }
@@ -7657,91 +7754,94 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
 
 /* ================================================================ BEDS */
     function buildCot(g, def, w, d, h) {
-      /* 야전침대 — 알루미늄 프레임 + 팽팽한 캔버스 베드 + 다리
-         X/H자 접이 다리 + 텐션 레버 + 박음질 라인 */
-      var topH = Math.max(h, 0.1), fr = 0.026;
-      var cloth = clothMat(def.col || '#6F7666');                     // 예시 사진에서 뽑은 원단 색
-      // 상단 프레임
-      [1, -1].forEach(function (sd) {
-        g.add(at(bx(w, 0.045, fr, MAT.alu), 0, topH - 0.022, sd * (d / 2 - fr / 2)));
-      });
-      [1, -1].forEach(function (sd) {
-        g.add(at(bx(fr, 0.045, d - fr, MAT.alu), sd * (w / 2 - fr / 2), topH - 0.022, 0));
-      });
-      // 캔버스 베드
-      var bed = bx(w - fr * 2.2, 0.012, d - fr * 2.2, cloth);
-      bed.position.y = topH - 0.006;
-      g.add(bed);
-      // 가로 보강대 2
-      [0.3, 0.7].forEach(function (f) {
-        g.add(at(bx(w - 0.04, 0.016, 0.016, MAT.alu), 0, topH - 0.03, -d / 2 + d * f));
-      });
-      // X자 접이 다리 + 텐션 레버 + 고무발
-      [1, -1].forEach(function (sd) {
-        g.add(rod([sd * (w / 2 - 0.06), 0.02, d * 0.3], [sd * (w / 2 - 0.06), topH - 0.05, -d * 0.3], 0.012, MAT.alu));
-        g.add(rod([sd * (w / 2 - 0.06), 0.02, -d * 0.3], [sd * (w / 2 - 0.06), topH - 0.05, d * 0.3], 0.012, MAT.alu));
-        g.add(at(bx(0.012, 0.02, 0.02, MAT.steelDim), sd * (w / 2 - 0.06), 0.03, 0));
-        // 텐션 레버 (레일 끝)
-        var lev = bx(0.03, 0.016, 0.05, MAT.steelDark);
-        lev.position.set(sd * (w / 2 - 0.03), topH - 0.01, -d / 2 + 0.03);
-        g.add(lev);
-        [[1], [-1]].forEach(function (zz) {
-          g.add(at(cy(0.018, 0.02, 0.014, 10, MAT.rubber), sd * (w / 2 - 0.06), 0.007, zz[0] * d * 0.3));
+      /* 야전침대(실물 대조): 원단 슬리브에 끼운 긴 사이드 폴 2개 + 살짝 처진 베드 + 다리.
+         헬리녹스·티콧 = 낮은 활(아치)형 다리 여러 쌍, 스노우피크 하이텐션 = 높은 X자 접이 다리 */
+      var topH = Math.max(h, 0.1);
+      var cloth = clothMat(def.col || '#6F7666');
+      var low = topH < 0.22, rx = w / 2 - 0.02;
+      var sag = function (u, v) { var x = (u - 0.5) * 2 * rx, z = (v - 0.5) * d * 0.98; return [x, topH - 0.004 - Math.sin(Math.PI * u) * Math.sin(Math.PI * v) * 0.025, z]; };
+      g.add(surfMesh(sag, 0, 1, 0, 1, 10, 24, [1, 4], cloth));
+      // 사이드 폴(원단 슬리브) + 양 끝 가로대
+      [-1, 1].forEach(function (sx) { g.add(rod([sx * rx, topH, -d * 0.49], [sx * rx, topH, d * 0.49], 0.016, cloth)); });
+      [-1, 1].forEach(function (sz) { g.add(rod([-rx, topH - 0.004, sz * d * 0.49], [rx, topH - 0.004, sz * d * 0.49], 0.009, MAT.alu)); });
+      if (low) {
+        var nLeg = Math.max(3, Math.round(d / 0.6)), legM = MAT.frameBlack || (MAT.frameBlack = new T3.MeshStandardMaterial({ color: 0x1f2022, metalness: 0.5, roughness: 0.45 }));
+        for (var li = 0; li < nLeg; li++) {
+          var zl = -d * 0.44 + d * 0.88 * li / (nLeg - 1), pts = [];
+          for (var k = 0; k <= 12; k++) { var t = k / 12, a = Math.PI * t; pts.push([-rx + 2 * rx * t, topH - 0.01 - Math.sin(a) * (topH - 0.03) * 0.9, zl]); }
+          edgeTube(g, pts, 0.008, legM, false);
+          [-1, 1].forEach(function (sx) { g.add(at(cy(0.016, 0.016, 0.03, 10, MAT.blackSoft), sx * rx, topH - 0.012, zl)); });
+          g.add(at(bx(0.05, 0.012, 0.02, MAT.rubber), 0, 0.012, zl));
+        }
+      } else {
+        [-1, 1].forEach(function (sx) {
+          var xx = sx * (rx - 0.03);
+          [[-0.46, -0.2], [0.46, 0.2]].forEach(function (zz) {
+            g.add(rod([xx, 0.015, d * zz[0]], [xx, topH - 0.01, d * zz[1]], 0.011, MAT.alu));
+            g.add(rod([xx, 0.015, d * zz[1]], [xx, topH - 0.01, d * zz[0]], 0.011, MAT.alu));
+            g.add(at(cy(0.014, 0.014, 0.02, 10, MAT.steelDark).rotateZ(Math.PI / 2), xx, (topH) / 2, d * (zz[0] + zz[1]) / 2));
+          });
         });
-      });
-      // 캔버스 박음질 라인
-      [0.22, 0.78].forEach(function (f) {
-        g.add(rod([-w * 0.42, topH + 0.001, (f - 0.5) * d], [w * 0.42, topH + 0.001, (f - 0.5) * d], 0.0022, MAT.seam));
-      });
-      g.add(rod([0, topH + 0.001, -d * 0.42], [0, topH + 0.001, d * 0.42], 0.0022, MAT.seam));
+      }
       blob(g, w, d);
     }
 
     function buildAirMat(g, def, w, d, h) {
-      /* 에어매트 — 두툼한 라운드 매트리스 + 격자 퀼팅 + 밸브 */
-      var th = Math.max(h, 0.05);
-      var mat = clothMat(def.col || (/쿠디|COODY|에어박스|AIRBOX/i.test(def.brand) ? '#BCC5CF' : '#C3C6B8'));   // 예시 사진 색
+      /* 에어매트(실물 대조) — 길이는 d(z), 폭은 w(x).
+         백패킹 패드(니모 텐서·플라이어 등) = 가로 배플이 길이 방향으로 이어진 튜브형, 머미는 발쪽이 좁아진다.
+         큰 에어베드·자충매트 = 둥근 사각 매트리스 + 퀼팅 */
+      var th = Math.max(h, 0.012);
+      var mat = clothMat(def.col || (/쿠디|COODY|에어박스|AIRBOX/i.test(def.brand) ? '#BCC5CF' : '#C3C6B8'));
       var mummy = /머미|mummy/i.test(def.name || '');
-      var body;
-      if (mummy) {                                                   // 머미형: 어깨가 넓고 발쪽으로 좁아지는 사다리꼴
-        var L = w * 0.98, Wd = d * 0.98, sh = new T3.Shape(), hw0 = Wd / 2, hw1 = Wd * 0.3, rr = Math.min(Wd, L) * 0.12;
-        sh.moveTo(-L / 2 + rr, -hw1); sh.lineTo(L * 0.1, -hw0); sh.lineTo(L / 2 - rr, -hw0);
-        sh.quadraticCurveTo(L / 2, -hw0, L / 2, -hw0 + rr); sh.lineTo(L / 2, hw0 - rr); sh.quadraticCurveTo(L / 2, hw0, L / 2 - rr, hw0);
-        sh.lineTo(L * 0.1, hw0); sh.lineTo(-L / 2 + rr, hw1); sh.quadraticCurveTo(-L / 2, hw1, -L / 2, hw1 - rr); sh.lineTo(-L / 2, -hw1 + rr); sh.quadraticCurveTo(-L / 2, -hw1, -L / 2 + rr, -hw1);
-        var eg = new T3.ExtrudeGeometry(sh, { depth: th * 0.8, bevelEnabled: true, bevelThickness: th * 0.1, bevelSize: Math.min(0.012, th * 0.3), bevelSegments: 3, curveSegments: 10 });
-        body = new T3.Mesh(eg, mat); body.rotation.x = -Math.PI / 2; body.position.y = th * 0.1; body.castShadow = true; body.receiveShadow = true;
-      } else {
-        body = roundedBox(w * 0.98, th, d * 0.98, Math.min(w, d) * 0.1, mat, Math.min(0.008, th * 0.2));
-        body.position.y = 0;
+      var pad = w <= 0.8 && th <= 0.11 && th >= 0.02;
+      var halfW = function (z) {                         // z: -d/2(머리) → +d/2(발)
+        if (!mummy) { return w / 2; }
+        var t = (z + d / 2) / d;
+        return w / 2 * (t < 0.3 ? 1 : 1 - 0.36 * (t - 0.3) / 0.7);
+      };
+      if (pad) {
+        // 바닥 몸판(외곽 = 머미 테이퍼, 양 끝 둥글게)
+        var sh = new T3.Shape(), N = 24, i, pts = [];
+        for (i = 0; i <= N; i++) { var z0 = -d / 2 + d * i / N; pts.push([halfW(z0), z0]); }
+        var rEnd = w * 0.18;
+        sh.moveTo(-halfW(-d / 2) + rEnd, -d / 2);
+        sh.lineTo(halfW(-d / 2) - rEnd, -d / 2); sh.quadraticCurveTo(halfW(-d / 2), -d / 2, halfW(-d / 2), -d / 2 + rEnd);
+        for (i = 1; i < N; i++) { sh.lineTo(pts[i][0], pts[i][1]); }
+        sh.lineTo(halfW(d / 2), d / 2 - rEnd); sh.quadraticCurveTo(halfW(d / 2), d / 2, halfW(d / 2) - rEnd, d / 2);
+        sh.lineTo(-halfW(d / 2) + rEnd, d / 2); sh.quadraticCurveTo(-halfW(d / 2), d / 2, -halfW(d / 2), d / 2 - rEnd);
+        for (i = N - 1; i > 0; i--) { sh.lineTo(-pts[i][0], pts[i][1]); }
+        sh.lineTo(-halfW(-d / 2), -d / 2 + rEnd); sh.quadraticCurveTo(-halfW(-d / 2), -d / 2, -halfW(-d / 2) + rEnd, -d / 2);
+        var eg = new T3.ExtrudeGeometry(sh, { depth: th * 0.5, bevelEnabled: true, bevelThickness: th * 0.12, bevelSize: Math.min(0.01, th * 0.2), bevelSegments: 3, curveSegments: 6 });
+        eg.rotateX(Math.PI / 2); eg.translate(0, th * 0.62, 0);
+        var base = new T3.Mesh(eg, mat); base.castShadow = true; base.receiveShadow = true; g.add(base);
+        // 가로 배플 튜브(통통한 캡슐)
+        var pitch = th > 0.06 ? 0.075 : 0.06, nb = Math.max(6, Math.round((d - 0.06) / pitch)), rT = Math.min(pitch * 0.58, th * 0.42);
+        for (i = 0; i < nb; i++) {
+          var zb = -d / 2 + 0.03 + (d - 0.06) * (i + 0.5) / nb, hw = halfW(zb) - rT * 0.6;
+          var tb = cy(rT, rT, hw * 2, 14, mat); tb.rotation.z = Math.PI / 2; tb.position.set(0, th - rT, zb); tb.scale.set(1, 1, 0.92); g.add(tb);
+          [-1, 1].forEach(function (sx) { var cap = new T3.Mesh(new T3.SphereGeometry(rT, 12, 8), mat); cap.position.set(sx * hw, th - rT, zb); cap.scale.z = 0.92; cap.castShadow = true; g.add(cap); });
+        }
+        // 밸브(머리 쪽 끝)
+        g.add(at(cy(0.014, 0.014, 0.012, 12, MAT.blackSoft), halfW(-d / 2) * 0.55, th * 0.75, -d / 2 + 0.035));
+        blob(g, w, d);
+        return;
       }
+      var body = roundedBox(w * 0.98, th, d * 0.98, Math.min(w, d) * 0.1, mat, Math.min(0.008, th * 0.2));
       g.add(body);
-      // 튜브 베플 — 길이 방향 굴곡
-      var tubes = Math.max(3, Math.round(w / 0.18)), tb;
-      for (tb = 1; tb < tubes; tb++) {
-        var tx0 = -w / 2 + w * tb / tubes;
-        var tf = mummy ? Math.min(1, 0.62 + 0.38 * Math.min(1, (tx0 + w / 2) / (w * 0.6))) : 1;
-        var ridge = cy(th * 0.18, th * 0.18, d * 0.94 * tf, 10, mat);
-        ridge.rotation.x = Math.PI / 2;
-        ridge.position.set(tx0, th * 0.86, 0);
-        g.add(ridge);
+      if (th >= 0.05) {
+        // 길이 방향 I빔 굴곡(큰 에어베드)
+        var tubes = Math.max(3, Math.round(w / 0.16)), tb2;
+        for (tb2 = 1; tb2 < tubes; tb2++) {
+          var ridge = cy(th * 0.14, th * 0.14, d * 0.92, 10, mat);
+          ridge.rotation.x = Math.PI / 2; ridge.position.set(-w / 2 + w * tb2 / tubes, th * 0.9, 0); g.add(ridge);
+          g.add(at(bx(0.004, 0.003, d * 0.9, MAT.seam), -w / 2 + w * (tb2 - 0.5) / tubes, th + 0.001, 0));
+        }
       }
-      // 일체형 베개 단차 (머리 쪽)
       if (h > 0.09) {
-        var pil = roundedBox(w * 0.82, th * 0.32, d * 0.2, Math.min(w, d) * 0.08, mat, 0.006);
-        pil.position.set(0, th * 0.98, -d * 0.36);
-        g.add(pil);
+        var pil = roundedBox(w * 0.82, th * 0.18, d * 0.18, Math.min(w, d) * 0.08, mat, 0.006);
+        pil.position.set(0, th * 0.98, -d * 0.38); g.add(pil);
       }
-      // 퀼팅 홈 (가로·세로)
-      var cx0 = Math.max(2, Math.round(w / 0.24)), cy0 = Math.max(3, Math.round(d / 0.24)), i;
-      for (i = 1; i < cx0 && !mummy; i++) {
-        g.add(at(bx(0.005, 0.003, d * 0.9, MAT.seam), -w / 2 + w * i / cx0, th - 0.0015, 0));
-      }
-      for (i = 1; i < cy0 && !mummy; i++) {
-        g.add(at(bx(w * 0.9, 0.003, 0.005, MAT.seam), 0, th - 0.0015, -d / 2 + d * i / cy0));
-      }
-      // 밸브 2 (측면)
       g.add(at(cy(0.024, 0.024, 0.028, 12, MAT.blackSoft), w / 2 - 0.02, th * 0.55, d * 0.28));
-      g.add(at(cy(0.018, 0.018, 0.022, 10, MAT.blackSoft), w / 2 - 0.02, th * 0.55, -d * 0.1));
       blob(g, w, d);
     }
 
@@ -7813,24 +7913,72 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
     }
 
     /* ======================== 불꽃 — 교차한 불꽃 판 여러 장이 일렁이고, 밤에는 주변을 비춘다 */
+    function fireTongueTex() {
+      /* 불꽃 한 장: 아래 흰노랑 심 → 주황 → 붉은 가장자리, 위로 갈라지는 혀 3~4개(투명 배경) */
+      if (TEX.tongue) { return TEX.tongue; }
+      var W0 = 128, H0 = 256, c = cv(W0, H0), x = c.getContext('2d');
+      x.clearRect(0, 0, W0, H0);
+      x.globalCompositeOperation = 'lighter';
+      var lobes = [[0.5, 0.95, 0.42], [0.33, 0.7, 0.24], [0.67, 0.74, 0.26], [0.44, 0.55, 0.2], [0.6, 0.5, 0.18]];
+      lobes.forEach(function (L, k) {
+        var cx0 = W0 * L[0], top = H0 * (1 - L[1]), bw = W0 * L[2];
+        var gr = x.createLinearGradient(0, H0, 0, top);
+        gr.addColorStop(0, k ? 'rgba(255,120,30,0.55)' : 'rgba(255,170,60,0.85)');
+        gr.addColorStop(0.35, k ? 'rgba(255,96,20,0.45)' : 'rgba(255,120,24,0.75)');
+        gr.addColorStop(0.75, 'rgba(200,40,4,0.22)');
+        gr.addColorStop(1, 'rgba(120,10,0,0)');
+        x.fillStyle = gr; x.beginPath();
+        x.moveTo(cx0 - bw, H0);
+        x.bezierCurveTo(cx0 - bw * 1.05, H0 - (H0 - top) * 0.45, cx0 - bw * 0.25, top + (H0 - top) * 0.25, cx0 + bw * 0.08, top);
+        x.bezierCurveTo(cx0 + bw * 0.2, top + (H0 - top) * 0.35, cx0 + bw * 1.05, H0 - (H0 - top) * 0.4, cx0 + bw, H0);
+        x.closePath(); x.fill();
+      });
+      /* 밑동의 밝은 심 */
+      var core = x.createRadialGradient(W0 / 2, H0 * 0.93, 2, W0 / 2, H0 * 0.86, W0 * 0.42);
+      core.addColorStop(0, 'rgba(255,250,215,0.95)'); core.addColorStop(0.45, 'rgba(255,214,120,0.6)'); core.addColorStop(1, 'rgba(255,150,40,0)');
+      x.fillStyle = core; x.fillRect(0, H0 * 0.45, W0, H0 * 0.55);
+      /* 바닥 가장자리를 부드럽게 지운다 */
+      x.globalCompositeOperation = 'destination-out';
+      var fade = x.createLinearGradient(0, H0, 0, H0 * 0.9); fade.addColorStop(0, 'rgba(0,0,0,0.9)'); fade.addColorStop(1, 'rgba(0,0,0,0)');
+      x.fillStyle = fade; x.fillRect(0, H0 * 0.9, W0, H0 * 0.1);
+      TEX.tongue = tex(c, 1, 1);
+      return TEX.tongue;
+    }
+    function emberTex() {
+      /* 숯불 바닥: 검은 숯 덩이 사이로 주황·노랑 불씨(가장자리는 투명) */
+      if (TEX.ember) { return TEX.ember; }
+      var S = 128, c = cv(S, S), x = c.getContext('2d');
+      x.clearRect(0, 0, S, S);
+      for (var i = 0; i < 70; i++) {
+        var a = Math.random() * 6.283, r = Math.sqrt(Math.random()) * S * 0.42, px = S / 2 + Math.cos(a) * r, py = S / 2 + Math.sin(a) * r, s = 4 + Math.random() * 10;
+        var hot = Math.random() < 0.55, rg = x.createRadialGradient(px, py, 0, px, py, s);
+        rg.addColorStop(0, hot ? 'rgba(255,190,80,1)' : 'rgba(60,24,10,1)');
+        rg.addColorStop(0.55, hot ? 'rgba(235,70,10,0.95)' : 'rgba(25,14,10,0.95)');
+        rg.addColorStop(1, 'rgba(20,10,6,0)');
+        x.fillStyle = rg; x.beginPath(); x.arc(px, py, s, 0, 6.283); x.fill();
+      }
+      TEX.ember = tex(c, 1, 1);
+      return TEX.ember;
+    }
     function fireAt(g, x, y, z, fw, fh, power) {
-      /* 장작불: 바깥 주황·안쪽 노랑 원뿔 불꽃 여러 개(가산 혼합, 어느 각도에서도 보임) + 불씨 + 불빛 */
-      if (!MAT.fireO) {
-        MAT.fireO = new T3.MeshBasicMaterial({ color: 0xff5a14, transparent: true, opacity: 0.78, blending: T3.AdditiveBlending, depthWrite: false, side: T3.DoubleSide });
-        MAT.fireI = new T3.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.9, blending: T3.AdditiveBlending, depthWrite: false, side: T3.DoubleSide });
+      /* 장작불: 십자로 세운 불꽃 판(가산 혼합 텍스처, 어느 각도에서도 불 모양) 여러 장 + 숯불 바닥 + 불빛 */
+      if (!MAT.fireS) {
+        MAT.fireS = new T3.MeshBasicMaterial({ map: fireTongueTex(), color: 0xffffff, transparent: true, blending: T3.AdditiveBlending, depthWrite: false, side: T3.DoubleSide, toneMapped: false });
+        MAT.ember = new T3.MeshStandardMaterial({ map: emberTex(), emissive: 0xff5a10, emissiveMap: emberTex(), emissiveIntensity: 1.4, transparent: true, depthWrite: false, roughness: 1, metalness: 0 });
       }
       var grp2 = new T3.Group(); grp2.position.set(x, y, z);
-      var tongues = [[0, 0, 1, 1], [0.32, 0.2, 0.7, 0.8], [-0.3, -0.15, 0.75, 0.75], [0.12, -0.3, 0.6, 0.7], [-0.15, 0.3, 0.62, 0.65]];
+      var tongues = [[0, 0, 1, 1], [0.3, 0.18, 0.72, 0.8], [-0.28, -0.14, 0.78, 0.78], [0.1, -0.3, 0.6, 0.66], [-0.14, 0.28, 0.64, 0.66]];
       tongues.forEach(function (tq, k) {
-        var r = fw * 0.3 * tq[3], hh = fh * tq[2];
-        var outer = new T3.Mesh(new T3.ConeGeometry(r, hh, 10, 1, true), MAT.fireO);
-        var inner = new T3.Mesh(new T3.ConeGeometry(r * 0.55, hh * 0.62, 8, 1, true), MAT.fireI);
+        var r = fw * 0.34 * tq[3], hh = fh * tq[2];
         var tg = new T3.Group(); tg.position.set(tq[0] * fw * 0.5, 0, tq[1] * fw * 0.5);
-        outer.position.y = hh / 2; inner.position.y = hh * 0.31; tg.add(outer); tg.add(inner);
+        [0, 1, 2].forEach(function (pi) {
+          var pl0 = new T3.Mesh(new T3.PlaneGeometry(r * 2, hh), MAT.fireS);
+          pl0.position.y = hh / 2; pl0.rotation.y = pi * Math.PI / 3 + k * 0.4; pl0.renderOrder = 5; tg.add(pl0);
+        });
         tg.userData.ph = Math.random() * 6.28 + k; tg.userData.base = 0; tg.renderOrder = 5;
         grp2.add(tg); FLAME_MESH.push(tg);
       });
-      var core = new T3.Mesh(new T3.SphereGeometry(fw * 0.32, 12, 8), MAT.glow); core.scale.y = 0.3; core.position.y = 0.005; grp2.add(core);
+      var bed = new T3.Mesh(new T3.CircleGeometry(fw * 0.42, 20), MAT.ember); bed.rotation.x = -Math.PI / 2; bed.position.y = 0.004; bed.renderOrder = 4; grp2.add(bed);
       var pl = new T3.PointLight(0xff8a2a, NIGHT ? power : 0, 6, 1.7); pl.position.y = fh * 0.6; pl.userData.power = power; pl.userData.fire = 1;
       grp2.add(pl);
       g.add(grp2);
@@ -7847,15 +7995,19 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
     }
     function buildFirePit(g, def, w, d, h) {
       /* 화로대: 다리 위 화로판(사각 트레이 / 원형 볼 / 큐브) + 그릴망(그릴형) + 장작불 */
-      var st0 = MAT.steelDark, st1 = MAT.steel, pit = def.pit || 'grill';
+      /* 화로판은 밝은 스테인리스(실물 사진처럼 광택), 블랙 도장 모델만 검정 */
+      if (!MAT.pitSteel) { MAT.pitSteel = new T3.MeshStandardMaterial({ color: 0xe2e6e8, metalness: 0.62, roughness: 0.3, side: T3.DoubleSide }); }
+      var st0 = def.tone === 'black' ? (MAT.blackSoft || MAT.steelDark) : MAT.pitSteel, st1 = MAT.steel, pit = def.pit || 'grill';
       if (pit === 'pyr') {
         /* 역피라미드(스노우피크 화로대형): 위가 넓은 사각 깔때기 + 아래 꼭짓점 + 사각 프레임 다리 */
         var ytp = h * 0.97, yap = h * 0.28, hw = w / 2 * 0.98, hd = d / 2 * 0.98;
         var C = [[hw, hd], [-hw, hd], [-hw, -hd], [hw, -hd]];
         for (var fi = 0; fi < 4; fi++) {
-          (function (a, b) { g.add(surfMesh(function (u, v) { var x = a[0] + (b[0] - a[0]) * u, z = a[1] + (b[1] - a[1]) * u; return [x * (1 - v), ytp + (yap - ytp) * v, z * (1 - v)]; }, 0, 1, 0, 1, 4, 4, [1, 1], st1)); })(C[fi], C[(fi + 1) % 4]);
+          (function (a, b) { g.add(surfMesh(function (u, v) { var x = a[0] + (b[0] - a[0]) * u, z = a[1] + (b[1] - a[1]) * u; return [x * (1 - v), ytp + (yap - ytp) * v, z * (1 - v)]; }, 0, 1, 0, 1, 4, 4, [1, 1], st0)); })(C[fi], C[(fi + 1) % 4]);
         }
-        C.forEach(function (c) { g.add(rod([c[0] * 0.75, 0, c[1] * 0.75], [c[0] * 0.3, yap + (ytp - yap) * 0.3, c[1] * 0.3], 0.008, st0)); });
+        C.forEach(function (c) { g.add(rod([c[0] * 0.75, 0, c[1] * 0.75], [c[0] * 0.3, yap + (ytp - yap) * 0.3, c[1] * 0.3], 0.008, st1)); });
+        /* 위 테두리 접은 단 + 화로판 공기 구멍 */
+        for (var ri = 0; ri < 4; ri++) { var ca = C[ri], cb = C[(ri + 1) % 4]; g.add(rod([ca[0], ytp, ca[1]], [cb[0], ytp, cb[1]], 0.005, st1)); }
         g.add(at(bx(w * 0.7, 0.006, d * 0.7, st0), 0, 0.003, 0));
         logsAt(g, 0, yap + (ytp - yap) * 0.32, 0, Math.min(w, d) * 0.45, 4);
         fireAt(g, 0, yap + (ytp - yap) * 0.36, 0, Math.min(w, d) * 0.42, Math.min(0.55, Math.max(0.24, Math.min(w, d) * 0.75)), 1.8);
@@ -7863,10 +8015,11 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       }
       if (pit === 'flat') {
         /* 판형(피코그릴·벨몬트·DOD 히코탄): 얇고 살짝 오목한 화로판 + X자·사각 프레임 */
-        var yf = Math.max(0.05, h * 0.62), sh = new T3.Mesh(new T3.PlaneGeometry(w * 0.9, d * 0.9, 8, 8), st1);
+        var yf = Math.max(0.05, h * 0.62), sh = new T3.Mesh(new T3.PlaneGeometry(w * 0.9, d * 0.9, 8, 8), st0);
         sh.rotation.x = -Math.PI / 2; sh.position.y = yf;
         var pa = sh.geometry.attributes.position; for (var vi = 0; vi < pa.count; vi++) { var px = pa.getX(vi) / (w * 0.45), pz = pa.getY(vi) / (d * 0.45); pa.setZ(vi, -0.04 * Math.max(0, 1 - px * px) * Math.max(0, 1 - pz * pz)); } sh.geometry.computeVertexNormals(); sh.material.side = T3.DoubleSide; g.add(sh);
-        [-1, 1].forEach(function (sx) { g.add(rod([sx * w * 0.42, 0, -d * 0.42], [-sx * w * 0.38, yf - 0.01, d * 0.38], 0.007, st0)); g.add(rod([sx * w * 0.42, 0, d * 0.42], [-sx * w * 0.38, yf - 0.01, -d * 0.38], 0.007, st0)); });
+        [-1, 1].forEach(function (sx) { g.add(rod([sx * w * 0.42, 0, -d * 0.42], [-sx * w * 0.38, yf - 0.01, d * 0.38], 0.007, st1)); g.add(rod([sx * w * 0.42, 0, d * 0.42], [-sx * w * 0.38, yf - 0.01, -d * 0.38], 0.007, st1)); });
+        [-1, 1].forEach(function (sz) { g.add(rod([-w * 0.45, yf + 0.004, sz * d * 0.45], [w * 0.45, yf + 0.004, sz * d * 0.45], 0.005, st1)); });
         logsAt(g, 0, yf - 0.02, 0, Math.min(w, d) * 0.55, 4);
         fireAt(g, 0, yf - 0.01, 0, Math.min(w, d) * 0.45, Math.min(0.5, Math.max(0.22, Math.min(w, d) * 0.7)), 1.8);
         blob(g, w, d); return;
@@ -7874,10 +8027,11 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       if (pit === 'cyl') {
         /* 원통 2차연소(솔로스토브·DOD 시에라): 이중벽 원통 + 위 테두리 공기구멍 + (키트) 받침 */
         var Rc = Math.min(w, d) / 2 * 0.98, yb0 = h > 0.3 ? h * 0.12 : 0, hc = h - yb0;
-        var shell = new T3.Mesh(new T3.CylinderGeometry(Rc, Rc * 0.98, hc, 36, 1, true), st1); shell.material.side = T3.DoubleSide; shell.position.y = yb0 + hc / 2; g.add(shell);
+        var shell = new T3.Mesh(new T3.CylinderGeometry(Rc, Rc * 0.98, hc, 36, 1, true), st0); shell.position.y = yb0 + hc / 2; g.add(shell);
         g.add(at(cy(Rc, Rc, 0.006, 36, st0), 0, yb0 + 0.003, 0));
         var rim = new T3.Mesh(new T3.TorusGeometry(Rc * 0.95, Rc * 0.05, 6, 36), st1); rim.rotation.x = Math.PI / 2; rim.position.y = yb0 + hc; g.add(rim);
         for (var hk = 0; hk < 24; hk++) { var ah = hk * Math.PI * 2 / 24; g.add(at(cy(0.006, 0.006, 0.004, 6, MAT.blackSoft).rotateZ(Math.PI / 2).rotateY(-ah), Math.cos(ah) * Rc * 0.9, yb0 + hc * 0.92, Math.sin(ah) * Rc * 0.9)); }
+        for (var hb = 0; hb < 30; hb++) { var ab = hb * Math.PI * 2 / 30; g.add(at(cy(0.007, 0.007, 0.004, 8, MAT.blackSoft).rotateZ(Math.PI / 2).rotateY(-ab), Math.cos(ab) * Rc * 1.0, yb0 + hc * 0.07, Math.sin(ab) * Rc * 1.0)); }
         if (yb0) { [0, 1, 2].forEach(function (k) { var a = k * 2.094; g.add(rod([Math.cos(a) * Rc * 0.8, 0, Math.sin(a) * Rc * 0.8], [Math.cos(a) * Rc * 0.7, yb0, Math.sin(a) * Rc * 0.7], 0.008, st0)); }); }
         logsAt(g, 0, yb0 + hc * 0.55, 0, Rc * 1.2, 4);
         fireAt(g, 0, yb0 + hc * 0.6, 0, Rc * 1.0, Math.min(0.6, Math.max(0.2, Rc * 1.4)), 1.8);
@@ -7938,23 +8092,44 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         /* 가운데 개구부는 화로대를 따로 놓는 자리라 비워 둔다 */
         blob(g, w, d); return;
       }
-      var yb = h * (pit === 'box' ? 0.25 : 0.42), yt = h * (pit === 'box' ? 0.95 : 0.82), tw = w * 0.92, td = d * 0.92;
-      /* 블랙 도장 모델(카고컨테이너·카즈미)은 검정 판재로 */
-      var bm = def.tone === 'black' ? (MAT.blackSoft || st0) : st0;
+      var yb = h * (pit === 'box' ? 0.25 : (pit === 'round' ? 0.5 : 0.42)), yt = h * (pit === 'box' ? 0.95 : (pit === 'round' ? 0.97 : 0.84)), tw = w * 0.92, td = d * 0.92;
+      var bm = st0;
       if (pit === 'round') {
-        var R = Math.min(w, d) / 2 * 0.9;
-        var bowl = new T3.Mesh(new T3.CylinderGeometry(R, R * 0.55, yt - yb, 28, 1, true), bm); bowl.material.side = T3.DoubleSide; bowl.position.y = (yb + yt) / 2; g.add(bowl);
-        g.add(at(cy(R * 0.55, R * 0.55, 0.006, 24, bm), 0, yb, 0));
-        [0, 1, 2].forEach(function (k) { var a = k * 2.094 + 0.5; g.add(rod([Math.cos(a) * R * 0.95, 0, Math.sin(a) * R * 0.95], [Math.cos(a) * R * 0.5, yb + 0.01, Math.sin(a) * R * 0.5], 0.01, st1)); });
-      } else {
-        g.add(at(bx(tw * 0.92, 0.006, td * 0.92, bm), 0, yb, 0));
-        [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (s0) {
-          var wall = s0[0] ? bx(0.006, yt - yb, td * 0.92, bm) : bx(tw * 0.92, yt - yb, 0.006, bm);
-          wall.position.set(s0[0] * tw * 0.46, (yb + yt) / 2, s0[1] * td * 0.46); g.add(wall);
+        /* 화로 접시(콜맨 파이어디스크·KZM): 얕고 둥근 접시 + 말린 테두리 + 접이 다리 3 */
+        var R = Math.min(w, d) / 2 * 0.97, dep = yt - yb;
+        var prof = [[0, yb], [R * 0.3, yb + dep * 0.03], [R * 0.55, yb + dep * 0.16], [R * 0.75, yb + dep * 0.42], [R * 0.9, yb + dep * 0.76], [R * 0.985, yb + dep * 0.98], [R * 1.0, yt]].map(function (p) { return new T3.Vector2(p[0], p[1]); });
+        var dish = new T3.Mesh(new T3.LatheGeometry(prof, 40), bm); dish.castShadow = true; dish.receiveShadow = true; g.add(dish);
+        var lip = new T3.Mesh(new T3.TorusGeometry(R, 0.005, 6, 48), bm); lip.rotation.x = Math.PI / 2; lip.position.y = yt; g.add(lip);
+        [0, 1, 2].forEach(function (k) {
+          var a = k * 2.094 + 0.5, top = [Math.cos(a) * R * 0.32, yb + 0.004, Math.sin(a) * R * 0.32], knee = [Math.cos(a) * R * 0.5, yb * 0.55, Math.sin(a) * R * 0.5], foot = [Math.cos(a) * R * 0.78, 0.006, Math.sin(a) * R * 0.78];
+          g.add(rod(top, knee, 0.006, st1)); g.add(rod(knee, foot, 0.006, st1));
         });
-        [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (c) { g.add(rod([c[0] * tw * 0.48, 0, c[1] * td * 0.48], [c[0] * tw * 0.44, yb + 0.02, c[1] * td * 0.44], 0.008, st1)); });
+      } else {
+        /* 사각 화로·그릴: 위가 살짝 벌어진 스테인리스 화로판 + 아래 공기 슬릿 + 바깥으로 벌어진 다리 */
+        var fl = 1.08, xb = tw * 0.46, zb = td * 0.46, xt = tw * 0.46 * fl, zt = td * 0.46 * fl;
+        g.add(at(bx(xb * 2, 0.006, zb * 2, bm), 0, yb, 0));
+        var wallQ = function (ax, az, bx2, bz, axT, azT, bxT, bzT) {
+          g.add(surfMesh(function (u, v) { return [ax + (bx2 - ax) * u + ((axT + (bxT - axT) * u) - (ax + (bx2 - ax) * u)) * v, yb + (yt - yb) * v, az + (bz - az) * u + ((azT + (bzT - azT) * u) - (az + (bz - az) * u)) * v]; }, 0, 1, 0, 1, 2, 2, [1, 1], bm));
+        };
+        wallQ(-xb, zb, xb, zb, -xt, zt, xt, zt); wallQ(xb, -zb, -xb, -zb, xt, -zt, -xt, -zt);
+        wallQ(xb, zb, xb, -zb, xt, zt, xt, -zt); wallQ(-xb, -zb, -xb, zb, -xt, -zt, -xt, zt);
+        /* 위 테두리(접은 단) */
+        [[-xt, zt, xt, zt], [xt, -zt, -xt, -zt], [xt, zt, xt, -zt], [-xt, -zt, -xt, zt]].forEach(function (q) { g.add(rod([q[0], yt, q[1]], [q[2], yt, q[3]], 0.004, st1)); });
+        /* 앞·뒤 벽 아래쪽 공기 슬릿 */
+        var slitM = MAT.blackSoft, ns = Math.max(3, Math.min(7, Math.round(tw / 0.06))), sy = yb + (yt - yb) * 0.22, szz = zb + (zt - zb) * 0.22 + 0.002;
+        for (var si = 0; si < ns; si++) {
+          var sxp = -xb * 0.7 + xb * 1.4 * (si + 0.5) / ns;
+          [-1, 1].forEach(function (sd) { g.add(at(bx(Math.min(0.03, tw * 0.6 / ns), (yt - yb) * 0.1, 0.003, slitM), sxp, sy, sd * szz)); });
+        }
+        [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (c) { g.add(rod([c[0] * (xb + 0.03), 0, c[1] * (zb + 0.03)], [c[0] * xb * 0.9, yb + 0.01, c[1] * zb * 0.9], 0.007, st1)); g.add(at(cy(0.01, 0.01, 0.008, 8, MAT.rubber || st1), c[0] * (xb + 0.03), 0.004, c[1] * (zb + 0.03))); });
       }
-      if (pit === 'grill') { for (var k = 0; k <= 7; k++) { var x = -tw * 0.44 + tw * 0.88 * k / 7; g.add(rod([x, yt + 0.004, -td * 0.44], [x, yt + 0.004, td * 0.44], 0.003, st1)); } }
+      var wantGrill = pit === 'grill' || /그릴|グリル|grill|BBQ|바베큐/i.test(def.name || '');
+      if (wantGrill && pit !== 'round') {
+        /* 석쇠: 가는 스텐 봉 촘촘히 + 바깥 테 */
+        var gxw = tw * 0.46 * 1.06, gzw = td * 0.46 * 1.06, ny = Math.max(8, Math.round(gxw * 2 / 0.018));
+        for (var k = 0; k <= ny; k++) { var x = -gxw + gxw * 2 * k / ny; g.add(rod([x, yt + 0.006, -gzw], [x, yt + 0.006, gzw], 0.0016, st1)); }
+        [[-gxw, -gzw, gxw, -gzw], [-gxw, gzw, gxw, gzw], [-gxw, -gzw, -gxw, gzw], [gxw, -gzw, gxw, gzw]].forEach(function (q) { g.add(rod([q[0], yt + 0.006, q[1]], [q[2], yt + 0.006, q[3]], 0.0035, st1)); });
+      }
       var inner = pit === 'round' ? Math.min(w, d) * 0.5 : Math.min(tw, td) * 0.7;
       logsAt(g, 0, yb + 0.004, 0, inner * 0.8, 4);
       fireAt(g, 0, yb + 0.02, 0, inner * 0.6, Math.min(0.55, Math.max(0.26, inner * 1.2)), 1.8);
@@ -7989,24 +8164,20 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         var tank = roundedBox(fw * 0.96, fh * 0.14, fd * 0.94, Math.min(fw, fd) * 0.06, bodyM, 0.006);
         tank.position.y = fh * 0.07;
         g.add(tank);
-        // 상단 조작부 (경사 패널) + 회전 다이얼 2 + LED 디스플레이
-        var panel = bx(fw * 0.62, 0.016, fd * 0.32, MAT.blackSoft);
-        panel.position.set(0, fh * 0.925, fd * 0.06);
-        panel.rotation.x = -0.18;
-        g.add(panel);
-        var disp = bx(fw * 0.22, 0.006, fd * 0.1, new T3.MeshStandardMaterial({ color: 0x0b1418, emissive: 0x2b6b52, emissiveIntensity: 0.6, roughness: 0.3 }));
-        disp.position.set(-fw * 0.13, fh * 0.936, fd * 0.09);
-        g.add(disp);
-        [-0.32, 0.02].forEach(function (fx2, k) {
-          var knob = cy(fw * 0.035, fw * 0.035, 0.012, 14, MAT.steelDim);
-          knob.position.set(fw * fx2, fh * 0.94, fd * 0.12);
-          g.add(knob);
-        });
-        // 전면 송풍 루버 그릴 (가로 슬랫 8)
-        for (var li = 0; li < 8; li++) {
-          g.add(at(bx(fw * 0.8, 0.01, 0.012, MAT.steelDim), 0, fh * 0.2 + li * 0.028, fd / 2 + 0.004));
+        // 앞면 위 조작부(검정 띠 + LCD + 버튼) — 실물은 앞면 윗부분에 세로로 붙어 있다
+        var cp = plateXY(fw * 0.66, fh * 0.13, 0.012, fh * 0.04, MAT.blackSoft);
+        cp.position.set(0, fh * 0.865, fd / 2 + 0.004); g.add(cp);
+        var lcd = bx(fw * 0.16, fh * 0.05, 0.006, new T3.MeshStandardMaterial({ color: 0x0b1418, emissive: 0x3a8a6a, emissiveIntensity: 0.55, roughness: 0.25 }));
+        lcd.position.set(fw * 0.02, fh * 0.865, fd / 2 + 0.012); g.add(lcd);
+        [-0.26, -0.17, 0.17, 0.26].forEach(function (fx2) { var bt2 = cy(fw * 0.018, fw * 0.018, 0.008, 12, MAT.steelDim); bt2.rotation.x = Math.PI / 2; bt2.position.set(fw * fx2, fh * 0.865, fd / 2 + 0.012); g.add(bt2); });
+        g.add(at(bx(fw * 0.14, fh * 0.018, 0.004, MAT.steelDim), 0, fh * 0.69, fd / 2 + 0.006));
+        // 전면 송풍구: 어두운 개구부 + 가로 루버 5
+        var vent = plateXY(fw * 0.82, fh * 0.26, 0.01, fh * 0.03, MAT.blackSoft); vent.position.set(0, fh * 0.33, fd / 2 + 0.001); g.add(vent);
+        for (var li = 0; li < 5; li++) {
+          var sl = bx(fw * 0.78, 0.008, 0.03, MAT.steelDark); sl.rotation.x = 0.35; sl.position.set(0, fh * 0.23 + li * fh * 0.045, fd / 2 + 0.012); g.add(sl);
         }
-        g.add(at(bx(fw * 0.84, 0.012, 0.014, MAT.black), 0, fh * 0.19, fd / 2 + 0.006));
+        // 앞으로 나온 바닥 받침
+        g.add(at(roundedBox(fw * 0.98, fh * 0.03, fd * 1.08, 0.02, bodyM, 0.004), 0, 0, fd * 0.03));
         // 송풍구 발광
         var warm = bx(fw * 0.6, fh * 0.035, 0.008, MAT.glow);
         warm.position.set(0, fh * 0.16, fd / 2 + 0.001);
@@ -8058,73 +8229,91 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         var wl2 = new T3.PointLight(0xffa860, 0.8, 2, 2); wl2.position.set(0, h * 0.55, 0); g.add(wl2);
         blob(g, w, d); return;
       }
-      // 원형 대류식 난로
-      var R = Math.min(w, d) / 2;
-      var tankH = h * 0.30;
-      var bodyM2 = new T3.MeshStandardMaterial({ color: 0xefe9dc, roughness: 0.4, metalness: 0.05 });
-      var baseBlack = def.key === 'pc_27' || def.key === 'pc_pkh';
-      // 넓은 받침(둥근 사각) — 파세코 캠프 시리즈
-      if (/^pc_/.test(def.key)) { var bs = roundedBox(R * 2.05, 0.03, R * 2.05, R * 0.3, baseBlack ? MAT.blackSoft : bodyM2, 0.006); g.add(bs); }
-      if (baseBlack) { bodyM2 = MAT.blackSoft; }
-      var shinil = /^sh_(g|r)47/.test(def.key);
-      if (shinil) { bodyM2 = new T3.MeshStandardMaterial({ color: def.key === 'sh_g47' ? 0x4d6b4f : 0x8e2a2a, roughness: 0.45, metalness: 0.15 }); g.add(at(cy(R * 1.02, R * 1.02, 0.02, 32, MAT.blackSoft), 0, 0.01, 0)); }
-      // 기름통
-      var tank = cy(R * 0.93, R * 0.95, tankH, 30, bodyM2);
-      tank.position.y = tankH / 2;
-      g.add(tank);
-      g.add(at(cy(R * 0.95, R * 0.95, 0.012, 30, MAT.steelDim), 0, tankH, 0));
-      // 연소통 (타공)
-      var combH = h * 0.46, combY = tankH + 0.01;
-      var innerGlow = cy(R * 0.82, R * 0.82, combH * 0.94, 24, MAT.flame);
-      innerGlow.position.y = combY + combH / 2;
-      g.add(innerGlow);
-      FLAMES.push(MAT.flame);
-      var perf = cy(R * 0.6, R * 0.6, combH * 0.9, 28, new T3.MeshStandardMaterial({ color: 0xc9ccce, metalness: 0.7, roughness: 0.4 }), true);   // 안쪽 연소통(실버)
-      perf.position.y = combY + combH / 2;
-      g.add(perf);
-      // 유리창 밴드 (불꽃이 보이는 창)
-      var glass = cy(R * 0.906, R * 0.906, combH * 0.46, 28, MAT.glass, true);
-      glass.position.y = combY + combH * 0.46;
-      g.add(glass);
-      var warmLight = new T3.PointLight(0xff7a1e, 0.9, Math.max(1.2, R * 5), 2);
-      warmLight.position.set(0, combY + combH * 0.45, 0);
-      g.add(warmLight);
-      // 상단 반사판
-      anonGlow();
-      var topPlate = cy(R * 1.0, R * 0.99, 0.035, 30, shinil ? MAT.blackSoft : MAT.steel);
-      topPlate.position.y = combY + combH + 0.01;
-      g.add(topPlate);
-      var cap = cy(R * 0.6, R * 0.66, 0.06, 24, bodyM2);
-      cap.position.y = combY + combH + 0.05;
-      g.add(cap);
-      g.add(at(cy(R * 0.72, R * 0.72, 0.008, 24, MAT.steel), 0, combY + combH + 0.082, 0));
-      if (/^pc_/.test(def.key)) {                                      // 파세코: 위 원형 와이어 그릴
-        var cageT = new T3.MeshStandardMaterial({ color: 0xe6e9eb, metalness: 0.9, roughness: 0.22 });
-        for (var tw = 0; tw < 16; tw++) { var ta = tw * Math.PI / 8; g.add(rod([0, combY + combH + 0.1, 0], [Math.cos(ta) * R * 0.97, combY + combH + 0.03, Math.sin(ta) * R * 0.97], 0.0025, cageT)); }
-        var tr2 = new T3.Mesh(new T3.TorusGeometry(R * 0.6, 0.003, 6, 32), cageT); tr2.rotation.x = Math.PI / 2; tr2.position.y = combY + combH + 0.07; g.add(tr2);
-      }
-      // 가드 철망 기둥 (밝은 크롬 와이어)
-      var cageM = new T3.MeshStandardMaterial({ color: 0xe6e9eb, metalness: 0.9, roughness: 0.22 });
-      for (var i = 0; i < 12; i++) {
-        var ang = i * Math.PI * 2 / 12;
-        g.add(rod([Math.cos(ang) * R * 0.97, tankH * 0.95, Math.sin(ang) * R * 0.97], [Math.cos(ang) * R * 0.97, combY + combH + 0.005, Math.sin(ang) * R * 0.97], 0.0035, cageM));
-        var ang2 = ang + Math.PI / 12;
-        g.add(rod([Math.cos(ang2) * R * 0.97, tankH * 0.95, Math.sin(ang2) * R * 0.97], [Math.cos(ang2) * R * 0.97, combY + combH + 0.005, Math.sin(ang2) * R * 0.97], 0.003, cageM));
-      }
-      [tankH * 0.75, combY + combH * 0.5].forEach(function (yy) {
-        var ring = new T3.Mesh(new T3.TorusGeometry(R * 0.97, 0.005, 6, 36), MAT.steel);
-        ring.rotation.x = Math.PI / 2;
-        ring.position.y = yy;
-        g.add(ring);
-      });
-      // 손잡이
-      var hd = new T3.Mesh(new T3.TorusGeometry(R * 0.42, 0.009, 6, 24, Math.PI), MAT.steelDark);
-      hd.rotation.x = Math.PI / 2;
-      hd.position.y = combY + combH + 0.09;
-      gadd(g, hd);
-      // 급유구
-      g.add(at(cy(0.026, 0.026, 0.02, 12, MAT.steelDark), R * 0.55, tankH * 0.62, -R * 0.5));
+      // 원형 대류식 난로 — 파세코 캠프 시리즈·신일 캠핑 난로(실물 사진 대조)
+      buildConvHeater(g, def, w, d, h);
       blob(g, w, d);
+    }
+    function glowPerfTex() {
+      /* 달궈진 타공 연소통: 주황 바탕 + 노란 구멍 격자 */
+      if (TEX.gperf) { return TEX.gperf; }
+      var c = cv(128, 128), x = c.getContext('2d');
+      x.fillStyle = '#d2440c'; x.fillRect(0, 0, 128, 128);
+      for (var yy = 4; yy < 128; yy += 8) { for (var xx = (yy / 8) % 2 ? 8 : 4; xx < 128; xx += 8) { var rg = x.createRadialGradient(xx, yy, 0, xx, yy, 3.4); rg.addColorStop(0, '#fff3b0'); rg.addColorStop(1, 'rgba(255,170,40,0)'); x.fillStyle = rg; x.beginPath(); x.arc(xx, yy, 3.4, 0, 6.283); x.fill(); } }
+      TEX.gperf = tex(c, 4, 2); return TEX.gperf;
+    }
+    function buildConvHeater(g, def, w, d, h) {
+      var R = Math.min(w, d) / 2, k = def.key;
+      var shinil = /^sh_(g|r)47/.test(k), small = k === 'pc_10', blackBody = k === 'pc_27';
+      var cream = new T3.MeshStandardMaterial({ color: 0xeee8da, roughness: 0.42, metalness: 0.05 });
+      var bodyM = blackBody ? new T3.MeshStandardMaterial({ color: 0x1e1f21, roughness: 0.38, metalness: 0.25 }) : cream;
+      var wire = new T3.MeshStandardMaterial({ color: 0xe9ecee, metalness: 0.92, roughness: 0.2 });
+      var hot = MAT.heatGlow || (MAT.heatGlow = new T3.MeshStandardMaterial({ color: 0x2a1406, emissive: 0xffb43a, emissiveIntensity: 1.5, roughness: 0.6 }));
+      function cage(r, y0, y1, n, rings) {
+        for (var i = 0; i < n; i++) { var a = i * Math.PI * 2 / n; g.add(rod([Math.cos(a) * r, y0, Math.sin(a) * r], [Math.cos(a) * r, y1, Math.sin(a) * r], 0.0022, wire)); }
+        (rings || [y0, y1]).forEach(function (yy) { var t = new T3.Mesh(new T3.TorusGeometry(r, 0.0035, 6, 48), wire); t.rotation.x = Math.PI / 2; t.position.y = yy; g.add(t); });
+      }
+      function topGrid(r, y, n) {
+        for (var i = 1; i < n; i++) { var zz = -r + 2 * r * i / n, hw = Math.sqrt(Math.max(0, r * r - zz * zz)); g.add(rod([-hw, y, zz], [hw, y, zz], 0.002, wire)); }
+        var t = new T3.Mesh(new T3.TorusGeometry(r, 0.0035, 6, 40), wire); t.rotation.x = Math.PI / 2; t.position.y = y; g.add(t);
+      }
+      function frontPanel(y, wd, ht, zr, m) {
+        var p = plateXY(wd, ht, 0.014, ht * 0.2, m || bodyM); p.position.set(0, y, zr); g.add(p);
+        var kb = cy(ht * 0.2, ht * 0.2, 0.016, 20, shinil ? MAT.blackSoft : new T3.MeshStandardMaterial({ color: 0xf6f4ee, roughness: 0.35 })); kb.rotation.x = Math.PI / 2; kb.position.set(shinil ? 0 : -wd * 0.05, y, zr + 0.014); g.add(kb);
+        if (!shinil) {
+          g.add(at(bx(ht * 0.22, ht * 0.22, 0.01, new T3.MeshStandardMaterial({ color: 0xd8382c, roughness: 0.4 })), wd * 0.28, y, zr + 0.01));
+          g.add(at(bx(ht * 0.1, ht * 0.2, 0.01, MAT.blackSoft), -wd * 0.36, y, zr + 0.01));
+        }
+      }
+      if (shinil) {
+        var tankM = new T3.MeshStandardMaterial({ color: k === 'sh_g47' ? 0x4f6e52 : 0x922b2b, roughness: 0.38, metalness: 0.2 });
+        g.add(at(cy(R * 0.99, R, h * 0.035, 40, MAT.blackSoft), 0, h * 0.0175, 0));
+        var tk = cy(R * 0.9, R * 0.96, h * 0.26, 40, tankM); tk.position.y = h * 0.035 + h * 0.13; g.add(tk);
+        g.add(at(cy(R * 0.82, R * 0.9, h * 0.03, 40, tankM), 0, h * 0.31, 0));
+        var kp = plateXY(R * 0.5, h * 0.14, 0.03, h * 0.03, MAT.blackSoft); kp.position.set(0, h * 0.17, R * 0.93); g.add(kp);
+        var kn = cy(h * 0.045, h * 0.045, 0.03, 18, MAT.blackSoft); kn.rotation.x = Math.PI / 2; kn.position.set(0, h * 0.17, R * 0.96); g.add(kn);
+        g.add(at(cy(R * 0.44, R * 0.5, h * 0.1, 30, MAT.steel), 0, h * 0.37, 0));
+        var gpM = MAT.gperf || (MAT.gperf = new T3.MeshStandardMaterial({ color: 0x3a1a08, emissive: 0xffffff, emissiveMap: glowPerfTex(), emissiveIntensity: 1.25, roughness: 0.7 }));
+        g.add(at(cy(R * 0.34, R * 0.36, h * 0.27, 30, gpM), 0, h * 0.555, 0));
+        g.add(at(cy(R * 0.38, R * 0.38, h * 0.02, 30, MAT.steelDim), 0, h * 0.7, 0));
+        var gl = cy(R * 0.42, R * 0.42, h * 0.3, 30, MAT.glass, true); gl.position.y = h * 0.56; g.add(gl);
+        cage(R * 0.93, h * 0.32, h * 0.88, 26, [h * 0.32, h * 0.5, h * 0.88]);
+        g.add(at(cy(R * 0.86, R * 0.9, h * 0.035, 40, MAT.blackSoft), 0, h * 0.9, 0));
+        g.add(at(cy(R * 0.5, R * 0.82, h * 0.04, 40, MAT.blackSoft), 0, h * 0.94, 0));
+        g.add(at(cy(R * 0.12, R * 0.14, h * 0.03, 16, MAT.blackSoft), 0, h * 0.975, 0));
+        var bail = new T3.Mesh(new T3.TorusGeometry(R * 0.94, 0.004, 6, 30, Math.PI * 0.62), wire); bail.rotation.y = Math.PI / 2; bail.rotation.z = Math.PI * 0.19; bail.position.set(0, h * 0.78, 0); g.add(bail);
+      } else if (small) {
+        // 캠프10 PRO: 둥근 기름통 + 앞 다이얼 받침 + 푸른 유리 굴뚝 + 철망 + 크림 상판·위 와이어 가드
+        g.add(at(cy(R * 0.92, R * 0.97, h * 0.05, 40, cream), 0, h * 0.025, 0));
+        g.add(at(cy(R * 0.86, R * 0.92, h * 0.25, 40, cream), 0, h * 0.175, 0));
+        var dp = plateXY(R * 0.5, h * 0.17, 0.05, h * 0.04, cream); dp.position.set(0, h * 0.145, R * 0.86); g.add(dp);
+        var kn2 = cy(h * 0.05, h * 0.05, 0.02, 24, new T3.MeshStandardMaterial({ color: 0xf8f6f0, roughness: 0.35 })); kn2.rotation.x = Math.PI / 2; kn2.position.set(0, h * 0.145, R * 0.9); g.add(kn2);
+        g.add(at(cy(R * 0.5, R * 0.62, h * 0.08, 30, MAT.steel), 0, h * 0.34, 0));
+        var tint = new T3.MeshStandardMaterial({ color: 0xbfe6ee, metalness: 0.1, roughness: 0.05, transparent: true, opacity: 0.32, depthWrite: false, side: T3.DoubleSide });
+        g.add(at(cy(R * 0.66, R * 0.66, h * 0.4, 36, tint, true), 0, h * 0.58, 0));
+        g.add(at(cy(R * 0.4, R * 0.42, h * 0.1, 28, MAT.steel), 0, h * 0.43, 0));
+        var ring = new T3.Mesh(new T3.TorusGeometry(R * 0.36, R * 0.04, 8, 30), hot); ring.rotation.x = Math.PI / 2; ring.position.y = h * 0.49; g.add(ring);
+        cage(R * 0.9, h * 0.3, h * 0.84, 24, [h * 0.3, h * 0.55, h * 0.84]);
+        g.add(at(cy(R * 0.9, R * 0.9, h * 0.04, 40, cream), 0, h * 0.86, 0));
+        cage(R * 0.62, h * 0.88, h * 0.98, 16, [h * 0.98]); topGrid(R * 0.62, h * 0.98, 7);
+      } else {
+        // 파세코 캠프 25S·27·29·30: 넓은 받침 + 기름통 기둥(앞 조작부) + 양옆 손잡이 어깨 + 위 몸통(불빛 창) + 철망 + 위 와이어 바구니
+        g.add(at(cy(R * 0.94, R * 0.99, h * 0.05, 44, bodyM), 0, h * 0.025, 0));
+        g.add(at(cy(R * 0.74, R * 0.94, h * 0.05, 44, bodyM), 0, h * 0.07, 0));
+        g.add(at(cy(R * 0.64, R * 0.68, h * 0.3, 40, bodyM), 0, h * 0.24, 0));
+        frontPanel(h * 0.2, R * 0.66, h * 0.11, R * 0.66);
+        g.add(at(bx(R * 0.16, h * 0.012, 0.008, MAT.blackSoft), 0, h * 0.31, R * 0.665));
+        var sh0 = roundedBox(R * 2.02, h * 0.03, R * 0.5, R * 0.12, bodyM, 0.004); sh0.position.y = h * 0.385; g.add(sh0);
+        g.add(at(cy(R * 0.8, R * 0.8, h * 0.03, 40, bodyM), 0, h * 0.4, 0));
+        g.add(at(cy(R * 0.66, R * 0.66, h * 0.44, 40, bodyM), 0, h * 0.635, 0));
+        var wide = k === 'pc_29' || k === 'pc_30';
+        var win = new T3.Mesh(new T3.CylinderGeometry(R * 0.665, R * 0.665, h * (wide ? 0.09 : 0.075), 16, 1, true, -(wide ? 0.55 : 0.28), wide ? 1.1 : 0.56), hot);
+        win.position.y = h * 0.6; g.add(win);
+        if (k === 'pc_30') { for (var bi = -3; bi <= 3; bi++) { var ab = bi * 0.15; g.add(rod([Math.sin(ab) * R * 0.68, h * 0.555, Math.cos(ab) * R * 0.68], [Math.sin(ab) * R * 0.68, h * 0.645, Math.cos(ab) * R * 0.68], 0.002, wire)); } }
+        cage(R * 0.82, h * 0.415, h * 0.97, 30, [h * 0.415, h * 0.7, h * 0.97]);
+        g.add(at(cy(R * 0.66, R * 0.66, h * 0.012, 40, bodyM), 0, h * 0.86, 0));
+        topGrid(R * 0.82, h * 0.97, 9);
+      }
+      var wl = new T3.PointLight(0xff8a30, 0.9, Math.max(1.2, R * 5), 2); wl.position.set(0, h * 0.6, R * 0.6); wl.userData.power = 0.9; g.add(wl);
     }
     function anonGlow() { }
     function gadd(g, o) { g.add(o); }
@@ -8151,16 +8340,16 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       // T자 고무 래치 2개 (뚜껑 위에서 앞면으로 당겨 내림)
       [-1, 1].forEach(function (sd) {
         var lx = sd * w * 0.3;
-        g.add(at(bx(0.07, 0.014, 0.012, MAT.black), lx, bodyH + lidH * 0.55, d / 2 + 0.012));          // T 머리
-        g.add(at(bx(0.026, lidH * 0.9 + 0.04, 0.012, MAT.black), lx, bodyH - 0.01, d / 2 + 0.012));    // 몸통
-        g.add(at(bx(0.04, 0.02, 0.016, MAT.blackSoft), lx, bodyH - 0.06, d / 2 + 0.008));               // 아래 걸쇠
+        g.add(at(bx(0.07, 0.014, 0.012, MAT.black), lx, bodyH + lidH * 0.55, d / 2 + 0.02));          // T 머리
+        g.add(at(bx(0.026, lidH * 0.9 + 0.04, 0.012, MAT.black), lx, bodyH - 0.01, d / 2 + 0.02));    // 몸통
+        g.add(at(bx(0.04, 0.02, 0.016, MAT.blackSoft), lx, bodyH - 0.06, d / 2 + 0.018));               // 아래 걸쇠
       });
-      // 전면 무지 배지 플레이트(브랜드 자리 — 글자 없음)
-      g.add(at(roundedBox(w * 0.22, h * 0.08, 0.008, 0.01, new T3.MeshStandardMaterial({ color: 0xd8d4c8, roughness: 0.5 }), 0.002), 0, bodyH * 0.6, d / 2 + 0.003));
+      // 전면 배지 플레이트(실물은 짙은 명판 — 글자 없이 판만)
+      g.add(at(plateXY(w * 0.2, h * 0.075, 0.008, h * 0.012, new T3.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.4, metalness: 0.3 })), 0, bodyH * 0.66, d / 2 + 0.017));
       // 앞면 아래쪽 큰 오목 패널(툰드라 특유의 넓은 U자 몰드) + 몸통 아래 몰드 라인
       if (!roadie) {
-        var rp = roundedBox(w * 0.74, bodyH * 0.6, 0.008, 0.035, shellDk, 0.002); rp.position.set(0, bodyH * 0.08, d / 2 + 0.002); g.add(rp);
-        var rp2 = roundedBox(w * 0.7, bodyH * 0.56, 0.008, 0.03, shell, 0.002); rp2.position.set(0, bodyH * 0.1, d / 2 + 0.005); g.add(rp2);
+        var rp = roundedBox(w * 0.74, bodyH * 0.6, 0.008, 0.035, shellDk, 0.002); rp.position.set(0, bodyH * 0.08, d / 2 + 0.013); g.add(rp);
+        var rp2 = roundedBox(w * 0.7, bodyH * 0.56, 0.008, 0.03, shell, 0.002); rp2.position.set(0, bodyH * 0.1, d / 2 + 0.015); g.add(rp2);
       }
       g.add(at(bx(w * 0.96, 0.006, d * 0.96, shellDk), 0, bodyH * 0.16, 0));
       if (roadie) {
@@ -8183,14 +8372,16 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         });
       }
       if (haul) {
-        [-1, 1].forEach(function (sd) {
-          var wh = cy(0.06, 0.06, 0.04, 20, MAT.black); wh.rotation.z = Math.PI / 2; wh.position.set(sd * (w / 2 - 0.03), 0.06, -d / 2 + 0.05); g.add(wh);
-          g.add(rod([sd * w * 0.3, bodyH * 0.6, d / 2 + 0.02], [sd * w * 0.3, h + 0.12, d / 2 + 0.06], 0.009, MAT.steelDark));
+        /* 툰드라 홀: 한쪽 끝(오른쪽)에 큰 바퀴 2개, 반대쪽 끝에서 비스듬히 뻗은 T자 손잡이 */
+        [-1, 1].forEach(function (sz) {
+          var wh = cy(0.085, 0.085, 0.045, 24, MAT.black); wh.rotation.x = Math.PI / 2; wh.position.set(w / 2 - 0.07, 0.085, sz * (d / 2 + 0.03)); g.add(wh);
+          var hubc = cy(0.04, 0.04, 0.05, 16, MAT.steelDark); hubc.rotation.x = Math.PI / 2; hubc.position.copy(wh.position); g.add(hubc);
+          g.add(rod([-w / 2 - 0.005, bodyH * 0.45, sz * d * 0.18], [-w / 2 - 0.26, h * 0.95, sz * 0.05], 0.011, MAT.steelDark));
         });
-        g.add(rod([-w * 0.3, h + 0.12, d / 2 + 0.06], [w * 0.3, h + 0.12, d / 2 + 0.06], 0.012, MAT.black));
+        g.add(rod([-w / 2 - 0.26, h * 0.95, -0.12], [-w / 2 - 0.26, h * 0.95, 0.12], 0.016, MAT.black));
       }
       // 배수 마개(앞 아래), 바닥 고무발
-      var dr = cy(0.02, 0.02, 0.014, 12, MAT.blackSoft); dr.rotation.x = Math.PI / 2; dr.position.set(-w * 0.36, 0.04, d / 2 + 0.006); g.add(dr);
+      var dr = cy(0.02, 0.02, 0.014, 12, MAT.blackSoft); dr.rotation.x = Math.PI / 2; dr.position.set(-w * 0.36, 0.04, d / 2 + 0.016); g.add(dr);
       [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (c) { g.add(at(bx(0.06, 0.012, 0.04, MAT.rubber), c[0] * w * 0.36, 0.006, c[1] * d * 0.36)); });
       blob(g, w, d);
     }
@@ -8214,8 +8405,8 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         var P = roundedBox(w - lw - 0.02, lidH * 0.9, d * 0.98, r * 0.6, body, 0.006); P.position.set(w / 2 - (w - lw - 0.02) / 2 - 0.005, bodyH, 0); g.add(P);
         g.add(at(bx((w - lw) * 0.6, 0.004, d * 0.3, MAT.black), w / 2 - (w - lw) / 2, bodyH + lidH * 0.9 + 0.002, 0));          // 조작 패널
         g.add(at(bx(w * 1.004, 0.016, d * 1.004, MAT.blackSoft), 0, bodyH - 0.004, 0));                                         // 앞 어두운 띠
-        for (var gi = 0; gi < 7; gi++) { g.add(at(bx(0.006, bodyH * 0.4, 0.004, MAT.black), w * 0.22 + gi * 0.018, bodyH * 0.32, d / 2 + 0.002)); }
-        [-1].forEach(function (sx) { g.add(at(bx(0.006, 0.035, d * 0.3, MAT.black), sx * (w / 2 + 0.002), bodyH * 0.62, 0)); });
+        for (var gi = 0; gi < 7; gi++) { g.add(at(bx(0.006, bodyH * 0.4, 0.004, MAT.black), w * 0.22 + gi * 0.018, bodyH * 0.32, d / 2 + 0.008)); }
+        [-1].forEach(function (sx) { g.add(at(bx(0.006, 0.035, d * 0.3, MAT.black), sx * (w / 2 + 0.008), bodyH * 0.62, 0)); });
       } else if (/vl75/.test(k)) {
         [-1, 1].forEach(function (sx) { var L = roundedBox(w * 0.495, lidH, d, r, lidM, 0.006); L.position.set(sx * w * 0.2525, bodyH, 0); g.add(L); });
       } else {
@@ -8229,10 +8420,10 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         });
         g.add(at(bx(w * 1.01, 0.022, d * 1.01, dark), 0, 0.011, 0));                     // 바닥 범퍼
         // 오른쪽 아래 압축기 통풍 그릴(앞·옆) + 조작부
-        for (var vi = 0; vi < 8; vi++) { g.add(at(bx(0.004, bodyH * 0.3, 0.006, MAT.black), w / 2 - 0.05 - vi * 0.014, bodyH * 0.2, d / 2 + 0.002)); }
-        for (var vj = 0; vj < 6; vj++) { g.add(at(bx(0.004, 0.006, d * 0.5, MAT.black), w / 2 + 0.002, bodyH * (0.12 + vj * 0.045), 0)); }
-        g.add(at(bx(0.11, 0.05, 0.006, MAT.black), w / 2 - 0.12, bodyH * 0.5, d / 2 + 0.004));
-        g.add(at(bx(0.06, 0.018, 0.003, new T3.MeshBasicMaterial({ color: 0x7dd3fc })), w / 2 - 0.12, bodyH * 0.52, d / 2 + 0.008));
+        for (var vi = 0; vi < 8; vi++) { g.add(at(bx(0.004, bodyH * 0.3, 0.006, MAT.steelDim), w / 2 - 0.05 - vi * 0.014, bodyH * 0.2, d / 2 + 0.008)); }
+        for (var vj = 0; vj < 6; vj++) { g.add(at(bx(0.004, 0.006, d * 0.5, MAT.steelDim), w / 2 + 0.008, bodyH * (0.12 + vj * 0.045), 0)); }
+        g.add(at(bx(0.11, 0.05, 0.006, MAT.steelDark), w / 2 - 0.12, bodyH * 0.5, d / 2 + 0.01));
+        g.add(at(bx(0.06, 0.018, 0.003, new T3.MeshBasicMaterial({ color: 0x7dd3fc })), w / 2 - 0.12, bodyH * 0.52, d / 2 + 0.014));
         // 옆 손잡이(검정 들어올림 손잡이)
         [-1, 1].forEach(function (sx) { g.add(at(roundedBox(0.03, 0.05, d * 0.32, 0.01, dark, 0.002), sx * (w / 2 + 0.012), bodyH * 0.72, 0)); });
       }
@@ -8300,6 +8491,47 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       blob(g, w, d);
     }
 
+    function taperBoxGeo(hw, hd, hgt, botScale, n) {
+      /* 위가 넓고 모서리가 둥근 사다리꼴 상자(수납 컨테이너 몸통): 원통을 초타원 단면으로 눌러 만든다 */
+      var geo = new T3.CylinderGeometry(1, 1, hgt, 48, 6, false), p = geo.attributes.position, e = 2 / (n || 8);
+      for (var i = 0; i < p.count; i++) {
+        var x = p.getX(i), y = p.getY(i), z = p.getZ(i), rr = Math.hypot(x, z);
+        var t = (y + hgt / 2) / hgt, sc = botScale + (1 - botScale) * t;
+        if (rr < 1e-6) { p.setXYZ(i, 0, y + hgt / 2, 0); continue; }
+        var c = x / rr, s = z / rr;
+        p.setXYZ(i, Math.sign(c) * Math.pow(Math.abs(c), e) * hw * sc, y + hgt / 2, Math.sign(s) * Math.pow(Math.abs(s), e) * hd * sc);
+      }
+      geo.computeVertexNormals(); return geo;
+    }
+    function buildThorBox(g, def, w, d, h) {
+      /* 토르 컨테이너(실물 대조): 아래가 좁은 사다리꼴 통 + 세로 리브 + 위 테두리 턱 + 테두리보다 살짝 큰 평평한 뚜껑. 래치 없음 */
+      var col = { thor22: 0xcdb588, thor53: 0xdccbb0, thor75: 0xdccbb0 }[def.key] || 0xd6c3a3;
+      var m = new T3.MeshStandardMaterial({ color: col, roughness: 0.62, metalness: 0.02 });
+      var mDk = new T3.MeshStandardMaterial({ color: new T3.Color(col).multiplyScalar(0.9), roughness: 0.66, metalness: 0.02 });
+      var lidH = Math.max(0.03, h * 0.09), bodyH = h - lidH, bs = 0.86;
+      var body = new T3.Mesh(taperBoxGeo(w * 0.47, d * 0.46, bodyH, bs, 10), m); body.castShadow = true; body.receiveShadow = true; g.add(body);
+      var rim = new T3.Mesh(taperBoxGeo(w * 0.495, d * 0.485, bodyH * 0.12, 1, 10), mDk); rim.position.y = bodyH * 0.86; rim.castShadow = true; g.add(rim);
+      // 세로 리브(앞·뒤 5줄, 옆 2줄) — 아래로 갈수록 안쪽으로 기운 면을 따라
+      var ribs = function (n, span, isSide) {
+        for (var i = 0; i < n; i++) {
+          var f = -0.5 + (i + 0.5) / n, rb = bx(isSide ? 0.012 : 0.018, bodyH * 0.72, isSide ? 0.018 : 0.012, mDk);
+          [-1, 1].forEach(function (sg) {
+            var r2 = rb.clone(), mid = bs + (1 - bs) * 0.43;
+            if (isSide) { r2.position.set(sg * (w * 0.47 * mid + 0.004), bodyH * 0.43, f * span); r2.rotation.z = -sg * Math.atan((1 - bs) * w * 0.47 / bodyH); }
+            else { r2.position.set(f * span, bodyH * 0.43, sg * (d * 0.46 * mid + 0.004)); r2.rotation.x = sg * Math.atan((1 - bs) * d * 0.46 / bodyH); }
+            g.add(r2);
+          });
+        }
+      };
+      ribs(5, w * 0.7, false); ribs(2, d * 0.5, true);
+      // 옆 손잡이 홈(테두리 아래 어두운 오목)
+      [-1, 1].forEach(function (sx) { g.add(at(bx(0.01, bodyH * 0.07, d * 0.32, MAT.blackSoft), sx * (w * 0.47 + 0.004), bodyH * 0.8, 0)); });
+      // 뚜껑: 테두리보다 조금 큰 판 + 가운데 낮은 단 + 네 귀 모서리 탭
+      var lid = new T3.Mesh(taperBoxGeo(w * 0.5, d * 0.49, lidH * 0.55, 1, 10), m); lid.position.y = bodyH; lid.castShadow = true; g.add(lid);
+      var top = new T3.Mesh(taperBoxGeo(w * 0.42, d * 0.4, lidH * 0.45, 1, 8), m); top.position.y = bodyH + lidH * 0.55; top.castShadow = true; g.add(top);
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (c) { g.add(at(bx(w * 0.08, lidH * 0.3, d * 0.08, mDk), c[0] * w * 0.44, bodyH + lidH * 0.6, c[1] * d * 0.43)); });
+      blob(g, w, d);
+    }
     function buildCooler(g, def, w, d, h, isCooler) {
       var key = def.key, brand = def.brand;
       var soft = /yeti_flip|bamkel/.test(key);
@@ -8308,6 +8540,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       var icApl = /^ic_/.test(key) || /아이스코/.test(brand);           // 아이스코는 전 모델 알루미늄 바디
       var yetiHard = /^yeti_(tundra|roadie|haul)/.test(key);
       if (yetiHard) { buildYetiCooler(g, def, w, d, h); return; }
+      if (/^thor/.test(key)) { buildThorBox(g, def, w, d, h); return; }
       if (/^ic_/.test(key)) { buildIceco(g, def, w, d, h); return; }
       if (soft) { buildSoftCooler(g, def, w, d, h); return; }
       if (/^sch_igt_stenbox|^sch_fold_basket/.test(key)) {              // 샤흐라자드 IGT 스텐박스·메쉬 바스켓 — 위가 열린 얇은 스텐 상자
@@ -8379,7 +8612,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
 
       var bodyCol = alu ? 0xdfe3e4 : (thor ? 0x5b6048 : 0xe8e6df);
       var thorCol = { thor22: 0xcdb588, thor53: 0xe3d3bb, thor75: 0xe3d3bb }[key];
-      var bodyMat = ICO ? icoM(ICO[0]) : isAlutec ? new T3.MeshStandardMaterial({ map: brushedTex(), color: 0xe3e6e8, metalness: 0.6, roughness: 0.32 }) : alu ? MAT.alu : thorCol ? new T3.MeshStandardMaterial({ color: thorCol, roughness: 0.6, metalness: 0.02 }) : (thor ? new T3.MeshStandardMaterial({ map: moldTex('#5f6450'), roughness: 0.72, metalness: 0.05 }) : new T3.MeshStandardMaterial({ color: bodyCol, roughness: 0.5, metalness: 0.12 }));
+      var bodyMat = ICO ? icoM(ICO[0]) : isAlutec ? new T3.MeshStandardMaterial({ color: 0xe6e9eb, metalness: 0.58, roughness: 0.3 }) : alu ? MAT.alu : thorCol ? new T3.MeshStandardMaterial({ color: thorCol, roughness: 0.6, metalness: 0.02 }) : (thor ? new T3.MeshStandardMaterial({ map: moldTex('#5f6450'), roughness: 0.72, metalness: 0.05 }) : new T3.MeshStandardMaterial({ color: bodyCol, roughness: 0.5, metalness: 0.12 }));
       var lidH = h * 0.16, bodyH = h - lidH;
       var bodyBox = roundedBox(w, bodyH, d, Math.min(w, d) * 0.09, bodyMat, 0.006);
       bodyBox.position.y = 0;
@@ -8689,6 +8922,18 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       blob(g, w, d);
     }
 
+    function tvUiTex() {
+      /* 켜진 화면: 짙은 남색 그라데이션 + 큰 배너 + 아래 둥근 앱 타일 줄(글자 없음) */
+      if (TEX.tvui) { return TEX.tvui; }
+      var c = cv(256, 160), x = c.getContext('2d');
+      var gr = x.createLinearGradient(0, 0, 256, 160); gr.addColorStop(0, '#16233a'); gr.addColorStop(1, '#0a0f1c'); x.fillStyle = gr; x.fillRect(0, 0, 256, 160);
+      var bn = x.createLinearGradient(0, 0, 256, 0); bn.addColorStop(0, '#2a5a8a'); bn.addColorStop(0.6, '#b8704a'); bn.addColorStop(1, '#5a3a6a');
+      x.fillStyle = bn; x.fillRect(14, 14, 228, 70);
+      var cols = ['#e05a4a', '#3a8ad8', '#e8b84a', '#4ab88a', '#8a5ad8', '#d84a9a', '#4ad8d8'];
+      for (var i = 0; i < 7; i++) { x.fillStyle = cols[i]; x.beginPath(); var tx = 14 + i * 33, ty = 100; x.moveTo(tx + 4, ty); x.arcTo(tx + 28, ty, tx + 28, ty + 20, 4); x.arcTo(tx + 28, ty + 20, tx, ty + 20, 4); x.arcTo(tx, ty + 20, tx, ty, 4); x.arcTo(tx, ty, tx + 28, ty, 4); x.fill(); }
+      x.fillStyle = 'rgba(255,255,255,0.18)'; for (var j = 0; j < 5; j++) { x.fillRect(14 + j * 47, 130, 40, 18); }
+      TEX.tvui = tex(c, 1, 1); return TEX.tvui;
+    }
     function buildTV(g, def, w, d, h) {
       if (/stanbyme_go/.test(def.key)) { buildStanbyMeGo(g, def, w, d, h); return; }
       var lg = /스탠바이미|stanbyme/i.test(def.name + def.key);
@@ -8703,20 +8948,20 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       var sy = portable ? h / 2 : h - screenH / 2;
       // 화면 본체 (얇은 베젤 + 발광 패널 + 후면 하우징)
       var body = roundedBox(sw, screenH, sd, 0.012, (lg || sam) ? MAT.ivory : MAT.blackSoft, 0.004);   // 스탠바이미·무빙스타일은 흰 바디
-      body.position.set(0, sy, 0);
+      body.position.set(0, sy - screenH / 2, 0);   // roundedBox 는 바닥 기준이라 가운데로 맞춘다
       g.add(body);
       var scr = new T3.Mesh(new T3.PlaneGeometry(sw * 0.955, screenH * 0.9), MAT.screen);
-      scr.position.set(0, sy, sd / 2 + 0.003);
+      scr.position.set(0, sy, sd / 2 + 0.006);
       g.add(scr);
       var glowScr = new T3.Mesh(new T3.PlaneGeometry(sw * 0.93, screenH * 0.86),
-        new T3.MeshStandardMaterial({ color: 0x1a2a33, emissive: 0x3f7fa0, emissiveIntensity: 0.28, roughness: 0.12, metalness: 0.2 }));
-      glowScr.position.set(0, sy, sd / 2 + 0.004);
+        MAT.tvUi || (MAT.tvUi = new T3.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: tvUiTex(), emissiveIntensity: 0.9, roughness: 0.35, metalness: 0, envMapIntensity: 0.15 })));
+      glowScr.position.set(0, sy, sd / 2 + 0.008);
       g.add(glowScr);
       // 하단 로고 + 전면 버튼
       g.add(rod([-sw * 0.08, sy - screenH * 0.47, sd / 2 + 0.006], [sw * 0.08, sy - screenH * 0.47, sd / 2 + 0.006], 0.004, MAT.steelDim));
       // 후면 힌지·조절부 + 통풍구
       var hinge = roundedBox(sw * 0.22, screenH * 0.2, 0.03, 0.01, MAT.steelDim, 0.003);
-      hinge.position.set(0, sy - screenH * 0.05, -sd / 2 - 0.012);
+      hinge.position.set(0, sy - screenH * 0.15, -sd / 2 - 0.012);
       g.add(hinge);
       for (var vi = 0; vi < 5; vi++) {
         g.add(at(bx(sw * 0.55, 0.006, 0.008, MAT.black), 0, sy + screenH * 0.28 + vi * 0.012, -sd / 2 - 0.016));
@@ -9150,6 +9395,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       if (SCENE && NIGHT) { SCENE.traverse(function (o) { if (o.isPointLight && o.userData.fire) { o.intensity = o.userData.power * (0.85 + 0.15 * Math.sin(t * 9 + o.id) + 0.08 * Math.sin(t * 23 + o.id)); } }); }
       for (var si2 = SPINNERS.length - 1; si2 >= 0; si2--) { var sp = SPINNERS[si2]; if (!sp.parent || !sp.parent.parent) { SPINNERS.splice(si2, 1); continue; } sp.rotation.z = t * 3.2; }
       MAT.glow.emissiveIntensity = 0.9 + Math.sin(t * 3.1) * 0.12;
+      if (MAT.ember) { MAT.ember.emissiveIntensity = 1.25 + Math.sin(t * 2.3) * 0.2 + Math.sin(t * 7.9) * 0.08; }
     }
 
     function clear(scene) {
