@@ -2576,10 +2576,12 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       var kkFabric = /^#(BC9266|AB8158|B08659|9E8466|7B6449)$/i.test(hex);
       var m = new T3.MeshPhysicalMaterial({
         map: fabricTex(hex, kind === 'tc' ? 'tc' : 'rs'), roughness: 0.82, metalness: 0,
-        side: T3.DoubleSide, envMapIntensity: kkFabric ? 0.32 : 0.4,
-        sheen: kkFabric ? 0.12 : 0.16, sheenRoughness: 0.72,
-        sheenColor: kkFabric ? new T3.Color(hex) : new T3.Color(hex).lerp(new T3.Color(0xffffff), 0.3)
+        side: T3.DoubleSide, envMapIntensity: kkFabric ? 0.26 : 0.3,
+        sheen: kkFabric ? 0.1 : 0.1, sheenRoughness: 0.75,
+        sheenColor: kkFabric ? new T3.Color(hex) : new T3.Color(hex).lerp(new T3.Color(0xffffff), 0.18)
       });
+      /* 직조 요철: 같은 원단 텍스처를 범프로 써서 빛이 스칠 때 결이 보이게(실사감) */
+      m.bumpMap = m.map; m.bumpScale = 0.35;
       MAT.cloth[k] = m;
       return m;
     }
@@ -2846,8 +2848,8 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         var satOf = function (hx) { if (!/^#[0-9a-f]{3,6}$/i.test(String(hx))) { return 0; } var c0 = hex2rgb(hx), mx = Math.max(c0.r, c0.g, c0.b), mn = Math.min(c0.r, c0.g, c0.b); return mx ? (mx - mn) / mx : 0; };
         var mixK = function (hx, base) { var s0 = satOf(hx); return s0 > 0.45 ? 0.05 : (s0 > 0.25 ? base * 0.55 : base); };
         return {
-          cloth: mixCol(def.cloth, '#f3eddf', mixK(def.cloth, 0.28)),
-          cloth2: mixCol(def.cloth2 || def.cloth, '#f3eddf', mixK(def.cloth2 || def.cloth, 0.22)),
+          cloth: mixCol(def.cloth, '#f3eddf', mixK(def.cloth, 0.12)),
+          cloth2: mixCol(def.cloth2 || def.cloth, '#f3eddf', mixK(def.cloth2 || def.cloth, 0.1)),
           trim: def.trim || shade(def.cloth, 0.72),
           inner: def.inner || '#3a3f33'
         };
@@ -2856,7 +2858,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         sampleTone(def);
         var got = TONE_CACHE[def.img];
         if (got) {
-          var cc = mixCol(tint(got, 1.12), '#e9e2cf', 0.42);
+          var cc = mixCol(tint(got, 1.06), '#e9e2cf', 0.22);
           return { cloth: cc, cloth2: shade(cc, 0.9), trim: tint(got, 0.88), inner: '#3a3f33' };
         }
       }
@@ -3796,7 +3798,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
        은색 알루미늄 아치 3개 + 끝 칸 사선 폴, 빨간 파이핑·지붕 띠, 옆면 큰 문(개방)과 메쉬창. */
     function tentLandlock(g, def, w, d, h, o) {
       o = o || {};
-      var cloth = clothMat(o.cloth || '#8f7a63'), inner = clothMat('#5a4c3f');   // 기본: 스노우피크 브라운 카키
+      var cloth = clothMat(o.cloth || (def.cloth ? tentTone(def).cloth : '#8f7a63')), inner = clothMat('#5a4c3f');   // 기본: 프로파일(사진) 색 → 스노우피크 브라운 카키
       var red = clothMat(o.red === false ? (o.trim || '#6f5f4e') : '#a3262b'), alu = o.dark ? MAT.steelDark : (MAT.alu || MAT.steel);
       var hx = w / 2, rz = d / 2, endLen = Math.min(w * (o.end || 0.17), 1.4), L1 = hx - endLen;
       var N = o.n || 3.1;                // 단면 사각화 지수 (클수록 각진 어깨)
@@ -3919,7 +3921,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
        지붕 X 크로스 폴, 면마다 아치형 문 프레임(롱 Pro는 빨간 프레임)과 큰 문·메쉬창. */
     function tentLivingShell(g, def, w, d, h) {
       var isLong = /롱/.test(def.name || '');
-      var cloth = clothMat('#8f7a63'), inner = clothMat('#5a4c3f'), red = clothMat('#a3262b');
+      var cloth = clothMat(def.cloth ? tentTone(def).cloth : '#8f7a63'), inner = clothMat('#5a4c3f'), red = clothMat('#a3262b');
       var alu = MAT.alu || MAT.steel, frameM = isLong ? red : alu;
       var rx = w / 2, rz = d / 2, n = 8, tw = 0.62;
       function sp(c, e) { return (c < 0 ? -1 : 1) * Math.pow(Math.abs(c), e); }
@@ -3982,7 +3984,8 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
        o.both: 앞뒤 양쪽 전실(도크돔), o.red: 빨간 파이핑, o.cloth: 원단색, o.vest: 전실 끝 높이 비율 */
     function spCloth(def) {
       var n = def.name || '';
-      if (/어메니티돔 [SML]$/.test(n)) { return '#c4903f'; }
+      if (def.cloth) { return tentTone(def).cloth; }      // 제품 사진에서 잰 프로파일 색 우선
+      if (/어메니티돔 [SML]$/.test(n)) { return '#a3804f'; }
       if (/알파브리즈|볼트|도크돔/.test(n)) { return '#ddd5c4'; }
       if (/어메니티돔 [23]|랜드네스트/.test(n)) { return '#9c8a77'; }
       return '#8f7a63';
@@ -3992,14 +3995,20 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       o = o || {};
       var cloth = clothMat(o.cloth || spCloth(def)), inner = clothMat('#4e4337'), red = clothMat('#a3262b');
       var alu = o.dark ? MAT.steelDark : (MAT.alu || MAT.steel), useRed = o.red != null ? o.red : spRed(def);
+      var sleeve = clothMat(mixCol(o.cloth || '#2b4538', '#000000', 0.2));   // 힐레베르그: 폴은 같은 원단 슬리브 속에 들어가 겉에 폴이 안 보인다
       var hx = w / 2, rz = d / 2;
       var bodyL = o.both ? Math.min(w * 0.5, d * 1.0) : Math.min(d * 1.02, w * 0.74);
       var xb = o.both ? 0 : -hx + bodyL / 2, rxB = bodyL / 2;
       var vest = o.vest != null ? o.vest : 0.5;
       function sp(c, e) { return (c < 0 ? -1 : 1) * Math.pow(Math.abs(c), e); }
-      function dome(th, a) {           // a ∈ [0, π/2]
-        var r = Math.pow(Math.cos(a), 0.8);
-        return [xb + rxB * r * sp(Math.cos(th), 0.8), h * Math.sin(a), rz * r * sp(Math.sin(th), 0.8)];
+      /* 2026-12-06 실사: 대각선 X 폴 2개가 만드는 돔. 폴은 팽팽한 탄성 아치(밑에서 가파르고 위가 둥근),
+         평면은 폴 끝(네 모서리)이 꼭짓점인 둥근 사각, 폴과 폴 사이 원단은 장력으로 살짝 안쪽으로 눌려
+         면(패널)이 생긴다 — 둥근 공 모양(블롭) 대신 폴 선이 또렷한 돔. a ∈ [0, π/2] (0=바닥, π/2=정점) */
+      function dome(th, a) {
+        var s = 1 - a / (Math.PI / 2), m = Math.pow(Math.sin(2 * (th - Math.PI / 4)), 2);
+        var r = s * (1 - 0.07 * m * Math.sin(Math.PI * Math.min(1, s * 1.1)));
+        var y = h * Math.pow(Math.max(0, 1 - s * s), 0.58) * (1 - 0.06 * m * 4 * s * (1 - s));
+        return [xb + rxB * r * sp(Math.cos(th), 0.6), y, rz * r * sp(Math.sin(th), 0.6)];
       }
       function off(p, k, cx) {
         var dx = p[0] - (cx == null ? xb : cx), L = Math.sqrt(dx * dx + p[2] * p[2]) || 0.001, f = (L + k) / L;
@@ -4011,19 +4020,25 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       var sides = o.both ? [1, -1] : [1];
       sides.forEach(function (sx) {
         var x0 = xb + sx * rxB * 0.35, x1 = sx * hx;
-        var h0 = h * 0.94, h1 = h * vest, z0 = rz * 0.92, z1 = rz * (0.45 + 0.25 * vest);
+        /* 전실: 브림(챙) 폴이 받치는 넓은 차양 — 끝으로 갈수록 낮아지지만 폭은 거의 유지되고
+           단면은 둥근 터널이 아니라 위가 넓적한 사다리꼴에 가깝다(원단이 팽팽히 당겨진 면) */
+        var h0 = h * 0.86, h1 = h * vest, z0 = rz * 0.94, z1 = rz * (0.62 + 0.2 * vest);
         function hood(u, v) {           // u ∈ [-1,1] 폭, v ∈ [0,1] 길이
-          var hv = h0 + (h1 - h0) * Math.pow(v, 0.9), zz = z0 + (z1 - z0) * v;
-          return [x0 + (x1 - x0) * v, hv * Math.pow(Math.max(0, 1 - u * u), 0.55), u * zz];
+          var hv = h0 + (h1 - h0) * Math.pow(v, 0.7), zz = z0 + (z1 - z0) * v;
+          return [x0 + (x1 - x0) * v, hv * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u), 2.6)), 0.5), u * zz];
         }
         g.add(surfMesh(hood, -1, 1, 0, 1, 24, 12, [2, 2], cloth));
         // 전실 끝 패널 + 문
         g.add(surfMesh(function (u, v) { var q = hood(u, 1); return [x1, q[1] * v, q[2]]; }, -1, 1, 0, 1, 16, 4, [1, 1], cloth));
-        g.add(surfMesh(function (u, v) { var q = hood(u * 0.55, 1); return [x1 + sx * 0.006, q[1] * v * 0.92, q[2]]; }, -1, 1, 0, 1, 12, 4, [1, 1], DOOR === 'tpu' ? MAT.tpu : MAT.dark));
+        var dw = o.innerCol ? 0.86 : 0.5, dh = o.innerCol ? 0.96 : 0.88;   // 힐레베르그: 전실 문을 크게 열어 노란 이너가 보인다
+        g.add(surfMesh(function (u, v) { var q = hood(u * dw, 1); return [x1 + sx * 0.006, q[1] * v * dh, q[2]]; }, -1, 1, 0, 1, 12, 4, [1, 1], o.innerCol ? clothMat(o.innerCol) : (DOOR === 'tpu' ? MAT.tpu : (DOOR === 'open' ? MAT.dark : clothMat(mixCol(o.cloth || spCloth(def), '#000000', 0.18))))));
+        if (o.innerCol) {               // 힐레베르그: 전실 문을 옆으로 말아 묶어 둔 모습
+          g.add(tube([0, 0.25, 0.5, 0.75, 1].map(function (t) { var q = hood(0.6, 1 - 0.02); return [x1 + sx * 0.02, q[1] * (0.95 - 0.9 * t), q[2] + 0.03]; }), 0.035, cloth, 8, 6));
+        }
         // 전실 아치 폴 (입구 쪽, 중간)
         [0.97, 0.45].forEach(function (vv) {
           var pts = []; for (var i = 0; i <= 18; i++) { var q = hood(-1 + 2 * i / 18, vv); pts.push([q[0], q[1] + 0.012, q[2] * 1.01]); }
-          g.add(tube(pts, 0.011, useRed && vv > 0.9 ? red : alu, 30, 5));
+          g.add(tube(pts, o.innerCol ? 0.016 : 0.011, o.innerCol ? sleeve : (useRed && vv > 0.9 ? red : alu), 30, 5));
         });
         if (useRed) {
           [-1, 1].forEach(function (su) {
@@ -4037,7 +4052,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         var pts = [], i;
         for (i = 0; i <= 14; i++) { pts.push(off(dome(th, Math.PI / 2 * i / 14 * 0.999), 0.02)); }
         for (i = 14; i >= 0; i--) { pts.push(off(dome(th + Math.PI, Math.PI / 2 * i / 14 * 0.999), 0.02)); }
-        g.add(tube(pts, 0.012, useRed ? red : alu, 56, 6));
+        g.add(tube(pts, o.innerCol ? 0.018 : 0.012, o.innerCol ? sleeve : (useRed ? red : alu), 56, 6));
       });
       [Math.PI / 2, -Math.PI / 2].forEach(function (th) {
         g.add(surfMesh(function (u, v) { return off(dome(th + (u - 0.5) * 0.7, 0.18 + v * 0.5), 0.006); }, 0, 1, 0, 1, 10, 8, [1, 1], MAT.mesh));
@@ -4056,8 +4071,13 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
        앞뒤 끝은 비스듬히 줄어드는 형태. 옆 가장자리는 땅에서 조금 떠 있다. */
     function tentStation(g, def, w, d, h, o) {
       o = o || {};
-      var cloth = clothMat(o.cloth || '#8f7a63'), inner = clothMat('#5a4c3f'), alu = MAT.alu || MAT.steel;
+      var cloth = clothMat(o.cloth || (def.cloth ? tentTone(def).cloth : '#8f7a63')), inner = clothMat('#5a4c3f'), alu = MAT.alu || MAT.steel;
       var hx = w / 2, rz = d / 2, L1 = hx * (1 - (o.end || 0.3)), lift = o.lift != null ? o.lift : 0.18;
+      if (o.innerCol) {                 // 플라이 아래 매달린 이너(삼각 단면) — 끝으로 들여다보이는 노란 이너
+        var iy = h * 0.86, iz = rz * 0.55, il = L1 * 0.98, im = clothMat(o.innerCol);
+        g.add(surfMesh(function (u, v) { var zz = (-1 + 2 * v) * iz; return [-il + 2 * il * u, 0.02 + (iy - 0.02) * (1 - Math.abs(zz) / iz), zz]; }, 0, 1, 0, 1, 4, 8, [1, 1], im));
+        [-1, 1].forEach(function (sx) { g.add(surfMesh(function (u, v) { var zz = (-1 + 2 * u) * iz * (1 - v); return [sx * il, 0.02 + (iy - 0.02) * v, zz]; }, 0, 1, 0, 1, 6, 6, [1, 1], im)); });
+      }
       function surf(x, z) {
         var s = Math.min(1, Math.abs(z) / rz), a = Math.abs(x), k = a > L1 ? (a - L1) / (hx - L1) : 0;
         var y = lift + (h - lift) * Math.pow(1 - s, 1.25);
@@ -4066,7 +4086,13 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         return [x, y, zz];
       }
       groundsheet(g, w * 0.7, d * 0.75, 0.2);
-      g.add(surfMesh(function (u, v) { return surf(-hx + u * w, -rz + v * d); }, 0, 1, 0, 1, 48, 24, [4, 3], cloth));
+      if (o.innerCol) {                 // 앞 전실 문 절반(+z)을 열어 둔 모습 — 이너가 보인다
+        g.add(surfMesh(function (u, v) { return surf(-hx + u * (hx + L1), -rz + v * d); }, 0, 1, 0, 1, 40, 24, [4, 3], cloth));
+        g.add(surfMesh(function (u, v) { return surf(L1 + u * (hx - L1), -rz + v * rz); }, 0, 1, 0, 1, 10, 12, [1, 2], cloth));
+        g.add(tube([0, 0.2, 0.4, 0.6, 0.8, 1].map(function (t) { var p = surf(L1 + 0.02, rz * t * 0.98); return [p[0], p[1] + 0.03, p[2]]; }), 0.03, cloth, 10, 6));
+      } else {
+        g.add(surfMesh(function (u, v) { return surf(-hx + u * w, -rz + v * d); }, 0, 1, 0, 1, 48, 24, [4, 3], cloth));
+      }
       // 메인 폴 2개 (능선 양끝) + 능선 이음
       [-L1, L1].forEach(function (x0) { g.add(rod([x0, 0.02, 0], [x0, h - 0.01, 0], 0.016, alu)); });
       // 가장자리 보조 폴 (옆 처마를 들어올림)
@@ -4121,7 +4147,18 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         g.add(surfMesh(function (a, b) {        // 말아 올린 전실 문(밝은 그린 패널)
           var x = xa + (hx - xa) * a * 0.75, p = surf(x, 0.35 + 0.6 * b);
           return [p[0], p[1] + 0.01, p[2] * 1.01];
-        }, 0, 1, 0, 1, 8, 6, [1, 1], clothMat('#58775f')));
+        }, 0, 1, 0, 1, 8, 6, [1, 1], clothMat(tint(o.cloth || '#2b4538', 1.12))));
+      }
+      /* 앞 전실 옆문(+z 쪽)을 열어 둔 모습 — 공식 사진처럼 노란 이너 문이 비쳐 보이고,
+         문 원단은 위쪽 가장자리에 말려 있다 */
+      if (!o.closed) {
+        var dl = (hx - x1) * 0.62;
+        g.add(surfMesh(function (a, b) {
+          var x = x1 + 0.03 + dl * a, u = 0.98 - (0.78 - 0.7 * a) * b, p = surf(x, u);
+          return [p[0], p[1] + 0.012, p[2] * 1.02 + 0.018];
+        }, 0, 1, 0, 1, 10, 8, [1, 1], innerY));
+        var rl = []; for (var ri = 0; ri <= 10; ri++) { var ra = ri / 10, rp = surf(x1 + 0.03 + dl * ra, 0.98 - (0.78 - 0.7 * ra)); rl.push([rp[0], rp[1] + 0.02, rp[2] * 1.02 + 0.02]); }
+        g.add(tube(rl, 0.028, cloth, 14, 6));
       }
       // 후프 폴 (검정, 원단 위)
       xs.forEach(function (x) {
@@ -5593,10 +5630,16 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         if (hmo) { tentHeim(g, def, w, d, h, hmo); blob(g, w, d); return; }
       }
       if (def.brand === '힐레베르그') {
-        var hbo = hbTunnelOpts(def.name || '');
-        if (hbo) { tentHBTunnel(g, def, w, d, h, hbo); blob(g, w, d); return; }
-        if (/^아틀라스/.test(def.name || '')) { tentAtlas(g, def, w, d, h); blob(g, w, d); return; }
-        if (/^아나리스/.test(def.name || '')) { tentStation(g, def, w, d, h, { end: 0.32, lift: 0.04, cloth: '#3e5c49' }); blob(g, w, d); return; }
+        /* 2026-12-06 실사 색: 공식 제품 사진 원단 중앙값 — 힐레베르그 그린은 짙은 병록색,
+           택티컬 케론은 올리브 카키, 택티컬 아틀라스는 짙은 회녹, 루나 악틱은 옅은 청회색 */
+        var hbN = def.name || '', hbC = '#2b4538';
+        if (/루나악틱/.test(hbN)) { hbC = '#a7b4b6'; }
+        else if (/택티컬/.test(hbN)) { hbC = /^아틀라스/.test(hbN) ? '#34423d' : '#5f5e45'; }
+        else if (/^아틀라스/.test(hbN)) { hbC = '#c23a2f'; }
+        var hbo = hbTunnelOpts(hbN);
+        if (hbo) { hbo.cloth = hbC; tentHBTunnel(g, def, w, d, h, hbo); blob(g, w, d); return; }
+        if (/^아틀라스/.test(hbN)) { tentAtlas(g, Object.assign({}, def, { cloth: hbC, cloth2: hbC }), w, d, h); blob(g, w, d); return; }
+        if (/^아나리스/.test(hbN)) { tentStation(g, def, w, d, h, { end: 0.32, lift: 0.04, cloth: hbC, innerCol: '#d8a632' }); blob(g, w, d); return; }
         var HBD = [
           [/^알락/, { both: true, vest: 0.32 }], [/^스타이카/, { both: true, vest: 0.3 }],
           [/^솔로/, { vest: 0.36 }], [/^우나/, { vest: 0.22 }], [/^니악/, { vest: 0.16 }],
@@ -5605,7 +5648,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         ];
         for (var hi = 0; hi < HBD.length; hi++) {
           if (HBD[hi][0].test(def.name || '')) {
-            var oo = HBD[hi][1]; oo.cloth = '#3e5c49'; oo.red = false; oo.dark = true;
+            var oo = HBD[hi][1]; oo.cloth = hbC; oo.red = false; oo.dark = true; oo.innerCol = '#d8a632';
             tentSPDome(g, def, w, d, h, oo); blob(g, w, d); return;
           }
         }
@@ -8877,7 +8920,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         if (o.isMesh && o.material && o.material.emissive && o.material.userData && o.material.userData.lamp) { o.material.emissiveIntensity = NIGHT ? 2.2 : 0.15; }
       });
       LITES.forEach(function (L) { L.o.intensity = NIGHT ? L.night : L.day; if (L.nc != null) { L.o.color.setHex(NIGHT ? L.nc : L.dc); } });
-      if (SUN) { SUN.intensity = NIGHT ? 0.18 : 2.5; SUN.color.setHex(NIGHT ? 0x9fb4e0 : 0xfff0d2); }
+      if (SUN) { SUN.intensity = NIGHT ? 0.18 : 3.1; SUN.color.setHex(NIGHT ? 0x9fb4e0 : 0xfff0d2); }
       SCENE.background = NIGHT ? nightTex() : envTex();
       SCENE.environment = NIGHT ? nightTex() : envTex();
       if (SCENE.fog) { SCENE.fog.color.setHex(NIGHT ? 0x0b1322 : 0xd9e1dc); }
@@ -9212,9 +9255,9 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
 
     function updateSun(scene, W, D) {
       if (!SUN) {
-        SUN = new T3.DirectionalLight(0xfff0d2, 2.5);
+        SUN = new T3.DirectionalLight(0xfff0d2, 3.1);
         SUN.castShadow = true;
-        SUN.shadow.mapSize.set(2048, 2048);
+        SUN.shadow.mapSize.set(3072, 3072);
         SUN.target = new T3.Object3D();
         scene.add(SUN.target);
       }
@@ -9237,18 +9280,19 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       scene.environment = envTex();
       scene.background = envTex();
       scene.fog = new T3.Fog(0xd9e1dc, Math.max(26, 30), 110);
-      var hemi = new T3.HemisphereLight(0xdcecff, 0x545c3d, 0.55);
+      /* 실사 쪽으로: 햇빛(키)을 키우고 평평하게 만드는 환경광은 줄여 원단 곡면에 명암이 생기게 — 하늘(위)·땅(아래) 반사색은 유지 */
+      var hemi = new T3.HemisphereLight(0xdcecff, 0x545c3d, 0.42);
       scene.add(hemi);
-      var fill = new T3.DirectionalLight(0xdce8ff, 0.30);
+      var fill = new T3.DirectionalLight(0xdce8ff, 0.24);
       fill.position.set(9, 4.5, -8);
       scene.add(fill);
-      var amb = new T3.AmbientLight(0xffffff, 0.42);
+      var amb = new T3.AmbientLight(0xffffff, 0.16);
       scene.add(amb);
-      var hemi2 = new T3.HemisphereLight(0xe6eef7, 0x8a8668, 0.62);
+      var hemi2 = new T3.HemisphereLight(0xe6eef7, 0x8a8668, 0.34);
       hemi2.position.set(0, 8, 0);
       scene.add(hemi2);
-      LITES = [{ o: hemi, day: 0.55, night: 0.07, dc: 0xdcecff, nc: 0x6f86b8 }, { o: fill, day: 0.3, night: 0.04, dc: 0xdce8ff, nc: 0x7f95c9 },
-        { o: amb, day: 0.42, night: 0.05, dc: 0xffffff, nc: 0x8ea2cf }, { o: hemi2, day: 0.62, night: 0.06, dc: 0xe6eef7, nc: 0x7488b4 }];
+      LITES = [{ o: hemi, day: 0.42, night: 0.07, dc: 0xdcecff, nc: 0x6f86b8 }, { o: fill, day: 0.24, night: 0.04, dc: 0xdce8ff, nc: 0x7f95c9 },
+        { o: amb, day: 0.16, night: 0.05, dc: 0xffffff, nc: 0x8ea2cf }, { o: hemi2, day: 0.34, night: 0.06, dc: 0xe6eef7, nc: 0x7488b4 }];
       if (NIGHT) { setNight(true); }
     }
 
