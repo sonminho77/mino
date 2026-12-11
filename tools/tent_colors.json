@@ -879,6 +879,131 @@
 "샌드",
 "#b8a27e"
 ]
+],
+"218": [
+[
+"std",
+"기본 색상",
+""
+],
+[
+"ivory",
+"아이보리",
+"#ddd5c2"
+]
+],
+"217": [
+[
+"std",
+"기본 색상",
+""
+],
+[
+"ivory",
+"아이보리",
+"#ddd5c2"
+]
+],
+"230": [
+[
+"std",
+"기본 색상",
+""
+],
+[
+"ivory",
+"아이보리",
+"#ddd5c2"
+]
+],
+"228": [
+[
+"std",
+"기본 색상",
+""
+],
+[
+"ivory",
+"아이보리",
+"#ddd5c2"
+]
+],
+"225": [
+[
+"std",
+"기본 색상",
+""
+],
+[
+"ivory",
+"아이보리",
+"#ddd5c2"
+]
+],
+"210": [
+[
+"std",
+"기본 색상",
+""
+],
+[
+"ivory",
+"아이보리",
+"#ddd5c2"
+],
+[
+"ivbf",
+"아이보리 블랙프레임 에디션(알펜 별주)",
+"#ddd5c2",
+1,
+"#1c1c1c"
+]
+],
+"325": [
+[
+"khaki",
+"카키",
+""
+],
+[
+"tan",
+"탄",
+"#c9b38e"
+],
+[
+"black",
+"블랙",
+"#2e2d2b"
+]
+],
+"326": [
+[
+"khaki",
+"카키",
+""
+],
+[
+"tan",
+"탄",
+"#c9b38e"
+],
+[
+"black",
+"블랙",
+"#2e2d2b"
+]
+],
+"327": [
+[
+"khaki",
+"카키",
+""
+],
+[
+"tan",
+"탄",
+"#c9b38e"
+]
 ]
 },
 "src": {
@@ -932,6 +1057,15 @@
 "5106": "Springbar 공식 색상(기존)",
 "5107": "Springbar 공식 색상(기존)",
 "5108": "Springbar 공식 색상(기존)",
-"5109": "Springbar 공식 색상(기존)"
+"5109": "Springbar 공식 색상(기존)",
+"218": "Snow Peak 공식몰 「アイボリーの魅力」 특집(ec.snowpeak.co.jp/s/feature/ivory_color.html)",
+"217": "Snow Peak 공식몰 「アイボリーの魅力」 특집(ec.snowpeak.co.jp/s/feature/ivory_color.html)",
+"230": "Snow Peak 공식몰 「アイボリーの魅力」 특집(ec.snowpeak.co.jp/s/feature/ivory_color.html)",
+"228": "Snow Peak 공식몰 「アイボリーの魅力」 특집(ec.snowpeak.co.jp/s/feature/ivory_color.html)",
+"225": "Snow Peak 공식몰 「アイボリーの魅力」 특집(ec.snowpeak.co.jp/s/feature/ivory_color.html)",
+"210": "Snow Peak 공식몰 「アイボリーの魅力」 특집(ec.snowpeak.co.jp/s/feature/ivory_color.html) · BE-PAL 2026 알펜 별주 「ランドロックアイボリー ブラックフレームエディション」 한정",
+"325": "DOD 카마보코텐트3: 카키·탄(camphack 5575), 블랙은 S·M만 일반 판매(camphack 9335)",
+"326": "DOD 카마보코텐트3: 카키·탄(camphack 5575), 블랙은 S·M만 일반 판매(camphack 9335)",
+"327": "DOD 카마보코텐트3: 카키·탄(camphack 5575), 블랙은 S·M만 일반 판매(camphack 9335)"
 }
 }
