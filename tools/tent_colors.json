@@ -1495,6 +1495,221 @@
 "스모키 올리브",
 "#6e7059"
 ]
+],
+"781": [
+[
+"photo",
+"기본(제품 사진 색)",
+""
+],
+[
+"blk_cairo",
+"블랙/카이로 카모",
+"#a08e6b"
+],
+[
+"blk_grey",
+"블랙/그레이",
+"#8d8f91"
+]
+],
+"782": [
+[
+"photo",
+"기본(제품 사진 색)",
+""
+],
+[
+"blk_castlerock",
+"블랙/캐슬록",
+"#a9a59b"
+],
+[
+"blk_cairo",
+"블랙/카이로 카모",
+"#a08e6b"
+],
+[
+"blk_grey",
+"블랙/그레이",
+"#8d8f91"
+],
+[
+"fdmtl",
+"FDMTL 에디션 블랙/블루",
+"#3d5a80",
+1
+]
+],
+"789": [
+[
+"photo",
+"기본(제품 사진 색)",
+""
+],
+[
+"neon_castlerock",
+"네온 레드/캐슬록",
+"#a9a59b"
+],
+[
+"blk_red",
+"블랙/레드",
+"#b3312b"
+]
+],
+"783": [
+[
+"photo",
+"기본(제품 사진 색)",
+""
+],
+[
+"blk_red",
+"블랙/레드",
+"#b3312b"
+],
+[
+"blk_white",
+"블랙/화이트",
+"#e8e8e4"
+]
+],
+"784": [
+[
+"photo",
+"기본(제품 사진 색)",
+""
+],
+[
+"blk_castlerock",
+"블랙/캐슬록",
+"#a9a59b"
+],
+[
+"blk_cairo",
+"블랙/카이로 카모",
+"#a08e6b"
+],
+[
+"blk_grey",
+"블랙/그레이",
+"#8d8f91"
+]
+],
+"790": [
+[
+"photo",
+"기본(제품 사진 색)",
+""
+],
+[
+"blk_red",
+"블랙/레드",
+"#b3312b"
+],
+[
+"neon_castlerock",
+"네온 레드/캐슬록",
+"#a9a59b"
+],
+[
+"neoblack",
+"네오 블랙",
+"#2a2a2a"
+]
+],
+"785": [
+[
+"photo",
+"기본(제품 사진 색)",
+""
+],
+[
+"neon_castlerock",
+"네온 레드/캐슬록",
+"#a9a59b"
+],
+[
+"neoblack",
+"네오 블랙",
+"#2a2a2a"
+],
+[
+"blk_red",
+"블랙/레드",
+"#b3312b"
+],
+[
+"66north",
+"66노스 한정판 라이트 그레이/네온 레드",
+"#c9cbcc",
+1
+]
+],
+"791": [
+[
+"photo",
+"기본(제품 사진 색)",
+""
+],
+[
+"blk_cairo",
+"블랙/카이로 카모",
+"#a08e6b"
+]
+],
+"787": [
+[
+"photo",
+"기본(제품 사진 색)",
+""
+],
+[
+"blk_cairo",
+"블랙/카이로 카모",
+"#a08e6b"
+],
+[
+"blk_grey",
+"블랙/그레이",
+"#8d8f91"
+],
+[
+"maharishi",
+"마하리시 에디션 블랙/그린",
+"#4e5e43",
+1
+]
+],
+"786": [
+[
+"photo",
+"기본(제품 사진 색)",
+""
+],
+[
+"blk_sage",
+"블랙/세이지",
+"#8e9a84"
+]
+],
+"788": [
+[
+"photo",
+"기본(제품 사진 색)",
+""
+],
+[
+"blk_asphalt",
+"블랙/아스팔트",
+"#4a4c4e"
+],
+[
+"blk_tgrey",
+"블랙/택티컬 그레이",
+"#6d6f6b"
+]
 ]
 },
 "src": {
@@ -1583,6 +1798,24 @@
 "843": "NEMO 공식몰 nemoequipment.com 상품 옵션(Color) 2026-12-11",
 "844": "NEMO 공식몰 nemoequipment.com 상품 옵션(Color) 2026-12-11",
 "847": "NEMO 공식몰 nemoequipment.com 상품 옵션(Color) 2026-12-11",
-"848": "NEMO 공식몰 nemoequipment.com 상품 옵션(Color) 2026-12-11"
+"848": "NEMO 공식몰 nemoequipment.com 상품 옵션(Color) 2026-12-11",
+"781": "HEIMPLANET 공식몰 en.heimplanet.com 상품 목록(현행·Re-Stored·한정판) 2026-12-11",
+"782": "HEIMPLANET 공식몰 en.heimplanet.com 상품 목록(현행·Re-Stored·한정판) 2026-12-11",
+"789": "HEIMPLANET 공식몰 en.heimplanet.com 상품 목록(현행·Re-Stored·한정판) 2026-12-11",
+"783": "HEIMPLANET 공식몰 en.heimplanet.com 상품 목록(현행·Re-Stored·한정판) 2026-12-11",
+"784": "HEIMPLANET 공식몰 en.heimplanet.com 상품 목록(현행·Re-Stored·한정판) 2026-12-11",
+"790": "HEIMPLANET 공식몰 en.heimplanet.com 상품 목록(현행·Re-Stored·한정판) 2026-12-11",
+"785": "HEIMPLANET 공식몰 en.heimplanet.com 상품 목록(현행·Re-Stored·한정판) 2026-12-11",
+"791": "HEIMPLANET 공식몰 en.heimplanet.com 상품 목록(현행·Re-Stored·한정판) 2026-12-11",
+"787": "HEIMPLANET 공식몰 en.heimplanet.com 상품 목록(현행·Re-Stored·한정판) 2026-12-11",
+"786": "HEIMPLANET 공식몰 en.heimplanet.com 상품 목록(현행·Re-Stored·한정판) 2026-12-11",
+"788": "HEIMPLANET 공식몰 en.heimplanet.com 상품 목록(현행·Re-Stored·한정판) 2026-12-11"
+},
+"checked": {
+"헬스포츠": "helsport.com 공식몰 — 모델마다 한 가지 색(라인 색: Pro Green·Adventure Grey·Seeker Green 등)",
+"MSR": "cascadedesigns.com 공식몰 — 현행 텐트는 색 옵션 없음",
+"켈티": "kelty.com 공식몰 — 일반 텐트는 색 옵션 없음",
+"더스턴기어": "durstongear.com 공식몰 — 색 옵션 없음",
+"제인아츠": "zanearts.com 공식몰 — 텐트 모두 1컬러"
 }
 }
