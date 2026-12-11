@@ -4520,7 +4520,9 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
        · 거의 정사각에 가까운 둥근 사각 바닥, 아래 벽은 가파르게 서고 위는 넓게 둥근 큰 돔(높이 2m)
        · 겉에 검은 폴(17mm)이 클립으로: 앞·뒤 끝 아치(끝벽 테두리), 지붕을 가로지르는 대각 아치 2개, 가운데 가로 아치
        · 공식 사진처럼 앞 끝벽을 떼어 낸 모습 — 큰 아치 입구로 안쪽 원단·회색 바닥이 보인다, 옆면엔 둥근 환기구 덮개 */
-    function tentHBAtlas(g, def, w, d, h, col) {
+    function tentHBAtlas(g, def, w, d, h, col, inner) {
+      /* 입구는 2D 평면도처럼 앞(+z)을 보게 — 아래 식은 입구가 +x라 90° 돌린 묶음 안에 w·d를 바꿔 만든다 */
+      if (!inner) { var sub = new T3.Group(); sub.rotation.y = -Math.PI / 2; g.add(sub); tentHBAtlas(sub, def, d, w, h, col, true); return; }
       var cloth = clothMat(col), floorM = clothMat('#8d9093'), poleM = new T3.MeshStandardMaterial({ color: 0x141414, metalness: 0.3, roughness: 0.55 });
       var rx = w / 2 * 0.98, rz = d / 2 * 0.98, PW = 3.4;
       function zb(x) { return rz * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(x / rx), PW)), 1 / PW); }
@@ -9351,12 +9353,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
           g.add(at(bx(0.035, bodyH * 0.98, 0.035, cornerMat), c[0] * (w / 2 - 0.012), bodyH / 2, c[1] * (d / 2 - 0.012)));
           g.add(at(bx(0.038, lidH * 0.95, 0.038, cornerMat), c[0] * (w / 2 - 0.012), bodyH + lidH / 2 + 0.004, c[1] * (d / 2 - 0.012)));
         });
-        [-1, 1].forEach(function (sd) {
-          for (var r2 = 0; r2 < 3; r2++) {
-            var y0 = bodyH * (0.18 + r2 * 0.26), y1 = y0 + bodyH * 0.2;
-            g.add(rod([sd * (w / 2 + 0.002), y0, -d * 0.32], [sd * (w / 2 + 0.002), y1, d * 0.32], 0.005, MAT.steelDim));
-          }
-        });
+        // (2026-12-11) 옆면 사선 줄은 실제 제품에 없는 무늬라 뺐다 — 옆면은 매끈한 알루미늄 판
       }
       if (isIceco) {
         // 아이스코: 손잡이 빼고 전신 알루미늄 일체형! 디지털 온도 디스플레이
