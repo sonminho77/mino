@@ -1112,6 +1112,389 @@
 "#4d5038",
 1
 ]
+],
+"252": [
+[
+"photo",
+"기본(제품 사진 색)",
+""
+],
+[
+"gray",
+"그레이",
+"#8c8f8f"
+],
+[
+"khaki",
+"카키",
+"#a89a72"
+],
+[
+"green",
+"그린",
+"#5d7552"
+],
+[
+"blue",
+"블루",
+"#4f6f8f"
+]
+],
+"253": [
+[
+"photo",
+"기본(제품 사진 색)",
+""
+],
+[
+"khaki",
+"카키",
+"#a89a72"
+],
+[
+"gray",
+"그레이",
+"#8c8f8f"
+],
+[
+"green",
+"그린",
+"#5d7552"
+],
+[
+"blue",
+"블루",
+"#4f6f8f"
+]
+],
+"254": [
+[
+"photo",
+"기본(제품 사진 색)",
+""
+],
+[
+"gray",
+"그레이",
+"#8c8f8f"
+],
+[
+"blue",
+"블루",
+"#4f6f8f"
+],
+[
+"khaki",
+"카키",
+"#a89a72"
+],
+[
+"green",
+"그린",
+"#5d7552"
+]
+],
+"270": [
+[
+"photo",
+"기본(제품 사진 색)",
+""
+],
+[
+"moonsand",
+"문 샌드",
+"#cfc3a6"
+],
+[
+"moonrock",
+"문 록 그레이",
+"#7a7c7b"
+],
+[
+"sage",
+"세이지 그린",
+"#8f9e85"
+]
+],
+"271": [
+[
+"photo",
+"기본(제품 사진 색)",
+""
+],
+[
+"moonrock",
+"문 록 그레이",
+"#7a7c7b"
+],
+[
+"moonsand",
+"문 샌드",
+"#cfc3a6"
+],
+[
+"sage",
+"세이지 그린",
+"#8f9e85"
+]
+],
+"244": [
+[
+"photo",
+"기본(제품 사진 색)",
+""
+],
+[
+"gray",
+"그레이",
+"#8c8f8f"
+],
+[
+"khaki",
+"카키",
+"#a89a72"
+]
+],
+"245": [
+[
+"photo",
+"기본(제품 사진 색)",
+""
+],
+[
+"brown",
+"브라운",
+"#7a5c43"
+],
+[
+"sandgold",
+"샌드 골드",
+"#c8ab73"
+]
+],
+"264": [
+[
+"photo",
+"기본(제품 사진 색)",
+""
+],
+[
+"green",
+"그린",
+"#5d7552"
+],
+[
+"khaki",
+"카키",
+"#a89a72"
+]
+],
+"250": [
+[
+"photo",
+"기본(제품 사진 색)",
+""
+],
+[
+"green",
+"그린",
+"#5d7552"
+],
+[
+"blue",
+"블루",
+"#4f6f8f"
+],
+[
+"yellow",
+"옐로",
+"#d7b23a"
+]
+],
+"1225": [
+[
+"photo",
+"기본(제품 사진 색)",
+""
+],
+[
+"tangelo",
+"탠절로",
+"#cf6f3c"
+],
+[
+"lichen",
+"라이컨 그린",
+"#8a9a6a"
+]
+],
+"1226": [
+[
+"photo",
+"기본(제품 사진 색)",
+""
+],
+[
+"tangelo",
+"탠절로",
+"#cf6f3c"
+],
+[
+"lichen",
+"라이컨 그린",
+"#8a9a6a"
+]
+],
+"1228": [
+[
+"photo",
+"기본(제품 사진 색)",
+""
+],
+[
+"tangelo",
+"탠절로",
+"#cf6f3c"
+],
+[
+"lichen",
+"라이컨 그린",
+"#8a9a6a"
+]
+],
+"1229": [
+[
+"photo",
+"기본(제품 사진 색)",
+""
+],
+[
+"tangelo",
+"탠절로",
+"#cf6f3c"
+],
+[
+"lichen",
+"라이컨 그린",
+"#8a9a6a"
+]
+],
+"1227": [
+[
+"photo",
+"기본(제품 사진 색)",
+""
+],
+[
+"tangelo",
+"탠절로",
+"#cf6f3c"
+],
+[
+"lichen",
+"라이컨 그린",
+"#8a9a6a"
+],
+[
+"mercury",
+"머큐리",
+"#9aa0a3"
+]
+],
+"842": [
+[
+"photo",
+"기본(제품 사진 색)",
+""
+],
+[
+"birchbud",
+"버치 버드",
+"#c9c79b"
+],
+[
+"fog",
+"포그",
+"#b4b7b2"
+]
+],
+"843": [
+[
+"photo",
+"기본(제품 사진 색)",
+""
+],
+[
+"birchbud",
+"버치 버드",
+"#c9c79b"
+],
+[
+"fog",
+"포그",
+"#b4b7b2"
+]
+],
+"844": [
+[
+"photo",
+"기본(제품 사진 색)",
+""
+],
+[
+"birchbud",
+"버치 버드",
+"#c9c79b"
+],
+[
+"fog",
+"포그",
+"#b4b7b2"
+]
+],
+"847": [
+[
+"photo",
+"기본(제품 사진 색)",
+""
+],
+[
+"frost",
+"프로스트",
+"#d7dbd9"
+],
+[
+"silt",
+"실트",
+"#a39783"
+],
+[
+"smokeyolive",
+"스모키 올리브",
+"#6e7059"
+]
+],
+"848": [
+[
+"photo",
+"기본(제품 사진 색)",
+""
+],
+[
+"frost",
+"프로스트",
+"#d7dbd9"
+],
+[
+"silt",
+"실트",
+"#a39783"
+],
+[
+"smokeyolive",
+"스모키 올리브",
+"#6e7059"
+]
 ]
 },
 "src": {
@@ -1181,6 +1564,25 @@
 "188": "Nordisk 공식몰 Limited Editions 컬렉션(nordisk.eu/collections/limited-editions, 2026-12-11)",
 "195": "Nordisk 공식몰 Limited Editions 컬렉션(nordisk.eu/collections/limited-editions, 2026-12-11)",
 "203": "Nordisk 공식몰 Limited Editions 컬렉션(nordisk.eu/collections/limited-editions, 2026-12-11)",
-"205": "Nordisk 공식몰 Limited Editions 컬렉션(nordisk.eu/collections/limited-editions, 2026-12-11)"
+"205": "Nordisk 공식몰 Limited Editions 컬렉션(nordisk.eu/collections/limited-editions, 2026-12-11)",
+"252": "Naturehike 공식몰 naturehike.com 상품 옵션(Color) — products.json 2026-12-11",
+"253": "Naturehike 공식몰 naturehike.com 상품 옵션(Color) — products.json 2026-12-11",
+"254": "Naturehike 공식몰 naturehike.com 상품 옵션(Color) — products.json 2026-12-11",
+"270": "Naturehike 공식몰 naturehike.com 상품 옵션(Color) — products.json 2026-12-11",
+"271": "Naturehike 공식몰 naturehike.com 상품 옵션(Color) — products.json 2026-12-11",
+"244": "Naturehike 공식몰 naturehike.com 상품 옵션(Color) — products.json 2026-12-11",
+"245": "Naturehike 공식몰 naturehike.com 상품 옵션(Color) — products.json 2026-12-11",
+"264": "Naturehike 공식몰 naturehike.com 상품 옵션(Color) — products.json 2026-12-11",
+"250": "Naturehike 공식몰 naturehike.com 상품 옵션(Color) — products.json 2026-12-11",
+"1225": "Big Agnes 공식몰 bigagnes.com 상품 옵션(Color) 2026-12-11",
+"1226": "Big Agnes 공식몰 bigagnes.com 상품 옵션(Color) 2026-12-11",
+"1228": "Big Agnes 공식몰 bigagnes.com 상품 옵션(Color) 2026-12-11",
+"1229": "Big Agnes 공식몰 bigagnes.com 상품 옵션(Color) 2026-12-11",
+"1227": "Big Agnes 공식몰 bigagnes.com 상품 옵션(Color) 2026-12-11",
+"842": "NEMO 공식몰 nemoequipment.com 상품 옵션(Color) 2026-12-11",
+"843": "NEMO 공식몰 nemoequipment.com 상품 옵션(Color) 2026-12-11",
+"844": "NEMO 공식몰 nemoequipment.com 상품 옵션(Color) 2026-12-11",
+"847": "NEMO 공식몰 nemoequipment.com 상품 옵션(Color) 2026-12-11",
+"848": "NEMO 공식몰 nemoequipment.com 상품 옵션(Color) 2026-12-11"
 }
 }
