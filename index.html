@@ -10632,7 +10632,8 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
   });
   var HIDDEN_TENT = window.SIM_HIDDEN || [];
   var NGMETA = window.SIM_NGMETA || {};
-  var TENT_DEFS = TENTS.filter(function (t) { return HIDDEN_TENT.indexOf(t[0]) < 0; }).map(function (t) {
+  var HIDDEN_BRAND = ['아이두젠'];          // 2026-12-11 사용자 요청: 세팅 시뮬레이터에서 아이두젠 제외(장비 제원은 그대로)
+  var TENT_DEFS = TENTS.filter(function (t) { return HIDDEN_TENT.indexOf(t[0]) < 0 && HIDDEN_BRAND.indexOf(t[1]) < 0; }).map(function (t) {
     var d = {
       key: 't' + t[0], cat: 'tent', name: t[2], brand: t[1], type: t[3], id: t[0],
       w: t[4], d: t[5], h: t[6],
