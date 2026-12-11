@@ -4538,8 +4538,20 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         for (var k = 2; k < 36; k += 3) { var q = pts[k]; g.add(at(bx(0.05, 0.012, 0.05, poleM), q[0], q[1] - 0.01, q[2])); }   // 클립
       }
       var cx = rx * Math.pow(0.5, 1 / PW), cz = rz * Math.pow(0.5, 1 / PW);
-      pole(-cx, -cz, cx, cz); pole(-cx, cz, cx, -cz);                 // 지붕 대각 아치 2개
-      [xF, -xF, 0].forEach(function (x) { var zb0 = zb(x) * 0.995; pole(x, -zb0, x, zb0); });   // 앞·뒤 끝 아치 + 가운데 가로 아치
+      /* 2026-12-11 사용자 지적: 좌우 양옆(±z)에 폴 3개가 한 점에서 교차한다 — 옆면 허브(가운데, 높이 약 0.55h)를
+         가운데 세로 아치(620)와 앞·뒤로 기운 아치 2개(768)가 함께 지나, 옆에서 보면 '*' 모양. 기운 아치는 발이 한쪽(+x 또는 −x)에 있고
+         허브를 지나 지붕 위에서는 반대쪽으로 기울어 넘어간다 */
+      function poleXZ(ctrl) {
+        var cv = new T3.CatmullRomCurve3(ctrl.map(function (q) { return new T3.Vector3(q[0], 0, q[1]); }), false, 'centripetal');
+        var pts = cv.getPoints(60).map(function (v) { var r = Math.pow(Math.pow(Math.abs(v.x / rx), PW) + Math.pow(Math.abs(v.z / rz), PW), 1 / PW), k = r > 0.999 ? 0.999 / r : 1; return [v.x * k, H(v.x * k, v.z * k) + 0.03, v.z * k * 1.01]; });
+        g.add(tube(pts, 0.02, poleM, 80, 6));
+        for (var c2 = 3; c2 < pts.length - 2; c2 += 4) { var q = pts[c2]; g.add(at(bx(0.05, 0.012, 0.05, poleM), q[0], q[1] - 0.01, q[2])); }
+      }
+      var zh = rz * 0.87, zf0 = zb(0) * 0.999, xa = rx * 0.5, zfa = zb(xa) * 0.999, xr = rx * 0.42;
+      poleXZ([[0, -zf0], [0, -zh], [0, 0], [0, zh], [0, zf0]]);                       // 가운데 세로 아치
+      [1, -1].forEach(function (sg) { poleXZ([[sg * xa, -zfa], [0, -zh], [-sg * xr, 0], [0, zh], [sg * xa, zfa]]); });   // 기운 아치 2개
+      [xF, -xF].forEach(function (x) { var zb0 = zb(x) * 0.995; pole(x, -zb0, x, zb0); });   // 앞·뒤 끝 아치(입구 테두리)
+      [-1, 1].forEach(function (sz) { g.add(at(cy(0.04, 0.04, 0.05, 16, poleM), 0, H(0, sz * zh) + 0.03, sz * zh * 1.01)); });   // 옆 허브
       // 앞 입구 안쪽: 원단 안감이 보이도록 끝 아치 아래 테두리(원단 단)
       var hem = []; for (var j = 0; j <= 24; j++) { var zz = zb(xF) * (j / 12 - 1); hem.push([xF + 0.005, H(xF, zz) + 0.005, zz]); }
       g.add(tube(hem, 0.012, cloth, 30, 5));
@@ -12424,7 +12436,23 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
     return el;
   }
 
+  /* 받침(스탠드) 위 본체는 항상 받침과 같은 방향·같은 중심 — 회전·이동·가장자리 클램프 뒤에도 한쪽으로 쏠리지 않게
+     (2026-12-11 사용자 지적: 박스에 스탠드를 놓으면 좌우가 맞지 않고 한쪽으로 쏠림) */
+  function alignStands() {
+    st.items.forEach(function (it) {
+      if (!it.stand) { return; }
+      var sd = find(it.stand); if (!sd) { it.stand = null; return; }
+      sd.rot = it.rot || 0;
+      var s = sizeOf(it), ss = sizeOf(sd), cx = it.x + s.w / 2, cy = it.y + s.d / 2;
+      sd.x = clamp(cx - ss.w / 2, 0, Math.max(0, st.w - ss.w));
+      sd.y = clamp(cy - ss.d / 2, 0, Math.max(0, st.d - ss.d));
+      // 받침이 데크 가장자리에 걸려 밀렸으면 본체를 받침 가운데로 맞춘다
+      it.x = clamp(sd.x + ss.w / 2 - s.w / 2, 0, Math.max(0, st.w - s.w));
+      it.y = clamp(sd.y + ss.d / 2 - s.d / 2, 0, Math.max(0, st.d - s.d));
+    });
+  }
   function render() {
+    alignStands();
     var html = '';
     itemsEl.innerHTML = '';
     // 텐트는 항상 맨 뒤: 먼저 그리고 z-index 0 → 겹친 장비가 먼저 눌린다
