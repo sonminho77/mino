@@ -963,6 +963,7 @@ details.evcard .detbody{margin-top:.5rem;background:transparent;border:0;padding
 .sim3dbar{position:absolute;left:.5rem;bottom:.5rem;display:flex;gap:.3rem;flex-wrap:wrap}
 .sim3dbar .simbtn{font-size:.68rem;padding:.22rem .5rem;background:rgba(255,255,255,.9)}
 .sim3dbar #sim3dNight.on{background:#1b2a44;color:#ffd27a;border-color:#1b2a44}
+.simwx{display:inline-flex;align-items:center;gap:.3rem}.simwx select{max-width:9.5rem}.simwxinfo{font-size:.78rem;color:var(--muted,#666);line-height:1.3}.sim3dwx{cursor:default;font-weight:600}
 .simlegend{display:flex;flex-wrap:wrap;gap:.3rem .55rem;margin:.45rem 0 0;font-size:.66rem;color:var(--muted)}
 .simlegend i{display:inline-block;width:.62rem;height:.62rem;border-radius:3px;margin-right:.18rem;vertical-align:-1px}
 .simpalette{max-height:660px;overflow:auto;padding-right:.1rem}
@@ -1267,6 +1268,9 @@ html.simfs-open,body.simfs-open{overflow:hidden}
  <label>사이트 가로 <input type="number" id="simW" value="600" min="100" max="2000" step="10" inputmode="numeric"> cm</label>
  <label>세로 <input type="number" id="simD" value="500" min="100" max="2000" step="10" inputmode="numeric"> cm</label>
  <label>바닥 <select id="simGround" aria-label="바닥 재질"><option value="deck">데크</option><option value="grass">잔디</option><option value="gravel">파쇄석</option><option value="masato">마사토</option></select></label>
+ <label class="simwx">날씨 <select id="simWxReg" aria-label="날씨 지역"></select>
+ <select id="simWxMode" aria-label="날씨 적용 방식"><option value="live">실제 날씨</option><option value="clear">맑음</option><option value="cloudy">흐림</option><option value="rain">비</option><option value="snow">눈</option><option value="fog">안개</option><option value="storm">뇌우</option></select></label>
+ <span class="simwxinfo" id="simWxInfo" aria-live="polite"></span>
  <span class="simseg" role="group" aria-label="보기 전환">
  <button type="button" id="sim2d" class="on" aria-pressed="true">2D 평면</button>
  <button type="button" id="sim3d" aria-pressed="false">3D 입체</button>
@@ -1352,6 +1356,7 @@ html.simfs-open,body.simfs-open{overflow:hidden}
  <button type="button" class="simbtn" id="sim3dTop">위에서 보기</button>
  <button type="button" class="simbtn" id="sim3dFront">정면 보기</button>
  <button type="button" class="simbtn" id="sim3dNight" aria-pressed="false">🌙 밤으로</button>
+ <span class="simbtn sim3dwx" id="sim3dWx" hidden></span>
  <label class="simbtn ghost"><input type="checkbox" id="sim3dGhost"> 텐트 반투명</label>
  <label class="simbtn ghost">출입문
  <select id="simDoor" aria-label="텐트 출입문 재질">
@@ -9579,6 +9584,83 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         var cap = new T3.Mesh(new T3.RingGeometry(0.019, Rt, 6, 1).rotateX(-Math.PI / 2), lead); cap.rotation.y = Math.PI / 6; cap.position.y = yc + Hs / 2; g.add(cap);
       }
     };
+    /* ================================================================ WEATHER
+       지역 실제 날씨(Open-Meteo 현재값)를 받아 하늘색·햇빛·안개·비/눈 입자·눈 덮인 바닥에 적용한다.
+       kind: clear·cloudy·rain·snow·fog·storm, wind(m/s)는 빗줄기 기울기·눈 흩날림, temp(°C) 영하+눈이면 바닥에 눈이 쌓인다 */
+    var WX = { kind: 'clear', wind: 0, temp: null }, WXP = null, WXSNOW = null, WXT = null;
+    var WXK = {
+      clear: { sun: 1, amb: 1, fogN: 30, fogF: 110, sky: null },
+      cloudy: { sun: 0.34, amb: 0.9, fogN: 20, fogF: 75, sky: ['#b9c3ca', '#d9dee0', '#e4e6e2'] },
+      rain: { sun: 0.24, amb: 0.8, fogN: 12, fogF: 55, sky: ['#8e979f', '#b3b9bd', '#c4c8c6'] },
+      snow: { sun: 0.36, amb: 1.05, fogN: 10, fogF: 55, sky: ['#cdd3d9', '#e6e9ec', '#eef0f0'] },
+      fog: { sun: 0.3, amb: 0.95, fogN: 3, fogF: 24, sky: ['#cfd3d3', '#dfe2e1', '#e3e5e3'] },
+      storm: { sun: 0.14, amb: 0.62, fogN: 9, fogF: 42, sky: ['#5f6871', '#848b92', '#9a9f9d'] }
+    };
+    function wxSky(cols) {
+      var key = 'wx_' + cols.join(''); if (TEX[key]) { return TEX[key]; }
+      var w = 1024, h = 512, c = cv(w, h), x = c.getContext('2d'), gr = x.createLinearGradient(0, 0, 0, h);
+      gr.addColorStop(0, cols[0]); gr.addColorStop(0.45, cols[1]); gr.addColorStop(0.52, cols[2]); gr.addColorStop(0.56, '#a3a29a'); gr.addColorStop(1, '#67655e');
+      x.fillStyle = gr; x.fillRect(0, 0, w, h);
+      for (var i = 0; i < 90; i++) { var cx = (i * 211) % w, cy = 20 + (i * 97) % 200, rr = 40 + (i * 53) % 90, g2 = x.createRadialGradient(cx, cy, 0, cx, cy, rr); g2.addColorStop(0, 'rgba(255,255,255,0.16)'); g2.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g2; x.fillRect(cx - rr, cy - rr, rr * 2, rr * 2); }
+      var t = new T3.CanvasTexture(c); t.mapping = T3.EquirectangularReflectionMapping; t.colorSpace = T3.SRGBColorSpace; TEX[key] = t; return t;
+    }
+    function wxClearFx() {
+      if (WXP) { SCENE.remove(WXP); WXP.geometry.dispose(); WXP = null; }
+      if (WXSNOW) { SCENE.remove(WXSNOW); WXSNOW.geometry.dispose(); WXSNOW = null; }
+    }
+    function wxBuildFx() {
+      wxClearFx();
+      var st = state(), W = (st ? st.w : 600) / 100 + 4, D = (st ? st.d : 500) / 100 + 4, k = WX.kind, i;
+      if (k === 'rain' || k === 'storm') {           // 빗줄기: 짧은 선분, 바람 방향으로 기울어 빠르게 떨어진다
+        var n = k === 'storm' ? 2600 : 1600, pos = new Float32Array(n * 6), g = new T3.BufferGeometry();
+        for (i = 0; i < n; i++) { var x0 = (Math.random() - 0.5) * W, z0 = (Math.random() - 0.5) * D, y0 = Math.random() * 7; pos.set([x0, y0, z0, x0, y0 + 0.28, z0], i * 6); }
+        g.setAttribute('position', new T3.BufferAttribute(pos, 3));
+        WXP = new T3.LineSegments(g, new T3.LineBasicMaterial({ color: 0xc9d4de, transparent: true, opacity: 0.55, depthWrite: false }));
+        WXP.userData = { kind: 'rain', W: W, D: D, n: n }; WXP.frustumCulled = false; SCENE.add(WXP);
+      } else if (k === 'snow') {                     // 눈송이: 둥근 점, 천천히 흔들리며 내린다
+        var m = 2200, ps = new Float32Array(m * 3), g3 = new T3.BufferGeometry();
+        for (i = 0; i < m; i++) { ps.set([(Math.random() - 0.5) * W, Math.random() * 7, (Math.random() - 0.5) * D], i * 3); }
+        g3.setAttribute('position', new T3.BufferAttribute(ps, 3));
+        if (!TEX.flake) { var fc = cv(32, 32), fx = fc.getContext('2d'), fg = fx.createRadialGradient(16, 16, 0, 16, 16, 15); fg.addColorStop(0, 'rgba(255,255,255,1)'); fg.addColorStop(1, 'rgba(255,255,255,0)'); fx.fillStyle = fg; fx.fillRect(0, 0, 32, 32); TEX.flake = new T3.CanvasTexture(fc); }
+        WXP = new T3.Points(g3, new T3.PointsMaterial({ size: 0.065, map: TEX.flake, transparent: true, depthWrite: false, color: 0xffffff }));
+        WXP.userData = { kind: 'snow', W: W, D: D, n: m }; WXP.frustumCulled = false; SCENE.add(WXP);
+        if (WX.temp == null || WX.temp <= 1) {      // 영하권 눈: 사이트 바닥에 얇게 쌓인 눈
+          var sm = new T3.MeshStandardMaterial({ color: 0xf6f8fa, roughness: 0.95, metalness: 0, transparent: true, opacity: 0.7 });
+          WXSNOW = new T3.Mesh(new T3.PlaneGeometry(W + 6, D + 6).rotateX(-Math.PI / 2), sm); WXSNOW.position.y = 0.004; WXSNOW.receiveShadow = true; SCENE.add(WXSNOW);
+        }
+      }
+    }
+    function wxTick(t) {
+      if (!WXP) { return; }
+      var dt = WXT == null ? 0.016 : Math.min(0.05, t - WXT); WXT = t;
+      var u = WXP.userData, a = WXP.geometry.attributes.position, arr = a.array, w = Math.min(12, WX.wind || 0), i;
+      if (u.kind === 'rain') {
+        var vy = 9 * dt, vx = w * 0.35 * dt;
+        for (i = 0; i < u.n; i++) { var o = i * 6; arr[o + 1] -= vy; arr[o + 4] -= vy; arr[o] += vx; arr[o + 3] = arr[o] - w * 0.012;
+          if (arr[o + 1] < 0) { var nx = (Math.random() - 0.5) * u.W, nz = (Math.random() - 0.5) * u.D, ny = 6 + Math.random(); arr[o] = nx; arr[o + 1] = ny; arr[o + 2] = nz; arr[o + 3] = nx - w * 0.012; arr[o + 4] = ny + 0.28; arr[o + 5] = nz; } }
+      } else {
+        for (i = 0; i < u.n; i++) { var q = i * 3; arr[q + 1] -= (0.55 + (i % 7) * 0.05) * dt; arr[q] += (Math.sin(t * 0.9 + i) * 0.12 + w * 0.08) * dt; arr[q + 2] += Math.cos(t * 0.7 + i * 1.3) * 0.1 * dt;
+          if (arr[q + 1] < 0) { arr[q] = (Math.random() - 0.5) * u.W; arr[q + 1] = 6.5 + Math.random() * 0.5; arr[q + 2] = (Math.random() - 0.5) * u.D; } }
+      }
+      a.needsUpdate = true;
+    }
+    function wxApply() {
+      if (!SCENE) { return; }
+      var f = WXK[WX.kind] || WXK.clear;
+      LITES.forEach(function (L) { L.o.intensity = NIGHT ? L.night : L.day * f.amb; if (L.nc != null) { L.o.color.setHex(NIGHT ? L.nc : L.dc); } });
+      if (SUN) { SUN.intensity = NIGHT ? 0.18 * (f.sky ? 0.4 : 1) : 3.1 * f.sun; SUN.color.setHex(NIGHT ? 0x9fb4e0 : 0xfff0d2); }
+      SCENE.background = NIGHT ? (f.sky ? (TEX.nightCloud || (TEX.nightCloud = new T3.Color(0x121823))) : nightTex()) : (f.sky ? wxSky(f.sky) : envTex());
+      SCENE.environment = NIGHT ? nightTex() : (f.sky ? wxSky(f.sky) : envTex());
+      if (SCENE.fog) { SCENE.fog.color.set(NIGHT ? 0x0b1322 : (f.sky ? f.sky[2] : 0xd9e1dc)); SCENE.fog.near = Math.max(2, f.fogN); SCENE.fog.far = f.fogF; }
+      if (WXP && WXP.material) { WXP.material.opacity = NIGHT ? 0.35 : (WXP.userData.kind === 'rain' ? 0.55 : 1); }
+    }
+    function setWeather(w) {
+      w = w || {}; var nk = WXK[w.kind] ? w.kind : 'clear', changed = nk !== WX.kind || ((w.temp != null && w.temp <= 1) !== (WX.temp != null && WX.temp <= 1));
+      WX = { kind: nk, wind: +w.wind || 0, temp: w.temp == null ? null : +w.temp };
+      if (!SCENE) { return; }
+      if (changed || (!WXP && (nk === 'rain' || nk === 'snow' || nk === 'storm'))) { wxBuildFx(); }
+      wxApply();
+    }
     function setNight(on) {
       NIGHT = !!on;
       if (!SCENE) { return; }
@@ -9587,11 +9669,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         if (o.isMesh && o.material && o.material.emissive && o.material.userData && o.material.userData.lamp) { o.material.emissiveIntensity = NIGHT ? 2.2 : 0.15; }
         if (o.isMesh && o.material && o.material.userData && o.material.userData.shadeGlow) { o.material.emissiveIntensity = NIGHT ? o.material.userData.shadeGlow : 0; }
       });
-      LITES.forEach(function (L) { L.o.intensity = NIGHT ? L.night : L.day; if (L.nc != null) { L.o.color.setHex(NIGHT ? L.nc : L.dc); } });
-      if (SUN) { SUN.intensity = NIGHT ? 0.18 : 3.1; SUN.color.setHex(NIGHT ? 0x9fb4e0 : 0xfff0d2); }
-      SCENE.background = NIGHT ? nightTex() : envTex();
-      SCENE.environment = NIGHT ? nightTex() : envTex();
-      if (SCENE.fog) { SCENE.fog.color.setHex(NIGHT ? 0x0b1322 : 0xd9e1dc); }
+      wxApply();
     }
     function nightTex() {
       if (TEX.night) { return TEX.night; }
@@ -10059,6 +10137,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
     function sync(scene) {
       var st = state();
       SCENE = scene;
+      if (WXP && st && (WXP.userData.W !== st.w / 100 + 4 || WXP.userData.D !== st.d / 100 + 4)) { wxBuildFx(); }
       DOOR = (st && st.door) || 'skin';
       setGhost(!!(st && st.ghost));
       var W = st.w / 100, D = st.d / 100;
@@ -10106,6 +10185,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       }
       if (SCENE && NIGHT) { SCENE.traverse(function (o) { if (o.isPointLight && o.userData.fire) { o.intensity = o.userData.power * (0.85 + 0.15 * Math.sin(t * 9 + o.id) + 0.08 * Math.sin(t * 23 + o.id)); } }); }
       for (var si2 = SPINNERS.length - 1; si2 >= 0; si2--) { var sp = SPINNERS[si2]; if (!sp.parent || !sp.parent.parent) { SPINNERS.splice(si2, 1); continue; } sp.rotation.z = t * 3.2; }
+      wxTick(t);
       MAT.glow.emissiveIntensity = 0.9 + Math.sin(t * 3.1) * 0.12;
       if (MAT.ember) { MAT.ember.emissiveIntensity = 1.25 + Math.sin(t * 2.3) * 0.2 + Math.sin(t * 7.9) * 0.08; }
     }
@@ -10150,7 +10230,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       return { items: out, sceneKids: SCENE ? SCENE.children.length : -1, kids: kids };
     };
 
-    return { init: init, sync: sync, tick: tick, clear: clear, pick: pick, setNight: setNight };
+    return { init: init, sync: sync, tick: tick, clear: clear, pick: pick, setNight: setNight, setWeather: setWeather };
   }
 
   global.SIM3D = makeEngine;
@@ -12787,6 +12867,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
     ENG = window.SIM3D(T3, { state: function () { return st; }, sizeOf: sizeOf, defOf: defOf, hOf: hOf, slideInfo: slideInfo, SLIDES: SLIDES, slideLay: slideLay, slideArc: slideArc, unitLay: unitLay });
     ENG.init(scene3d);
     if (st.night && ENG.setNight) { ENG.setNight(true); }
+    if (ENG.setWeather && window.__simWxNow) { ENG.setWeather(window.__simWxNow()); }
     orbit = { theta: -0.9, phi: 0.88, r: 10, target: new T3.Vector3(0, 0, 0) };
     window.__simView = function (o) { if (o) { for (var k in o) { if (k === 'target') { orbit.target.set(o.target[0], o.target[1], o.target[2]); } else { orbit[k] = o[k]; } } } return { theta: orbit.theta, phi: orbit.phi, r: orbit.r }; };
     attachOrbit();
@@ -13465,6 +13546,83 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
   if (r3) { r3.addEventListener('click', reset3d); }
   if (t3) { t3.addEventListener('click', top3d); }
   if (f3) { f3.addEventListener('click', front3d); }
+  /* 날씨: 지역을 고르면 Open-Meteo(무료·키 없음) 현재 날씨를 받아 3D에 적용 — 기온·체감·하늘(WMO 코드)·바람·강수.
+     '실제 날씨' 대신 맑음·흐림·비·눈·안개·뇌우를 직접 골라 미리 볼 수도 있다. 고른 지역은 이 브라우저에 기억 */
+  var WX_REG = [['', '지역 선택'], ['geo', '📍 현재 위치'],
+    ['서울', 37.5665, 126.978], ['인천', 37.4563, 126.7052], ['경기 가평', 37.8315, 127.5105], ['경기 양평', 37.4917, 127.4876], ['경기 포천', 37.8949, 127.2003], ['경기 연천', 38.0966, 127.0749],
+    ['강원 춘천', 37.8813, 127.7298], ['강원 홍천', 37.697, 127.8888], ['강원 인제', 38.0695, 128.1707], ['강원 평창', 37.3705, 128.3903], ['강원 정선', 37.3807, 128.6608], ['강원 강릉', 37.7519, 128.8761], ['강원 양양', 38.0754, 128.619],
+    ['충북 단양', 36.9845, 128.3655], ['충북 제천', 37.1326, 128.191], ['충북 괴산', 36.8154, 127.7866], ['충남 태안', 36.7456, 126.298], ['충남 공주', 36.4466, 127.119], ['대전', 36.3504, 127.3845], ['세종', 36.48, 127.289],
+    ['전북 무주', 36.007, 127.6608], ['전북 진안', 35.7917, 127.4248], ['전북 부안', 35.7317, 126.733], ['광주', 35.1595, 126.8526], ['전남 구례', 35.2025, 127.4629], ['전남 여수', 34.7604, 127.6622],
+    ['경북 청송', 36.4359, 129.0571], ['경북 봉화', 36.8932, 128.7325], ['경북 영덕', 36.415, 129.3653], ['대구', 35.8714, 128.6014], ['경남 산청', 35.4156, 127.8735], ['경남 남해', 34.8375, 127.8924], ['경남 거제', 34.8806, 128.6211],
+    ['울산', 35.5384, 129.3114], ['부산', 35.1796, 129.0756], ['제주', 33.4996, 126.5312], ['서귀포', 33.2541, 126.56]];
+  var wxRegSel = document.getElementById('simWxReg'), wxModeSel = document.getElementById('simWxMode'), wxInfo = document.getElementById('simWxInfo'), wxBadge = document.getElementById('sim3dWx');
+  var wxLive = null, wxAt = 0, wxBusy = false;
+  var WX_ICON = { clear: '☀️', cloudy: '☁️', rain: '🌧️', snow: '🌨️', fog: '🌫️', storm: '⛈️' }, WX_KO = { clear: '맑음', cloudy: '흐림', rain: '비', snow: '눈', fog: '안개', storm: '뇌우' };
+  function wmoKind(c, cloud) {
+    if (c == null) { return { k: 'clear', t: '' }; }
+    if (c === 0) { return { k: 'clear', t: '맑음' }; }
+    if (c === 1) { return { k: 'clear', t: '대체로 맑음' }; }
+    if (c === 2) { return { k: cloud > 70 ? 'cloudy' : 'clear', t: '구름 조금' }; }
+    if (c === 3) { return { k: 'cloudy', t: '흐림' }; }
+    if (c === 45 || c === 48) { return { k: 'fog', t: '안개' }; }
+    if (c >= 51 && c <= 57) { return { k: 'rain', t: '이슬비' }; }
+    if ((c >= 61 && c <= 67) || (c >= 80 && c <= 82)) { return { k: 'rain', t: c >= 80 ? '소나기' : '비' }; }
+    if ((c >= 71 && c <= 77) || c === 85 || c === 86) { return { k: 'snow', t: '눈' }; }
+    if (c >= 95) { return { k: 'storm', t: '뇌우' }; }
+    return { k: 'cloudy', t: '흐림' };
+  }
+  function wxRegion() { var v = wxRegSel ? wxRegSel.value : ''; for (var i = 0; i < WX_REG.length; i++) { if (WX_REG[i][0] === v) { return WX_REG[i]; } } return null; }
+  function wxNow() {
+    var mode = wxModeSel ? wxModeSel.value : 'live';
+    if (mode !== 'live') { return { kind: mode, wind: mode === 'storm' ? 9 : 2, temp: mode === 'snow' ? -2 : (wxLive ? wxLive.temp : null) }; }
+    return wxLive ? { kind: wxLive.kind, wind: wxLive.wind, temp: wxLive.temp } : { kind: 'clear', wind: 0, temp: null };
+  }
+  window.__simWxNow = wxNow;
+  function wxShow() {
+    var mode = wxModeSel ? wxModeSel.value : 'live', r = wxRegion(), txt = '', badge = '';
+    if (mode === 'live') {
+      if (wxBusy) { txt = '날씨 불러오는 중…'; }
+      else if (wxLive) {
+        txt = (wxLive.name ? wxLive.name + ' · ' : '') + wxLive.text + ' ' + wxLive.temp.toFixed(1) + '°C (체감 ' + wxLive.feel.toFixed(1) + '°C) · 바람 ' + wxLive.wind.toFixed(1) + 'm/s' + (wxLive.prec > 0 ? ' · 강수 ' + wxLive.prec + 'mm' : '') + ' · ' + wxLive.time + ' 기준';
+        if (wxLive.temp <= 0) { txt += ' · 영하 — 동계 침낭·난로 확인'; }
+        badge = WX_ICON[wxLive.kind] + ' ' + Math.round(wxLive.temp) + '°C' + (wxLive.name ? ' ' + wxLive.name : '');
+      } else if (!r || !r[0]) { txt = '지역을 고르면 그 지역 현재 날씨·기온이 3D에 적용됩니다'; }
+    } else {
+      txt = WX_KO[mode] + ' 미리보기' + (wxLive ? ' · 실제 ' + wxLive.name + ' ' + wxLive.temp.toFixed(1) + '°C' : '');
+      badge = WX_ICON[mode] + ' ' + WX_KO[mode] + (wxLive ? ' ' + Math.round(wxLive.temp) + '°C' : '');
+    }
+    if (wxInfo) { wxInfo.textContent = txt; }
+    if (wxBadge) { wxBadge.textContent = badge; wxBadge.hidden = !badge; }
+    if (ENG && ENG.setWeather) { ENG.setWeather(wxNow()); }
+  }
+  function wxFetch(lat, lon, name) {
+    wxBusy = true; wxShow();
+    var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&current=temperature_2m,apparent_temperature,weather_code,cloud_cover,wind_speed_10m,precipitation,is_day&timezone=Asia%2FSeoul&wind_speed_unit=ms';
+    fetch(url).then(function (r) { return r.json(); }).then(function (j) {
+      var c = j && j.current; if (!c) { throw new Error('no data'); }
+      var wk = wmoKind(c.weather_code, c.cloud_cover);
+      wxLive = { name: name, kind: wk.k, text: wk.t, temp: +c.temperature_2m, feel: +c.apparent_temperature, wind: +c.wind_speed_10m, prec: +c.precipitation || 0, day: c.is_day, time: String(c.time || '').slice(11, 16) };
+      wxAt = Date.now(); wxBusy = false; wxShow();
+    }).catch(function () { wxBusy = false; wxLive = null; if (wxInfo) { wxInfo.textContent = '날씨를 불러오지 못했습니다 — 잠시 뒤 다시 골라 주세요'; } if (ENG && ENG.setWeather) { ENG.setWeather(wxNow()); } });
+  }
+  function wxLoad() {
+    var r = wxRegion(); if (!r || !r[0]) { wxLive = null; wxShow(); return; }
+    if (r[0] === 'geo') {
+      if (!navigator.geolocation) { if (wxInfo) { wxInfo.textContent = '이 브라우저는 위치를 쓸 수 없습니다'; } return; }
+      wxBusy = true; wxShow();
+      navigator.geolocation.getCurrentPosition(function (p) { wxFetch(p.coords.latitude.toFixed(3), p.coords.longitude.toFixed(3), '현재 위치'); }, function () { wxBusy = false; if (wxInfo) { wxInfo.textContent = '위치 권한이 없어 지역을 직접 골라 주세요'; } }, { timeout: 8000, maximumAge: 600000 });
+      return;
+    }
+    wxFetch(r[1], r[2], r[0]);
+  }
+  if (wxRegSel) {
+    WX_REG.forEach(function (r) { var o = document.createElement('option'); o.value = r[0]; o.textContent = r[1] && typeof r[1] === 'string' ? r[1] : r[0]; wxRegSel.appendChild(o); });
+    try { var sv = localStorage.getItem('simWxReg'); if (sv && sv !== 'geo') { wxRegSel.value = sv; } } catch (e) { }
+    wxRegSel.addEventListener('change', function () { try { localStorage.setItem('simWxReg', wxRegSel.value); } catch (e) { } wxLoad(); });
+    if (wxModeSel) { wxModeSel.addEventListener('change', wxShow); }
+    setInterval(function () { if (wxLive && Date.now() - wxAt > 15 * 60 * 1000 && !document.hidden) { wxLoad(); } }, 60 * 1000);
+    if (wxRegSel.value) { wxLoad(); } else { wxShow(); }
+  }
   var n3 = document.getElementById('sim3dNight');
   if (n3) {
     n3.addEventListener('click', function () {
