@@ -4038,6 +4038,14 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
           V['X' + e + k] = best;
         });
       });
+      if (isLong) {           /* 공식 TP-660 측면·평면도: C프레임 어깨 뒤로 낮은 측면 아치(약 1.55m)가 하나 더 있고, 그 뒤 끝벽은 바닥까지 비스듬히 내려온다 */
+        var xq = V.Qpn[0], xe2 = w / 2, xh = xq + (xe2 - xq) * 0.31;
+        V.arc = []; V.end = [];
+        for (var ai = 0; ai <= 16; ai++) { var an = (ai / 16 * 2 - 1) * Math.PI / 2, sa = Math.sin(an), ca = Math.max(0, Math.cos(an));
+          V.arc.push([xh + 0.08 * Math.abs(sa), 1.62 * sy * Math.pow(ca, 0.33), 1.97 * sz * (sa < 0 ? -1 : 1) * Math.pow(Math.abs(sa), 1.15)]);
+          V.end.push([xe2, 0, 1.25 * sz * (ai / 16 * 2 - 1)]); }
+        V.hi0 = 5; V.hi1 = 11; V.Fn = V.arc[0]; V.Fp = V.arc[16];
+      }
       var R = P(0, 2.16, 0), pos = [];
       function tri(a, b, c) { pos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]); }
       function quad(a, b, c, dd) { tri(a, b, c); tri(a, c, dd); }
@@ -4047,10 +4055,21 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         ['m', 'p'].forEach(function (e) {
           tri(Pk, V['Q' + e + k], V['X' + e + k]);                                 // X 위 삼각
           tri(V['X' + e + k], V['A' + e + k], V['C' + e + k]);                     // X 아래 삼각
-          quad(V['Q' + e + k], V['E' + e + k], V['A' + e + k], V['X' + e + k]);    // 바깥 패널
+          if (isLong && e === 'p') {           // 롱 Pro: C프레임 뒤에 측면 아치 폴 1개가 더 서서 몸통이 길어진다
+            tri(V['Q' + e + k], V['A' + e + k], V['X' + e + k]); tri(V['Q' + e + k], V['F' + k], V['A' + e + k]);
+            var ak = V.arc, i0 = k === 'n' ? 0 : ak.length - 1, i1 = k === 'n' ? V.hi0 : V.hi1, st = k === 'n' ? 1 : -1;
+            for (var ii = i0; ii !== i1; ii += st) { tri(V['Q' + e + k], ak[ii], ak[ii + st]); }
+          } else { quad(V['Q' + e + k], V['E' + e + k], V['A' + e + k], V['X' + e + k]); }   // 바깥 패널
         });
       });
-      quad(V.Qmn, V.Qmp, V.Emp, V.Emn); quad(V.Qpn, V.Epn, V.Epp, V.Qpp);          // 앞·뒤 끝벽
+      quad(V.Qmn, V.Qmp, V.Emp, V.Emn);
+      if (isLong) {                          // 추가 아치 위 지붕 + 아치에서 땅으로 내려오는 비스듬한 끝벽
+        var ar = V.arc, mi = (ar.length - 1) / 2;
+        for (var jj = V.hi0; jj < mi; jj++) { tri(V.Qpn, ar[jj], ar[jj + 1]); }
+        for (jj = mi; jj < V.hi1; jj++) { tri(V.Qpp, ar[jj], ar[jj + 1]); }
+        tri(V.Qpn, ar[mi], V.Qpp);
+        for (jj = 0; jj < ar.length - 1; jj++) { quad(ar[jj], ar[jj + 1], V.end[jj + 1], V.end[jj]); }
+      } else { quad(V.Qpn, V.Epn, V.Epp, V.Qpp); }          // 앞·뒤 끝벽
       [['Qmn', 'Pn'], ['Pn', 'Qpn'], ['Qpn', 'Qpp'], ['Qpp', 'Pp'], ['Pp', 'Qmp'], ['Qmp', 'Qmn']].forEach(function (q) { tri(R, V[q[0]], V[q[1]]); });   // 지붕
       var geo = new T3.BufferGeometry(); geo.setAttribute('position', new T3.Float32BufferAttribute(pos, 3));
       var uv = []; for (var q = 0; q < pos.length; q += 3) { uv.push(pos[q] * 0.5, pos[q + 1] * 0.5 + pos[q + 2] * 0.3); }
@@ -4090,19 +4109,26 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         var dg = new T3.BufferGeometry(); dg.setAttribute('position', new T3.Float32BufferAttribute(dp, 3)); dg.computeVertexNormals();
         var dms = new T3.Mesh(dg, dm); dms.material.side = T3.DoubleSide; g.add(dms);
       });
-      // 롱 Pro: 뒤쪽 침실 구간 — 지붕 끝에서 이어지는 반원 아치 2개 + 끝벽
+      // 롱 Pro: 추가 측면 아치 폴(발 → 어깨 → 꼭대기 → 어깨 → 발)
       if (isLong) {
-        var xs = V.Qpn[0], xe = w / 2, zr = d / 2 * 0.86, hh = V.Qpn[1];
-        g.add(surfMesh(function (u, v) { var x = xs + (xe - xs) * v, k2 = 1 - 0.55 * Math.pow(v, 1.4), a = u * Math.PI; return [x, hh * k2 * Math.sin(a), -zr * (1 - 0.18 * v) * Math.cos(a)]; }, 0, 1, 0, 1, 24, 8, [2, 1], cloth));
-        [0.35, 0.75].forEach(function (v) { var x = xs + (xe - xs) * v, k2 = 1 - 0.55 * Math.pow(v, 1.4), ap = [];
-          for (var t = 0; t <= 16; t++) { var a = t / 16 * Math.PI; ap.push([x, hh * k2 * Math.sin(a) + 0.02, -(zr * (1 - 0.18 * v) + 0.02) * Math.cos(a)]); }
-          g.add(tube(ap, 0.0095, red, 32, 6)); });
-        g.add(surfMesh(function (u, v) { var a = u * Math.PI, k2 = 0.45; return [xe, hh * k2 * Math.sin(a) * v, -zr * 0.82 * Math.cos(a)]; }, 0, 1, 0, 1, 16, 2, [1, 1], cloth));
+        pole(V.arc, 0.0095);
+        /* 사진: 확장 구간 옆면도 큰 메쉬 창(검게 보임) — 옆면 부채꼴을 중심 쪽으로 줄여 원단 바로 바깥에 붙인다 */
+        ['n', 'p'].forEach(function (k) {
+          var Q0 = V['Qp' + k], A0 = V['Ap' + k], ring = [Q0], wp = [];
+          if (k === 'n') { for (var ii = V.hi0; ii >= 0; ii--) { ring.push(V.arc[ii]); } } else { for (ii = V.hi1; ii < V.arc.length; ii++) { ring.push(V.arc[ii]); } }
+          ring.push(A0);
+          var c = [0, 0, 0]; ring.forEach(function (q3) { c[0] += q3[0] / ring.length; c[1] += q3[1] / ring.length; c[2] += q3[2] / ring.length; });
+          var sh = ring.map(function (q3) { var r2 = [c[0] + (q3[0] - c[0]) * 0.72, c[1] + (q3[1] - c[1]) * 0.72 + 0.05, c[2] + (q3[2] - c[2]) * 0.72]; r2[2] += (k === 'n' ? -1 : 1) * 0.05; return r2; });
+          for (var t3 = 0; t3 < sh.length; t3++) { var a3 = sh[t3], b3 = sh[(t3 + 1) % sh.length]; wp.push(c[0], c[1] + 0.05, c[2] + (k === 'n' ? -1 : 1) * 0.05, a3[0], a3[1], a3[2], b3[0], b3[1], b3[2]); }
+          var wg = new T3.BufferGeometry(); wg.setAttribute('position', new T3.Float32BufferAttribute(wp, 3)); wg.computeVertexNormals();
+          var wm = new T3.Mesh(wg, MAT.dark); wm.material.side = T3.DoubleSide; g.add(wm);
+        });
       }
       // 머드 스커트 + 가이라인(A·C 다리 위, 끝벽 어깨)
-      g.add(surfMesh(function (u, v) { var a = u * Math.PI * 2, rr = 1 + 0.01 * v; return [x0 + Math.cos(a) * Lb / 2 * 0.98 * rr, 0.01 + v * 0.05, Math.sin(a) * d / 2 * 0.95 * rr]; }, 0, 1, 0, 1, 40, 1, [4, 1], skirt));
+      g.add(surfMesh(function (u, v) { var a = u * Math.PI * 2, rr = 1 + 0.01 * v; var hx = isLong && Math.cos(a) > 0 ? (w / 2 - x0) : Lb / 2; return [x0 + Math.cos(a) * hx * 0.98 * rr, 0.01 + v * 0.05, Math.sin(a) * d / 2 * 0.95 * rr]; }, 0, 1, 0, 1, 40, 1, [4, 1], skirt));
       var gl = [];
       ['n', 'p'].forEach(function (k) { var zs = k === 'n' ? -1 : 1; ['m', 'p'].forEach(function (e) { var q2 = V['Q' + e + k]; gl.push([q2, [q2[0] * 1.6, 0.02, q2[2] + zs * 1.6]]); }); gl.push([V['P' + k], [V['P' + k][0], 0.02, V['P' + k][2] + zs * 2.2]]); });
+      if (isLong) { [V.arc[4], V.arc[12]].forEach(function (q2) { gl.push([q2, [q2[0] + 0.5, 0.02, q2[2] + (q2[2] < 0 ? -1.8 : 1.8)]]); }); gl.push([V.arc[8], [w / 2 + 1.0, 0.02, 0]]); }
       guys(g, gl);
     }
 
