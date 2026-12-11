@@ -4516,6 +4516,45 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
     }
 
 
+    /* ============================================ HILLEBERG — 아틀라스 (2026-12-11 공식 제품 사진 cdn.hilleberg.com/cms/tents/Atlas 기준)
+       · 거의 정사각에 가까운 둥근 사각 바닥, 아래 벽은 가파르게 서고 위는 넓게 둥근 큰 돔(높이 2m)
+       · 겉에 검은 폴(17mm)이 클립으로: 앞·뒤 끝 아치(끝벽 테두리), 지붕을 가로지르는 대각 아치 2개, 가운데 가로 아치
+       · 공식 사진처럼 앞 끝벽을 떼어 낸 모습 — 큰 아치 입구로 안쪽 원단·회색 바닥이 보인다, 옆면엔 둥근 환기구 덮개 */
+    function tentHBAtlas(g, def, w, d, h, col) {
+      var cloth = clothMat(col), floorM = clothMat('#8d9093'), poleM = new T3.MeshStandardMaterial({ color: 0x141414, metalness: 0.3, roughness: 0.55 });
+      var rx = w / 2 * 0.98, rz = d / 2 * 0.98, PW = 3.4;
+      function zb(x) { return rz * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(x / rx), PW)), 1 / PW); }
+      function Hr(r) { return r >= 1 ? 0 : h * Math.pow(1 - Math.pow(r, 2.6), 0.5); }
+      function H(x, z) { return Hr(Math.pow(Math.pow(Math.abs(x / rx), PW) + Math.pow(Math.abs(z / rz), PW), 1 / PW)); }
+      var xF = rx * 0.8;                       // 앞 끝 아치 위치 — 이 앞은 끝벽을 떼어 열린 입구
+      function shell(u, v) { var x = -rx + (xF + rx) * u, zz = zb(x) * Math.sin((v - 0.5) * Math.PI) * 0.999; return [x, H(x, zz) + 0.004, zz]; }
+      g.add(surfMesh(shell, 0, 1, 0, 1, 56, 36, [4, 3], cloth));
+      // 회색 바닥(그라운드시트 겸 바닥 원단)
+      g.add(surfMesh(function (u, v) { var x = -rx + (xF + rx * 0.1 + rx) * u, x2 = Math.min(x, rx * 0.97), zz = zb(x2) * 0.97 * (v * 2 - 1); return [x2, 0.012, zz]; }, 0, 1, 0, 1, 24, 8, [2, 2], floorM));
+      // 폴: 땅 위 직선을 따라 원단 면 높이로(겉)
+      function pole(x0, z0, x1, z1) {
+        var pts = []; for (var i = 0; i <= 36; i++) { var t = i / 36, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t; pts.push([x, H(x, z) + 0.03, z * 1.01]); }
+        g.add(tube(pts, 0.02, poleM, 60, 6));
+        for (var k = 2; k < 36; k += 3) { var q = pts[k]; g.add(at(bx(0.05, 0.012, 0.05, poleM), q[0], q[1] - 0.01, q[2])); }   // 클립
+      }
+      var cx = rx * Math.pow(0.5, 1 / PW), cz = rz * Math.pow(0.5, 1 / PW);
+      pole(-cx, -cz, cx, cz); pole(-cx, cz, cx, -cz);                 // 지붕 대각 아치 2개
+      [xF, -xF, 0].forEach(function (x) { var zb0 = zb(x) * 0.995; pole(x, -zb0, x, zb0); });   // 앞·뒤 끝 아치 + 가운데 가로 아치
+      // 앞 입구 안쪽: 원단 안감이 보이도록 끝 아치 아래 테두리(원단 단)
+      var hem = []; for (var j = 0; j <= 24; j++) { var zz = zb(xF) * (j / 12 - 1); hem.push([xF + 0.005, H(xF, zz) + 0.005, zz]); }
+      g.add(tube(hem, 0.012, cloth, 30, 5));
+      // 옆면 둥근 환기구 덮개(양옆) + 끝벽 아래 작은 환기구
+      [-1, 1].forEach(function (sz) {
+        var vx = -rx * 0.15, vy = H(vx, sz * zb(vx) * 0.93) , vz = sz * zb(vx) * 0.93;
+        var cap = cy(0.075, 0.075, 0.05, 16, clothMat(mixCol(col, '#000000', 0.25))); cap.rotation.x = Math.PI / 2; g.add(at(cap, vx, Math.max(0.5, vy * 0.9), vz + sz * 0.05));
+      });
+      // 가이라인: 대각 아치·끝 아치 어깨에서
+      var gl = [];
+      [[cx * 0.6, cz * 0.6], [-cx * 0.6, cz * 0.6], [cx * 0.6, -cz * 0.6], [-cx * 0.6, -cz * 0.6]].forEach(function (q) { var y = H(q[0], q[1]); gl.push([[q[0], y, q[1]], [q[0] * 2.4, 0.02, q[1] * 2.4]]); });
+      guys(g, gl);
+    }
+
+
     /* ============================================ HILLEBERG — 아틀라스(대형 돔 쉘터)
        폴 3개가 좌우 측면 허브(가운데 높이)를 공유한다 — 하나는 수직, 둘은 앞/뒤로 기울어
        측면에서 보면 허브에서 6갈래 '*' 모양으로 교차한다(공식 설치 설명서: 긴 폴로 세우고
@@ -6192,7 +6231,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         else if (/^아틀라스/.test(hbN)) { hbC = '#c23a2f'; }
         var hbo = hbTunnelOpts(hbN);
         if (hbo) { hbo.cloth = hbC; tentHBTunnel(g, def, w, d, h, hbo); blob(g, w, d); return; }
-        if (/^아틀라스/.test(hbN)) { tentAtlas(g, Object.assign({}, def, { cloth: hbC, cloth2: hbC }), w, d, h); blob(g, w, d); return; }
+        if (/^아틀라스/.test(hbN)) { tentHBAtlas(g, def, w, d, h, hbC); blob(g, w, d); return; }
         if (/^아나리스/.test(hbN)) { tentStation(g, def, w, d, h, { end: 0.32, lift: 0.04, cloth: hbC, innerCol: '#d8a632' }); blob(g, w, d); return; }
         if (/^알타이/.test(hbN)) { tentHBAltai(g, def, w, d, h, { cloth: '#2f4a3d' }); blob(g, w, d); return; }
         var HBD = [
