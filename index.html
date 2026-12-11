@@ -4039,11 +4039,13 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         });
       });
       if (isLong) {           /* 공식 TP-660 측면·평면도: C프레임 어깨 뒤로 낮은 측면 아치(약 1.55m)가 하나 더 있고, 그 뒤 끝벽은 바닥까지 비스듬히 내려온다 */
-        var xq = V.Qpn[0], xe2 = w / 2, xh = xq + (xe2 - xq) * 0.31;
+        var xq = V.Qpn[0], xe2 = w / 2, xh = xq + (xe2 - xq) * 0.36;
         V.arc = []; V.end = [];
         for (var ai = 0; ai <= 16; ai++) { var an = (ai / 16 * 2 - 1) * Math.PI / 2, sa = Math.sin(an), ca = Math.max(0, Math.cos(an));
-          V.arc.push([xh + 0.08 * Math.abs(sa), 1.62 * sy * Math.pow(ca, 0.33), 1.97 * sz * (sa < 0 ? -1 : 1) * Math.pow(Math.abs(sa), 1.15)]);
-          V.end.push([xe2, 0, 1.25 * sz * (ai / 16 * 2 - 1)]); }
+          /* 2026-12-11 사용자 지적: 추가 폴은 C프레임보다 짧다 — 높이 약 1.48m, 발은 A다리 발보다 안쪽(본체 폭을 넘지 않게), 위는 본체 단면처럼 납작 */
+          V.arc.push([xh + 0.06 * Math.abs(sa), 1.48 * sy * Math.pow(ca, 0.42), 1.72 * sz * (sa < 0 ? -1 : 1) * Math.pow(Math.abs(sa), 0.9)]);
+          var ef = ai <= 5 ? -1 : ai >= 11 ? 1 : (ai - 8) / 3;   // 끝벽: 아치 윗부분 → 바닥 사다리꼴, 아치 옆부분 → 모서리로 모이는 삼각
+          V.end.push([xe2, 0, 1.15 * sz * ef]); }
         V.hi0 = 5; V.hi1 = 11; V.Fn = V.arc[0]; V.Fp = V.arc[16];
       }
       var R = P(0, 2.16, 0), pos = [];
@@ -4389,10 +4391,11 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       groundsheet(g, (x1 - x0) * 1.05, d * 0.8, 0.2);
       g.add(surfMesh(function (a, b) { return surf(-hx + a * w, -1 + 2 * b); }, 0, 1, 0, 1, 64, 22, [4, 2], cloth));
       // 열린 앞 전실 — 노란 이너가 보이는 입구
+      var xd = o.gt ? xs[xs.length - 2] : x1;   // GT: 마지막 후프는 큰 전실 폴 — 이너 문은 그 앞 후프에
       if (!o.closed) {
         var xa = x1 + (hx - x1) * 0.08;
         g.add(surfMesh(function (a, b) {
-          var x = x1 + 0.01, p = surf(x, -0.55 + 1.1 * a);
+          var x = xd + 0.01, p = surf(x, -0.55 + 1.1 * a);
           return [x + 0.005, p[1] * (0.05 + 0.9 * b), p[2]];
         }, 0, 1, 0, 1, 10, 6, [1, 1], innerY));
         g.add(surfMesh(function (a, b) {        // 말아 올린 전실 문(밝은 그린 패널)
@@ -4403,12 +4406,12 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       /* 앞 전실 옆문(+z 쪽)을 열어 둔 모습 — 공식 사진처럼 노란 이너 문이 비쳐 보이고,
          문 원단은 위쪽 가장자리에 말려 있다 */
       if (!o.closed) {
-        var dl = (hx - x1) * 0.62;
+        var dl = (hx - xd) * 0.62;
         g.add(surfMesh(function (a, b) {
-          var x = x1 + 0.03 + dl * a, u = 0.98 - (0.78 - 0.7 * a) * b, p = surf(x, u);
+          var x = xd + 0.03 + dl * a, u = 0.98 - (0.78 - 0.7 * a) * b, p = surf(x, u);
           return [p[0], p[1] + 0.012, p[2] * 1.02 + 0.018];
         }, 0, 1, 0, 1, 10, 8, [1, 1], innerY));
-        var rl = []; for (var ri = 0; ri <= 10; ri++) { var ra = ri / 10, rp = surf(x1 + 0.03 + dl * ra, 0.98 - (0.78 - 0.7 * ra)); rl.push([rp[0], rp[1] + 0.02, rp[2] * 1.02 + 0.02]); }
+        var rl = []; for (var ri = 0; ri <= 10; ri++) { var ra = ri / 10, rp = surf(xd + 0.03 + dl * ra, 0.98 - (0.78 - 0.7 * ra)); rl.push([rp[0], rp[1] + 0.02, rp[2] * 1.02 + 0.02]); }
         g.add(tube(rl, 0.028, cloth, 14, 6));
       }
       // 후프 폴 (검정, 원단 위)
@@ -4427,16 +4430,82 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       guys(g, gl);
     }
     function hbTunnelOpts(name) {
+      /* 2026-12-11 공식 제원: 카이텀 305+2×260(후프 3) · 헬락스 305+2×260(후프 3) · 케론 3×같은 길이 · 나마츠 2×같은 길이
+         날로·아낭 305+260(뒤가 낮다) · 악토·에난 1개. GT는 큰 전실 쪽에 폴 1개가 더 있다(카이텀 GT 2×305+2×260, 날로 GT 305+2×260) */
       var gt = / GT/.test(name), sh = gt ? -0.07 : 0, o = null;
-      if (/^카이텀/.test(name)) { o = { hoops: [[-0.2 + sh, 0.9], [0 + sh, 1], [0.2 + sh, 0.9]] }; }
-      else if (/^케론/.test(name)) { o = { hoops: [[-0.19 + sh, 0.94], [0 + sh, 1], [0.19 + sh, 0.94]] }; }
-      else if (/^나마츠/.test(name)) { o = { hoops: [[-0.24 + sh, 0.92], [0.06 + sh, 1]] }; }
-      else if (/^날로/.test(name)) { o = { hoops: [[-0.27 + sh, 0.68], [0.06 + sh, 1]], taper: true }; }
-      else if (/^아낭/.test(name)) { o = { hoops: [[-0.26 + sh, 0.72], [0.06 + sh, 1]], taper: true }; }
-      else if (/^헬락스/.test(name)) { o = { hoops: [[-0.15, 0.95], [0.15, 1]] }; }
+      if (/^카이텀/.test(name)) { o = { hoops: [[-0.2 + sh, 0.88], [0 + sh, 1], [0.2 + sh, 0.88]] }; if (gt) { o.hoops.push([0.36, 0.8]); } }
+      else if (/^케론/.test(name)) { o = { hoops: [[-0.19 + sh, 0.94], [0 + sh, 1], [0.19 + sh, 0.94]] }; if (gt) { o.hoops.push([0.35, 0.8]); } }
+      else if (/^나마츠/.test(name)) { o = { hoops: [[-0.24 + sh, 0.92], [0.06 + sh, 1]] }; if (gt) { o.hoops.push([0.27, 0.74]); } }
+      else if (/^날로/.test(name)) { o = { hoops: [[-0.27 + sh, 0.68], [0.06 + sh, 1]], taper: true }; if (gt) { o.hoops.push([0.28, 0.7]); } }
+      else if (/^아낭/.test(name)) { o = { hoops: [[-0.26 + sh, 0.72], [0.06 + sh, 1]], taper: true }; if (gt) { o.hoops.push([0.28, 0.7]); } }
+      else if (/^헬락스/.test(name)) { o = { hoops: [[-0.18, 0.86], [0, 1], [0.18, 0.86]] }; }
       else if (/^스탈론/.test(name)) { o = { hoops: [[-0.3, 0.95], [-0.1, 1], [0.1, 1], [0.3, 0.95]] }; }
       else if (/^(악토|에난)/.test(name)) { o = { hoops: [[0.04, 1]] }; }
+      if (o && gt) { o.gt = true; }
       return o;
+    }
+
+
+    /* ============================================ HILLEBERG — 돔(알락·스타이카·우나·니악·솔로·로겐·자누·타라·사이보·사타리스)
+       2026-12-11 공식 제원(hilleberg.com specifications) 기준 폴 구성:
+       알락 3×370(2교차+긴 방향 1) · 스타이카 3×387 · 우나 2×387(전실 없음) · 니악 2×370(옆 전실 1) · 솔로 2×344+전실폴 285
+       로겐 2×377+챙폴 127 · 자누 2×368+1×373(끝 전실 1) · 타라 4×372(교차 5곳, 양끝 전실) · 사이보 4×393+전실폴 267 · 사타리스 4×431+전실폴 287
+       본체는 둥근 사각 돔(폴은 같은 녹색 원단 슬리브 속), 전실은 본체에서 땅의 팩 지점까지 비스듬히 내려오는 후드.
+       o.bx 본체 x폭 비율, o.vL/o.vR 왼/오른 전실 길이 비율, o.poles [['x'] 대각 2개, ['tz',c] z로 걸친 아치(x=c), ['tx',c] x로 걸친 아치(z=c)],
+       o.vp 큰 전실 폴, o.brim 챙 폴, o.rot 옆 전실(90° 돌려 만든다) */
+    function tentHBDome(g, def, w, d, h, o) {
+      if (o.rot) { var sub = new T3.Group(); sub.rotation.y = -Math.PI / 2; g.add(sub); var o2 = Object.assign({}, o, { rot: false }); tentHBDome(sub, def, d, w, h, o2); return; }
+      var cloth = clothMat(o.cloth || '#2b4538'), innerY = clothMat('#d8a632'), sleeve = clothMat(mixCol(o.cloth || '#2b4538', '#000000', 0.22));
+      var bxw = o.bx * w, rx = bxw / 2, rz = d / 2 * 0.98, vL = (o.vL || 0) * w, vR = (o.vR || 0) * w, xb = -w / 2 + vL + rx, PW = 2.6;
+      function sp(c, e) { return (c < 0 ? -1 : 1) * Math.pow(Math.abs(c), e); }
+      function Hr(r) { return r >= 1 ? 0 : h * Math.pow(1 - Math.pow(r, 2.2), 0.62); }
+      function H(x, z) { var r = Math.pow(Math.pow(Math.abs((x - xb) / rx), PW) + Math.pow(Math.abs(z / rz), PW), 1 / PW); return Hr(r); }
+      function dome(th, r) { return [xb + rx * r * sp(Math.cos(th), 2 / PW), Hr(r), rz * r * sp(Math.sin(th), 2 / PW)]; }
+      groundsheet(g, w * 0.85, d * 0.85, 0.25);
+      g.add(surfMesh(dome, 0, Math.PI * 2, 0, 1, 64, 18, [3, 2], cloth));
+      // 폴(슬리브): 땅 위 직선을 따라 원단 면 높이로 — 폴이 원단에 붙어 있다
+      function sleevePole(x0, z0, x1, z1, k) {
+        var pts = []; for (var i = 0; i <= 28; i++) { var t = i / 28, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t, y = H(x, z);
+          var dx = x - xb, L = Math.hypot(dx / rx, z / rz) || 1; pts.push([x + dx / L * 0.012 / rx * rx, y + 0.014, z + z / L * 0.012]); }
+        g.add(tube(pts, k || 0.017, sleeve, 48, 6));
+      }
+      var cx = rx * Math.pow(0.5, 1 / PW), cz = rz * Math.pow(0.5, 1 / PW);
+      (o.poles || [['x']]).forEach(function (pp) {
+        if (pp[0] === 'x') { sleevePole(xb - cx, -cz, xb + cx, cz); sleevePole(xb - cx, cz, xb + cx, -cz); }
+        else if (pp[0] === 'tz') { var c = pp[1] * rx, zb = rz * Math.pow(1 - Math.pow(Math.abs(c / rx), PW), 1 / PW); sleevePole(xb + c, -zb, xb + c, zb); }
+        else if (pp[0] === 'tx') { var c2 = pp[1] * rz, xe = rx * Math.pow(1 - Math.pow(Math.abs(c2 / rz), PW), 1 / PW); sleevePole(xb - xe, c2, xb + xe, c2); }
+      });
+      // 전실 후드: 본체 옆면 높은 곳에서 땅의 팩 지점까지 비스듬히 내려온다
+      function vest(sx, len, open, vpole) {
+        if (len < 0.05) { return; }
+        var xs = xb + sx * rx * 0.5, xt = xb + sx * (rx + len), hr = H(xs, 0) * 0.97, zw0 = rz * 0.8;
+        function hood(u, v) { var x = xs + (xt - xs) * v, yr = hr * Math.pow(1 - v, 0.85) + 0.04 * v, zw = zw0 * (1 - 0.6 * v);
+          return [x, yr * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u), 1.7)), 0.75), u * zw]; }
+        // 문(+z 쪽): 전실 옆면 가운데를 열어 둔 모습 — 열린 틈으로 본체의 노란 이너 문이 보인다
+        if (!open) { g.add(surfMesh(hood, -1, 1, 0, 1, 18, 14, [2, 2], cloth)); }
+        else {
+          g.add(surfMesh(hood, -1, 0.3, 0, 1, 16, 14, [2, 2], cloth));
+          g.add(surfMesh(hood, 0.3, 1, 0, 0.14, 6, 3, [1, 1], cloth));
+          g.add(surfMesh(hood, 0.3, 1, 0.86, 1, 6, 3, [1, 1], cloth));
+          g.add(surfMesh(function (a, b) { var th = (sx > 0 ? 0 : Math.PI) + (a - 0.5) * 1.0, q2 = dome(th, 0.42 + 0.56 * b); return [q2[0] + sx * 0.012, q2[1] * 0.97, q2[2]]; }, 0, 1, 0, 1, 10, 8, [1, 1], innerY));
+          var rl = []; for (var i = 0; i <= 10; i++) { var q3 = hood(0.3, 0.14 + i / 10 * 0.72); rl.push([q3[0], q3[1] + 0.02, q3[2] + 0.03]); }
+          g.add(tube(rl, 0.028, cloth, 14, 6));
+        }
+        if (vpole) { var vp = []; for (var j = 0; j <= 16; j++) { var q4 = hood(-1 + 2 * j / 16, vpole); vp.push([q4[0], q4[1] + 0.014, q4[2] * 1.02]); } g.add(tube(vp, 0.016, sleeve, 24, 6)); }
+        return hood;
+      }
+      var hR = vest(1, vR, true, o.vp ? 0.42 : (o.brim ? 0.12 : 0)), hL = vest(-1, vL, false, o.brimBoth ? 0.12 : 0);
+      if (!vR && !vL) {      // 우나: 전실 없이 본체 옆에 바로 노란 이너 문
+        g.add(surfMesh(function (a, b) { var th = Math.PI / 2 + (a - 0.5) * 0.9; var q2 = dome(th, Math.max(0.3, 1 - b * 0.7)); return [q2[0], q2[1] + 0.008, q2[2] * 1.01 + 0.004]; }, 0, 1, 0, 1, 10, 8, [1, 1], innerY));
+      }
+      // 빨간 로고 패치(작게) · 환기구 차양
+      var lg = dome(-Math.PI / 2 + 0.5, 0.86); g.add(at(bx(0.1, 0.035, 0.005, clothMat('#b3262b')), lg[0], Math.max(0.05, lg[1] * 0.3), lg[2] - 0.01));
+      // 가이라인: 대각 폴 끝 위쪽 + 전실 끝
+      var gl = [];
+      [Math.PI / 4, 3 * Math.PI / 4, 5 * Math.PI / 4, 7 * Math.PI / 4].forEach(function (th) { var a = dome(th, 0.55); gl.push([a, [xb + (a[0] - xb) * 2.6, 0.02, a[2] * 2.6]]); });
+      if (vR) { gl.push([[xb + rx + vR, 0.05, 0], [xb + rx + vR + 0.5, 0.02, 0]]); }
+      if (vL) { gl.push([[xb - rx - vL, 0.05, 0], [xb - rx - vL - 0.5, 0.02, 0]]); }
+      guys(g, gl);
     }
 
 
@@ -6119,15 +6188,21 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         if (/^아나리스/.test(hbN)) { tentStation(g, def, w, d, h, { end: 0.32, lift: 0.04, cloth: hbC, innerCol: '#d8a632' }); blob(g, w, d); return; }
         if (/^알타이/.test(hbN)) { tentHBAltai(g, def, w, d, h, { cloth: '#2f4a3d' }); blob(g, w, d); return; }
         var HBD = [
-          [/^알락/, { both: true, vest: 0.32 }], [/^스타이카/, { both: true, vest: 0.3 }],
-          [/^솔로/, { vest: 0.36 }], [/^우나/, { vest: 0.22 }], [/^니악/, { vest: 0.16 }],
-          [/^로겐/, { both: true, vest: 0.26 }],
-          [/^(사이보|타라|자누|사타리스)/, { both: true, vest: 0.12 }]
+          [/^알락/, { bx: 0.5, vL: 0.25, vR: 0.25, poles: [['x'], ['tz', 0]] }],
+          [/^스타이카/, { bx: 0.52, vL: 0.24, vR: 0.24, poles: [['x'], ['tz', 0]] }],
+          [/^우나/, { bx: 1, poles: [['x']] }],
+          [/^니악/, { bx: 0.68, vR: 0.32, poles: [['x']], rot: true }],
+          [/^솔로/, { bx: 0.65, vR: 0.35, poles: [['x']], vp: true, rot: true }],
+          [/^로겐/, { bx: 0.6, vL: 0.2, vR: 0.2, poles: [['x']], brim: true }],
+          [/^자누/, { bx: 0.64, vR: 0.36, poles: [['x'], ['tz', 0.35]] }],
+          [/^타라/, { bx: 0.52, vL: 0.24, vR: 0.24, poles: [['x'], ['tz', -0.45], ['tz', 0.45]] }],
+          [/^사이보/, { bx: 0.54, vL: 0.2, vR: 0.26, poles: [['x'], ['tz', -0.45], ['tz', 0.45]], vp: true }],
+          [/^사타리스/, { bx: 0.46, vL: 0.19, vR: 0.35, poles: [['x'], ['tz', -0.45], ['tz', 0.45]], vp: true }]
         ];
         for (var hi = 0; hi < HBD.length; hi++) {
           if (HBD[hi][0].test(def.name || '')) {
-            var oo = HBD[hi][1]; oo.cloth = hbC; oo.red = false; oo.dark = true; oo.innerCol = '#d8a632';
-            tentSPDome(g, def, w, d, h, oo); blob(g, w, d); return;
+            var oo = Object.assign({}, HBD[hi][1], { cloth: hbC });
+            tentHBDome(g, def, w, d, h, oo); blob(g, w, d); return;
           }
         }
       }
