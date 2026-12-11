@@ -483,6 +483,7 @@ section h2{font-size:clamp(1.1rem,2.6vw,1.36rem);margin-bottom:.3rem}
   padding:.45rem .6rem;border-left:2px solid #E3D8C6;background:#FBF8F1;border-radius:0 8px 8px 0}
 
 /* ===== 텐트·장비 내부 상세 모달 (2026-12-02) ===== */
+.gdm-used .src{font-size:.72rem;color:var(--muted,#777);margin-top:.2rem}
 .gdmodal{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:18px}
 .gdmodal[hidden]{display:none}
 .gdmodal-backdrop{position:absolute;inset:0;background:rgba(17,17,17,.44)}
@@ -14190,7 +14191,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
     g = (g === 'tent') ? 'tent' : 'gear';
     if (dStore[g]) { return Promise.resolve(dStore[g]); }
     if (dPend[g]) { return dPend[g]; }
-    dPend[g] = fetch(DSRC[g], { cache: 'force-cache' })
+    dPend[g] = fetch(DSRC[g], { cache: 'no-cache' })
       .then(function (r) { if (!r.ok) { throw new Error('HTTP ' + r.status); } return r.json(); })
       .then(function (j) { dStore[g] = j || {}; return dStore[g]; })
       .catch(function (e) { dPend[g] = null; throw e; });
@@ -14264,7 +14265,8 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
     if (rec.used && rec.used.price) {
       h.push('<div class="gdm-used"><div class="t">중고 시세</div><div class="b"><b>' + esc(rec.used.price) +
         '</b><small>' + esc(rec.used.range || '') + (rec.used.count ? ' · 매물 ' + rec.used.count + '건' : '') +
-        '</small></div></div>');
+        '</small></div><div class="src">' + (rec.used.at ? esc(rec.used.src || '') + ' 판매중 실매물 중앙값 · ' + esc(rec.used.at.slice(5).replace('-', '/')) + ' 기준'
+          : '2026-12-01 수집 자료 기준(실매물 갱신 전)') + '</div></div>');
     }
     h.push('</div></div>');
 
