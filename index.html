@@ -4545,9 +4545,12 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
          허브를 지나 지붕 위에서는 반대쪽으로 기울어 넘어간다 */
       /* 2026-12-11 사용자 지적: 폴은 그렇게 휘지 않는다 — 각 폴은 한 평면 위의 팽팽한 아치. 기운 아치는 두 옆 허브를 잇는 선을 축으로
          기울인 평면(x = (yh − y)·t)과 원단 면이 만나는 곡선 */
-      var zh = rz * 0.87, yh = H(0, zh), xa = rx * 0.5, tq = xa / yh;
+      /* 2026-12-11 사용자 요청: 폴은 오늘 바꾸기 전(기존 아틀라스) 모양 그대로 — 허브 높이 0.48h, 세 폴이 허브 축을 공유하고
+         가운데 하나는 수직, 둘은 수직에서 ±0.9rad(약 52°) 기운 평면. 앞·뒤 끝 아치는 없고 입구 위 짧은 처마 폴만 */
+      var yh = h * 0.48, tq = Math.tan(0.9), zh = 0;
+      for (var zi0 = 0; zi0 <= 200; zi0++) { var zt = rz * zi0 / 200; if (H(0, zt) >= yh) { zh = zt; } }
       function planeArch(t) {
-        var pts = [], zfa = zb(xa) * 0.999;
+        var pts = [], xa = Math.min(rx * 0.98, Math.abs(yh * t)), zfa = zb(xa) * 0.999;
         for (var i = 0; i <= 48; i++) {
           var z = -zfa + 2 * zfa * i / 48, lo = -rx, hi = rx;
           for (var it = 0; it < 30; it++) { var mid = (lo + hi) / 2; if (mid - (yh - H(mid, z)) * t > 0) { hi = mid; } else { lo = mid; } }
@@ -4557,7 +4560,9 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         for (var c2 = 3; c2 < pts.length - 2; c2 += 4) { var q = pts[c2]; g.add(at(bx(0.05, 0.012, 0.05, poleM), q[0], q[1] - 0.01, q[2])); }
       }
       planeArch(0); planeArch(tq); planeArch(-tq);          // 가운데 세로 아치 + 앞뒤로 기운 아치 2개 — 옆 허브에서 셋이 만난다
-      [xF, -xF].forEach(function (x) { var zb0 = zb(x) * 0.995; pole(x, -zb0, x, zb0); });   // 앞·뒤 끝 아치(입구 테두리)
+      // 입구 위 짧은 처마 폴(기존 아틀라스와 같이 입구 윗선 바깥)
+      var ev = []; for (var ei = 0; ei <= 12; ei++) { var ez = zb(xF) * 0.62 * (ei / 6 - 1); ev.push([xF - 0.05, H(xF - 0.05, ez) + 0.035, ez * 1.01]); }
+      g.add(tube(ev, 0.013, poleM, 20, 6));
       [-1, 1].forEach(function (sz) { g.add(at(cy(0.04, 0.04, 0.05, 16, poleM), 0, H(0, sz * zh) + 0.03, sz * zh * 1.01)); });   // 옆 허브
       // 앞 입구 안쪽: 원단 안감이 보이도록 끝 아치 아래 테두리(원단 단)
       var hem = []; for (var j = 0; j <= 24; j++) { var zz = zb(xF) * (j / 12 - 1); hem.push([xF + 0.005, H(xF, zz) + 0.005, zz]); }
