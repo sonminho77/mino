@@ -1004,6 +1004,114 @@
 "탄",
 "#c9b38e"
 ]
+],
+"179": [
+[
+"natural",
+"내추럴",
+""
+],
+[
+"greenkhaki",
+"그린 카키",
+"#6f6b4e",
+1
+]
+],
+"183": [
+[
+"natural",
+"내추럴",
+""
+],
+[
+"greenkhaki",
+"그린 카키",
+"#6f6b4e",
+1
+]
+],
+"188": [
+[
+"natural",
+"내추럴",
+""
+],
+[
+"greenkhaki",
+"그린 카키",
+"#6f6b4e",
+1
+]
+],
+"180": [
+[
+"natural",
+"내추럴",
+""
+],
+[
+"sandshell",
+"샌드쉘",
+"#d9cdb5"
+],
+[
+"greenkhaki",
+"그린 카키",
+"#6f6b4e",
+1
+]
+],
+"195": [
+[
+"std",
+"기본 색상",
+""
+],
+[
+"darkolive",
+"다크 올리브",
+"#4d5038",
+1
+],
+[
+"white",
+"화이트",
+"#ecebe6",
+1
+]
+],
+"203": [
+[
+"std",
+"기본 색상",
+""
+],
+[
+"dog",
+"다크 올리브 그린",
+"#4f5537",
+1
+]
+],
+"205": [
+[
+"std",
+"기본 색상",
+""
+],
+[
+"jetblack",
+"젯셋 블랙",
+"#232323",
+1
+],
+[
+"darkolive",
+"다크 올리브",
+"#4d5038",
+1
+]
 ]
 },
 "src": {
@@ -1066,6 +1174,13 @@
 "210": "Snow Peak 공식몰 「アイボリーの魅力」 특집(ec.snowpeak.co.jp/s/feature/ivory_color.html) · BE-PAL 2026 알펜 별주 「ランドロックアイボリー ブラックフレームエディション」 한정",
 "325": "DOD 카마보코텐트3: 카키·탄(camphack 5575), 블랙은 S·M만 일반 판매(camphack 9335)",
 "326": "DOD 카마보코텐트3: 카키·탄(camphack 5575), 블랙은 S·M만 일반 판매(camphack 9335)",
-"327": "DOD 카마보코텐트3: 카키·탄(camphack 5575), 블랙은 S·M만 일반 판매(camphack 9335)"
+"327": "DOD 카마보코텐트3: 카키·탄(camphack 5575), 블랙은 S·M만 일반 판매(camphack 9335)",
+"179": "Nordisk 공식몰 Limited Editions 컬렉션(nordisk.eu/collections/limited-editions, 2026-12-11)",
+"180": "Nordisk 공식몰 Limited Editions 컬렉션(nordisk.eu/collections/limited-editions, 2026-12-11) · Asgard Eco 12.6 Sandshell(nordisk.eu 제품 페이지)",
+"183": "Nordisk 공식몰 Limited Editions 컬렉션(nordisk.eu/collections/limited-editions, 2026-12-11)",
+"188": "Nordisk 공식몰 Limited Editions 컬렉션(nordisk.eu/collections/limited-editions, 2026-12-11)",
+"195": "Nordisk 공식몰 Limited Editions 컬렉션(nordisk.eu/collections/limited-editions, 2026-12-11)",
+"203": "Nordisk 공식몰 Limited Editions 컬렉션(nordisk.eu/collections/limited-editions, 2026-12-11)",
+"205": "Nordisk 공식몰 Limited Editions 컬렉션(nordisk.eu/collections/limited-editions, 2026-12-11)"
 }
 }
