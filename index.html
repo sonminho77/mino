@@ -4549,15 +4549,25 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
          가운데 하나는 수직, 둘은 수직에서 ±0.9rad(약 52°) 기운 평면. 앞·뒤 끝 아치는 없고 입구 위 짧은 처마 폴만 */
       var yh = h * 0.48, tq = Math.tan(0.9), zh = 0;
       for (var zi0 = 0; zi0 <= 200; zi0++) { var zt = rz * zi0 / 200; if (H(0, zt) >= yh) { zh = zt; } }
+      /* 2026-12-15 사용자 지적: 기운 폴이 허브 아래에서 잘려 보였다 — z로 고르게 나눠 샘플링해서, 허브에서 발까지(거의 수직으로 내려가는
+         구간)에 점이 거의 없었기 때문. 기존 아틀라스처럼 허브 축 가운데(0, yh, 0)에서 평면 안으로 사방에 광선을 쏴 원단과 만나는 점을
+         이어, 발에서 발까지 끊김 없이 그린다 */
+      function insideAt(x, y, z) { return y >= 0 && y <= H(x, z); }
       function planeArch(t) {
-        var pts = [], xa = Math.min(rx * 0.98, Math.abs(yh * t)), zfa = zb(xa) * 0.999;
-        for (var i = 0; i <= 48; i++) {
-          var z = -zfa + 2 * zfa * i / 48, lo = -rx, hi = rx;
-          for (var it = 0; it < 30; it++) { var mid = (lo + hi) / 2; if (mid - (yh - H(mid, z)) * t > 0) { hi = mid; } else { lo = mid; } }
-          var x = (lo + hi) / 2; pts.push([x, H(x, z) + 0.03, z * 1.01]);
+        var al = Math.atan(t), raw = [];
+        for (var i = 0; i < 240; i++) {
+          var ph = -Math.PI + 2 * Math.PI * i / 240, dx = -Math.cos(ph) * Math.sin(al), dy = Math.cos(ph) * Math.cos(al), dz = Math.sin(ph), lo = 0, hi = Math.max(rx, rz, h) * 1.6;
+          for (var it = 0; it < 34; it++) { var m = (lo + hi) / 2; if (insideAt(dx * m, yh + dy * m, dz * m)) { lo = m; } else { hi = m; } }
+          var mm = lo + 0.03; raw.push([dx * mm, yh + dy * mm, dz * mm]);
         }
-        g.add(tube(pts, 0.02, poleM, 80, 6));
-        for (var c2 = 3; c2 < pts.length - 2; c2 += 4) { var q = pts[c2]; g.add(at(bx(0.05, 0.012, 0.05, poleM), q[0], q[1] - 0.01, q[2])); }
+        // 땅에 닿은 점(y≈0)을 경계로 위쪽 한 덩어리만 — 원형 순서라 땅 구간 다음부터 이어 붙인다
+        var n = raw.length, st = 0; for (var k = 0; k < n; k++) { if (raw[k][1] < 0.04 && raw[(k + 1) % n][1] >= 0.04) { st = (k + 1) % n; break; } }
+        var pts = []; for (var k2 = 0; k2 < n; k2++) { var q = raw[(st + k2) % n]; if (q[1] < 0.04) { break; } pts.push(q); }
+        if (pts.length < 3) { return; }
+        var f0 = pts[0], f1 = pts[pts.length - 1];        // 발끝은 땅까지
+        pts.unshift([f0[0], 0.01, f0[2]]); pts.push([f1[0], 0.01, f1[2]]);
+        g.add(tube(pts, 0.02, poleM, 160, 6));
+        for (var c2 = 6; c2 < pts.length - 6; c2 += 12) { var q2 = pts[c2]; g.add(at(bx(0.05, 0.012, 0.05, poleM), q2[0], q2[1] - 0.01, q2[2])); }
       }
       planeArch(0); planeArch(tq); planeArch(-tq);          // 가운데 세로 아치 + 앞뒤로 기운 아치 2개 — 옆 허브에서 셋이 만난다
       // 입구 위 짧은 처마 폴(기존 아틀라스와 같이 입구 윗선 바깥)
