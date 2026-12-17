@@ -76,7 +76,7 @@ def page(path, title, desc, body, crumbs, image=None, extra_ld=None):
 <p class="crumbs">%s</p>
 %s
 </main>
-<footer><p class="flinks"><a href="/about/">사이트 소개</a><a href="/contact/">문의</a><a href="/privacy/">개인정보처리방침</a></p>%s
+<footer><p class="flinks"><a href="/about/">사이트 소개</a><a href="/contact/">문의</a><a href="/privacy/">개인정보처리방침</a><a href="/sources/">출처·읽는 법</a></p>%s
 <p>가격·일정·운영 정보는 바뀔 수 있으니 구매·예약 전에 공식 페이지를 확인하세요.</p></footer>
 <script src="/assets/page.js?v=1" defer></script>
 </body>
@@ -312,6 +312,17 @@ page('/privacy/', '개인정보처리방침 | 캠핑놀이터', '캠핑놀이터
 <p>침해 신고나 상담은 개인정보침해 신고센터(국번 없이 118), 개인정보 분쟁조정위원회(1833-6972)에서도 받을 수 있습니다.</p>
 <h2>9. 변경</h2><p>내용이 바뀌면 이 페이지에 시행일과 함께 알립니다.</p>""" % MAIL,
      [('캠핑놀이터', '/'), ('개인정보처리방침', '/privacy/')])
+
+page('/sources/', '출처와 읽는 법 | 캠핑놀이터', '캠핑놀이터 소식·할인·제원 정보의 출처와 갱신 기준을 안내합니다.', """<h1>출처와 읽는 법</h1>
+<p class="lead">캠핑놀이터의 소식·할인·제원·시세가 어디에서 왔고 어떻게 고치는지 안내합니다. 기준일: 2026년 12월 17일</p>
+<h2>1. 읽는 법</h2>
+<p>소식과 할인은 매일 확인해 고칩니다. 지난 일정·할인·경품은 본문에서 지우고 ‘참고 · 지난 소식’에만 남겼습니다. 날짜·장소·가격은 공식 채널이나 보도로 확인된 것만 실었고, 확인되지 않은 항목은 그대로 밝혀 두었습니다.</p><p>크리에이터 구독자·조회수는 유튜브 공개 통계를 모은 3자 집계(2026-12-01)이고, 인스타그램 수치는 12/1 직접 확인한 게시 시점 값입니다. 이후 달라질 수 있습니다.</p>
+<h2>2. 확인한 출처</h2>
+<p>공식 채널과 보도, 판매 페이지에서 직접 확인한 곳입니다. 개별 항목에는 가능한 한 원문 링크를 함께 달았습니다.</p>
+<ul class="plain src-list" style="columns:13rem;column-gap:1.5rem;font-size:.92em"><li>res.knps.or.kr</li><li>gocaf.kr</li><li>campingfair.co.kr</li><li>thecampingshow.co.kr</li><li>musinsa.com</li><li>kolonmall.com</li><li>snowpeak.co.kr</li><li>snowpeak.co.jp</li><li>gooutcamp.jp</li><li>hinata.me</li><li>kolonfnc.com</li><li>koreacamping.tv</li><li>rootinnews.com</li><li>mt.co.kr</li><li>newspim.com</li><li>slist.kr</li><li>newsflix.co.kr</li><li>etnews.com</li><li>wowtoday.co.kr</li><li>hypebeast.kr</li><li>campoutdoor.jp</li><li>prtimes.jp</li><li>uuc.or.kr</li><li>dcb.or.kr</li><li>popply.co.kr</li><li>gopamir.com</li><li>groundcover.kr</li><li>38explore.com</li><li>nerudesignworks.com</li><li>asimocrafts.store</li><li>oldmountain.jp</li><li>dwcamp.com</li><li>sanzokumountain-takibi.com</li><li>zulu-gear.jp</li><li>nmmonkeys.com</li><li>ballistics.jp</li><li>shimcraft.base.ec</li><li>store.maagz.jp</li><li>thearth.design</li><li>inavance.jp</li><li>5050workshop.com</li><li>woodandburn.com</li><li>brennholzmall.com</li><li>abenaki.co.kr</li><li>ccolore.com</li><li>minimalworks.co.kr</li><li>campingkan.com</li><li>hellos-factory.co.kr</li><li>ikamperground.com</li><li>jhoutdoor.co.kr</li><li>onceweeklife.com</li><li>youtube.com (RYUCAMP·리랑온에어·조조캠핑·캠핑한끼·반반한캠핑·은하캠핑·무카캠핑·티니위미)</li><li>kurve.gg</li><li>allsnsrank.com</li><li>ranktube.co.kr</li><li>vidiq.com</li><li>creatorafterwork.com</li><li>instagram.com</li></ul>
+<h2>3. 틀린 정보를 발견했다면</h2>
+<p><a href="/contact/">문의</a> 페이지의 방법으로 알려 주시면 확인 후 고칩니다.</p>""",
+     [('캠핑놀이터', '/'), ('출처와 읽는 법', '/sources/')])
 
 # ---------------------------------------------------------------- 사이트맵
 hh = hashlib.sha1(index.encode()).hexdigest()[:16]
