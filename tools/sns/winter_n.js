@@ -1,8 +1,9 @@
 window.__winter=function(){
+const B0=window.__snowY??-.16;
 const {T3:T,s:S,r:R}=__S;let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
 const n2=(x,z)=>Math.sin(x*.31+1.3)*Math.cos(z*.27+.4)*.5+Math.sin(x*.83+z*.51)*.22+Math.sin(x*1.9-z*1.3)*.07;
 // hide old ground, dim old lights
-S.traverse(o=>{if(o.isMesh&&o.geometry.type==='PlaneGeometry'&&o.geometry.parameters.width>20)o.visible=false;
+S.traverse(o=>{if(o.isMesh&&((o.geometry.type==='PlaneGeometry'&&o.geometry.parameters.width>20)||(window.__snowY!=null&&new T.Box3().setFromObject(o).getSize(new T.Vector3()).x>6)))o.visible=false;
  if(o.isHemisphereLight)o.intensity*=.16;if(o.isAmbientLight)o.intensity=.03;if(o.isDirectionalLight)o.intensity=0;if(o.isPoints)o.visible=false});
 if('environmentIntensity' in S)S.environmentIntensity=.05;
 S.fog=new T.FogExp2(0x24356c,.0105);
@@ -15,7 +16,7 @@ vec3 o=mix(a,b,smoothstep(.0,.07,y));o=mix(o,c,smoothstep(.05,.19,y));o=mix(o,d,
 // stars
 {const g=new T.BufferGeometry(),a=[];for(let i=0;i<420;i++){const t=rnd()*6.283,y=.24+rnd()*.7,q=Math.sqrt(1-y*y);a.push(q*Math.cos(t)*170,y*170,q*Math.sin(t)*170)}g.setAttribute('position',new T.Float32BufferAttribute(a,3));S.add(new T.Points(g,new T.PointsMaterial({color:0xffffff,size:2.2,sizeAttenuation:false,transparent:true,opacity:1,fog:false})))}
 // snow terrain with lake basin behind (z<-9)
-const lakeZ=-30;const hgt=(x,z)=>{const r=Math.hypot(x,z);let k=Math.min(1,Math.max(0,(r-3.2)/6));let y=-.16+n2(x,z)*.42*k+.0*k;const L=Math.hypot(x/34,(z-lakeZ)/15);if(L<1.25)y=Math.min(y,-.16-1.2*Math.min(1,(1.25-L)*2.4));if(z<-46)y+=(-46-z)*.05;return y};
+const lakeZ=-30;const hgt=(x,z)=>{const r=Math.hypot(x,z);let k=Math.min(1,Math.max(0,(r-3.2)/6));let y=B0+n2(x,z)*.42*k+.0*k;const L=Math.hypot(x/34,(z-lakeZ)/15);if(L<1.25)y=Math.min(y,-.16-1.2*Math.min(1,(1.25-L)*2.4));if(z<-46)y+=(-46-z)*.05;return y};
 {const g=new T.PlaneGeometry(220,220,330,330);g.rotateX(-Math.PI/2);const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,hgt(p.getX(i),p.getZ(i))+(rnd()-.5)*.03);g.computeVertexNormals();const m=new T.Mesh(g,new T.MeshStandardMaterial({color:0x93a6dc,roughness:.95}));m.receiveShadow=true;S.add(m)}
 // lake
 {const g=new T.CircleGeometry(40,72);g.rotateX(-Math.PI/2);const m=new T.Mesh(g,new T.ShaderMaterial({toneMapped:false,uniforms:{},vertexShader:'varying vec3 w;void main(){vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}',fragmentShader:`varying vec3 w;vec3 h(vec3 c){return pow(c/255.,vec3(2.2));}void main(){float t=smoothstep(-46.,-16.,w.z);float r=sin(w.z*5.+sin(w.x*.7)*1.4)*.5+.5;r*=.07;vec3 c=mix(h(vec3(60.,82.,140.)),h(vec3(36.,52.,104.)),smoothstep(.0,.6,t));c=mix(c,h(vec3(18.,28.,66.)),smoothstep(.55,1.,t));gl_FragColor=vec4(c*(1.-r),1.);
@@ -49,6 +50,30 @@ for(let i=1;i<n;i++){const v=P[Math.round(i/n*40)];const m=new T.Mesh(new T.Sphe
 [A,B].forEach(v=>{const p=new T.Mesh(new T.CylinderGeometry(.018,.022,v.y+.2,8),new T.MeshStandardMaterial({color:0x2b2f36,metalness:.5,roughness:.5}));p.position.set(v.x,v.y/2-.1,v.z);p.castShadow=true;S.add(p)})};
 window.__flakes=function(cam,n){const {T3:T,s:S}=__S;const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.4,'rgba(255,255,255,.7)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);const t=new T.CanvasTexture(c);
 [[n,.035,.75,16],[Math.round(n*.06),.06,.45,5]].forEach(([k,sz,op,R])=>{const a=[];for(let i=0;i<k;i++){a.push(cam[0]*.3+(Math.random()-.5)*R*1.6,Math.random()*7,cam[2]*.5+(Math.random()-.5)*R)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(a,3));S.add(new T.Points(g,new T.PointsMaterial({map:t,size:sz,transparent:true,opacity:op,depthWrite:false,fog:false})))})};
-window.__shot=function(o){const {T3:T,s:S,r:R}=__S;const W=o.w||1080,H=o.h||1350;const cam=new T.PerspectiveCamera(o.fov||34,W/H,.05,400);cam.position.set(...o.pos);cam.lookAt(...o.look);R.setPixelRatio(o.pr||2);R.setSize(W,H,false);R.shadowMap.enabled=true;R.shadowMap.needsUpdate=true;R.toneMappingExposure=o.exp||1.05;R.render(S,cam);return R.domElement.toDataURL('image/png')};
+window.__shot=function(o){const {T3:T,s:S,r:R}=__S;const W=o.w||1080,H=o.h||1350;const cam=new T.PerspectiveCamera(o.fov||34,W/H,.05,400);cam.position.set(...o.pos);cam.lookAt(...o.look);R.setPixelRatio(o.pr||2);R.setSize(W,H,false);R.shadowMap.enabled=true;R.shadowMap.needsUpdate=true;R.toneMappingExposure=o.exp||1.05;R.render(S,cam);window.__cam=cam;return R.domElement.toDataURL('image/png')};
 
 window.__lamp=function(x,y,z,I,r){const {T3:T,s:S}=__S;const m=new T.Mesh(new T.SphereGeometry(r||.035,16,12),new T.MeshBasicMaterial({color:0xffe2a0,toneMapped:false,fog:false}));m.position.set(x,y,z);m.scale.y=1.35;S.add(m);const l=new T.PointLight(0xffa04e,I,8,1.9);l.position.set(x,y+.12,z);l.castShadow=true;l.shadow.mapSize.set(1024,1024);l.shadow.bias=-.002;l.shadow.camera.near=.16;S.add(l)};
+
+// 열린 문 안쪽: 가운데 폴, 줄조명, 침구가 보이는 따뜻한 실내 (월드 좌표로 그림)
+window.__inside=function(){const {T3:T,s:S}=__S;let c=0;const mat=new T.ShaderMaterial({side:T.DoubleSide,toneMapped:false,vertexShader:'varying vec3 w;void main(){vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}',
+fragmentShader:`varying vec3 w;vec3 h(vec3 c){return pow(c/255.,vec3(2.2));}float n(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}
+void main(){float t=(-.62-cameraPosition.z)/(w.z-cameraPosition.z);vec3 P=cameraPosition+(w-cameraPosition)*t;float x=P.x,y=P.y;float d=length(vec2(x*1.15,(y-1.12)*.8));
+vec3 c=mix(h(vec3(255.,226.,160.)),h(vec3(236.,158.,78.)),smoothstep(.05,.75,d));c=mix(c,h(vec3(168.,92.,44.)),smoothstep(.6,1.35,d));
+c*=1.-.10*smoothstep(.0,1.,abs(sin(x*9.)))*smoothstep(.5,1.4,y);
+// 바닥
+c=mix(h(vec3(150.,88.,50.)),c,smoothstep(.10,.13,y));
+// 침구
+float bx=smoothstep(.47,.465,abs(x));float top=.40-.018*sin(x*13.)-.02*abs(x);
+float m=bx*smoothstep(.10,.105,y)*smoothstep(top+.006,top,y);
+vec3 bl=h(vec3(188.,66.,48.));bl=mix(bl,h(vec3(243.,228.,200.)),step(.62,fract(y*15.)));bl=mix(bl,h(vec3(44.,56.,92.)),step(.86,fract(y*15.+.35)));
+bl=mix(bl,h(vec3(250.,238.,214.)),smoothstep(.315,.32,y));bl*=.72+.28*smoothstep(.1,.4,y);c=mix(c,bl,m);
+// 베개
+for(int i=0;i<2;i++){float px=i==0?-.2:.2;float e=length(vec2((x-px)/.155,(y-.435)/.062));c=mix(c,h(vec3(255.,246.,226.))*(.8+.2*smoothstep(.38,.48,y)),smoothstep(1.,.93,e));}
+// 가운데 폴
+c=mix(c,h(vec3(112.,66.,36.)),smoothstep(.017,.013,abs(x))*step(.46,y));
+// 줄조명
+for(int i=0;i<9;i++){float q=(float(i)-4.)*.14;float yy=1.50-.45*abs(q)+.04*sin(float(i)*2.4);float e=length(vec2(x-q,y-yy));c+=h(vec3(255.,220.,150.))*smoothstep(.10,.0,e)*.35;c=mix(c,h(vec3(255.,250.,230.)),smoothstep(.021,.015,e));}
+gl_FragColor=vec4(c,1.);
+#include <colorspace_fragment>
+}`});
+S.traverse(m=>{if(!m.isMesh||!m.material||!m.material.color)return;const k=m.material.color,b=new T.Box3().setFromObject(m),h=b.max.y-b.min.y;if(h>1&&h<2.3&&b.max.x-b.min.x<1.6&&k.r<.06&&k.g<.06&&k.b<.06){if(c===0||!m.material.transparent){m.material=mat;c++}else m.visible=false}});return c};

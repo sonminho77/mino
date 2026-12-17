@@ -8227,32 +8227,54 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       blob(g, w, d);
     }
 
-    /* 커밋 체어 — 원목 다리 4개, 뒤 기둥 위로 둥글게 휜 원목 상단 바, 납작한 원목 팔걸이(앞쪽이 아래로 둥글게),
-       검정 캔버스 좌판·등판, 낮은 스트레처, 황동 볼트 캡 */
+    /* 커밋 체어 — 위로 갈수록 모이는 앞·뒤 다리, 납작한 팔걸이, 뒤로 젖혀진 높은 등판과 위로 휜 활대,
+       좌판 앞쪽 아래로 휜 활대, 낮은 가로대와 알루미늄 보강대 (제품 사진 기준) */
     function buildKermit(g, def, w, d, h, c) {
-      var fab = clothMat(c.fab, 'tc'), wd = MAT.wood, px = w / 2 - 0.025, seatH = 0.3, armY = 0.42, zf = d * 0.4, zb = -d * 0.34;
-      var brass = new T3.MeshStandardMaterial({ color: 0xb08d4a, metalness: 0.85, roughness: 0.35 });
-      [-1, 1].forEach(function (sx) {
-        var x = sx * px;
-        g.add(rod([x, 0.01, zf], [x, armY - 0.03, zf - 0.02], 0.016, wd));
-        g.add(rod([x, 0.01, zb + 0.06], [x, h - 0.06, zb - 0.03], 0.016, wd));
-        g.add(rod([x, seatH, zf - 0.02], [x, seatH - 0.03, zb + 0.04], 0.014, wd));
-        g.add(rod([x, 0.12, zf - 0.01], [x, 0.12, zb + 0.06], 0.012, wd));
-        var arm = roundedBox(0.05, 0.02, d * 0.62, 0.008, wd, 0.003); arm.position.set(x, armY, (zf + zb) / 2 + 0.03); g.add(arm);
-        var pts = []; for (var k = 0; k <= 6; k++) { var t = k / 6; pts.push([x, armY + 0.01 - Math.sin(t * Math.PI / 2) * 0.06, zf + 0.02 + Math.sin(t * Math.PI / 2) * 0.02]); }
-        edgeTube(g, pts, 0.012, wd, false);
-        [[seatH, zf - 0.02], [seatH - 0.02, zb + 0.05], [0.12, zf - 0.01], [0.12, zb + 0.06], [armY, zb]].forEach(function (q) {
-          var bc = cy(0.008, 0.008, 0.006, 10, brass); bc.rotation.z = Math.PI / 2; bc.position.set(x + sx * 0.017, q[0], q[1]); g.add(bc);
+      var fab = clothMat(c.fab, 'tc'), wd = MAT.wood, alu = new T3.MeshStandardMaterial({ color: 0xb9bdc0, metalness: 0.8, roughness: 0.38 });
+      var px = w / 2 - 0.02, ix = px - 0.026, armY = 0.43, V = function (p) { return new T3.Vector3(p[0], p[1], p[2]); };
+      var bar = function (a, b, tx, tz, m) {                        // 사각 단면 각재
+        var A = V(a), B = V(b), L = A.distanceTo(B), k = bx(tx, L, tz, m);
+        k.position.copy(A).add(B).multiplyScalar(0.5);
+        k.quaternion.setFromUnitVectors(new T3.Vector3(0, 1, 0), B.clone().sub(A).normalize());
+        k.castShadow = true; g.add(k); return k;
+      };
+      var bow = function (pts, r) {
+        var m = new T3.Mesh(new T3.TubeGeometry(new T3.CatmullRomCurve3(pts.map(V)), 40, r, 10, false), wd);
+        m.castShadow = true; g.add(m);
+        [pts[0], pts[pts.length - 1]].forEach(function (p) { var e = new T3.Mesh(new T3.SphereGeometry(r * 1.02, 12, 8), wd); e.position.set(p[0], p[1], p[2]); g.add(e); });
+      };
+      var mix = function (a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; };
+      var sF = [ix, 0.335, d * 0.46], sB = [ix, 0.262, -d * 0.24];   // 좌판 옆대 앞·뒤
+      var bB = [ix, 0.285, -d * 0.17], bT = [ix, h - 0.05, -d * 0.37]; // 등판 기둥 아래·위
+      [-1, 1].forEach(function (s) {
+        var X = function (p, x) { return [s * (x == null ? p[0] : x), p[1], p[2]]; };
+        var fA = [px, 0.005, d * 0.43], fB = [px, armY - 0.008, d * 0.2], rA = [px, 0.005, -d * 0.45], rB = [px, armY - 0.008, -d * 0.1];
+        bar(X(fA), X(fB), 0.022, 0.032, wd); bar(X(rA), X(rB), 0.022, 0.032, wd);
+        var arm = roundedBox(0.046, 0.02, d * 0.5, 0.008, wd, 0.003); arm.position.set(s * px, armY - 0.008, d * 0.05); arm.castShadow = true; g.add(arm);
+        bar(X(sF), X(sB), 0.022, 0.026, wd); bar(X(bB), X(bT), 0.022, 0.028, wd);
+        // 보강대와 볼트
+        var f0 = mix(fA, fB, 0.38), r0 = mix(rA, rB, 0.38), f1 = mix(fA, fB, 0.13), r1 = mix(rA, rB, 0.13);
+        bar([s * (px - 0.1), f0[1], f0[2] + 0.016], [s * (px - 0.004), f1[1], f1[2] + 0.019], 0.014, 0.003, alu);
+        bar([s * (px - 0.1), r0[1], r0[2] - 0.016], [s * (px - 0.004), r1[1], r1[2] - 0.019], 0.014, 0.003, alu);
+        [mix(fA, fB, 0.74), mix(rA, rB, 0.62), mix(fA, fB, 0.95), mix(rA, rB, 0.95)].forEach(function (q) {
+          var bc = cy(0.007, 0.007, 0.006, 12, alu); bc.rotation.z = Math.PI / 2; bc.position.set(s * (px + 0.013), q[1], q[2]); g.add(bc);
         });
+        if (s > 0) {
+          bar([-px, f0[1], f0[2]], [px, f0[1], f0[2]], 0.022, 0.02, wd);
+          bar([-px, r0[1], r0[2]], [px, r0[1], r0[2]], 0.022, 0.02, wd);
+        }
       });
-      g.add(rod([-px, seatH, zf - 0.02], [px, seatH, zf - 0.02], 0.014, wd));
-      g.add(rod([-px, 0.12, zf - 0.01], [px, 0.12, zf - 0.01], 0.011, wd));
-      var top = []; for (var j = 0; j <= 12; j++) { var u = j / 12, xx = -px + 2 * px * u; top.push([xx, h - 0.03 + Math.sin(Math.PI * u) * 0.025, zb - 0.03 - Math.sin(Math.PI * u) * 0.04]); }
-      edgeTube(g, top, 0.014, wd, false);
-      var S = function (u, v) { return [(u - 0.5) * (2 * px - 0.03), seatH + 0.005 - Math.sin(Math.PI * u) * Math.sin(Math.PI * v) * 0.03, zf - 0.04 - v * (zf - zb - 0.08)]; };
-      g.add(surfMesh(S, 0, 1, 0, 1, 12, 8, [1, 1], fab)); sling(g, S, fab, { pipe: 0.005 });
-      var B = function (u, v) { return [(u - 0.5) * (2 * px - 0.03), seatH + 0.1 + v * (h - seatH - 0.18), zb - 0.01 - v * 0.04 - Math.sin(Math.PI * u) * 0.025]; };
-      g.add(surfMesh(B, 0, 1, 0, 1, 12, 8, [1, 1], fab)); sling(g, B, fab, { pipe: 0.005 });
+      var top = [], fr = [], j, u;
+      for (j = 0; j <= 14; j++) {
+        u = j / 14; var xx = -ix + 2 * ix * u, q = Math.sin(Math.PI * u);
+        top.push([xx, bT[1] - 0.006 + q * 0.048, bT[2] - q * 0.02]);
+        fr.push([xx, sF[1] - q * 0.052, sF[2] + 0.004 + q * 0.012]);
+      }
+      bow(top, 0.0125); bow(fr, 0.0125);
+      var S = function (u, v) { var p = mix(sF, sB, v * 0.98 + 0.01); return [(u - 0.5) * 2 * (ix + 0.013), p[1] + 0.018 - Math.sin(Math.PI * u) * (0.012 + 0.02 * Math.sin(Math.PI * v)), p[2]]; };
+      g.add(surfMesh(S, 0, 1, 0, 1, 14, 10, [1, 1], fab)); sling(g, S, fab, { pipe: 0.004 });
+      var B = function (u, v) { var p = mix(bB, bT, 0.08 + v * 0.86); return [(u - 0.5) * 2 * (ix + 0.014), p[1], p[2] + 0.024 - Math.sin(Math.PI * u) * 0.03]; };
+      g.add(surfMesh(B, 0, 1, 0, 1, 14, 10, [1, 1], fab)); sling(g, B, fab, { pipe: 0.004 });
       blob(g, w, d);
     }
 
