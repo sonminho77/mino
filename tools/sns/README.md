@@ -23,7 +23,9 @@
 3. 카드: `cards2~5.py` 가 예시(글씨 Pretendard, 남색 #0D1536, 호박색 #FFC978, 주황 #FF8A66). 새 파일로 만들고 `node shots.js 폴더`
 4. **한 장씩 원본 크기로 열어 검수**: 글자 겹침·잘림, 장비 앞뒤, 사실·숫자.
 5. JPG(quality 94)로 `sns/MMDD-HH/1.jpg…` 에 저장해 main에 올린 뒤 `https://raw.githubusercontent.com/sonminho77/mino/main/sns/...` 주소로 Buffer `upload_asset` → `create_post`(customScheduled).
-6. **스레드(camp_noliter)에도 인스타와 같은 시각에 같은 글·이미지로 예약한다.** 인스타 글에서 맨 끝 해시태그 줄을 빼고(스레드는 태그 1개만 됨), 첫 해시태그를 `metadata.threads.topic` 으로 넣는다. 이미지는 인스타 글에 올린 asset id를 그대로 쓴다. 스레드 글은 500자 이하.
+6. **스레드(camp_noliter)에도 인스타와 같은 시각에 예약한다.** 이미지는 인스타 글에 올린 asset id를 그대로 쓰되, 글은 스레드 말투로 다시 쓴다.
+   - 3개짜리 이어지는 글(`metadata.threads.thread`). 첫 글은 1~3줄 훅 + 카드 이미지 전부, 둘째 글은 핵심 숫자·사실, 셋째 글은 할 일과 댓글을 부르는 질문 한 줄, 맨 끝에 확인 날짜·"이미지는 3D 연출".
+   - 이모지 목록·해시태그 줄은 빼고, 주제 태그 1개를 `metadata.threads.topic` 으로. 글마다 500자 이하. 해요체는 유지하되 말하듯 짧게.
 
 ## 글 원칙
 - 확인한 사실만. 공식 공지 > 언론 > 나머지. 두 곳 이상에서 맞춰 보고, 틀리거나 애매하면 뺀다.
