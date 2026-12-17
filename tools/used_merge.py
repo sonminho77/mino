@@ -66,6 +66,32 @@ def match(title, toks, brands, must_brand):
     return True
 
 
+def glued_siblings(toks, sib_toks):
+    """띄어쓰기 없이 붙은 형제 모델(예: '로로' ↔ '로로M', '미드1' ↔ '울타미드1')을 거르는 규칙.
+    (형제 모델 전체 이름들, 따로 떨어져 적힐 수 있는 영문 접미사들)을 돌려준다."""
+    me = ''.join(toks)
+    names, sufs = set(), set()
+    for ot in sib_toks:
+        other = ''.join(ot)
+        if not me or other == me or me not in other:
+            continue
+        names.add(other)
+        for a in toks:
+            for b in ot:
+                suf = b[len(a):] if b.startswith(a) else ''
+                if re.fullmatch(r'[a-z0-9+]*[a-z][a-z0-9+]*', suf) and suf not in toks:
+                    sufs.add(suf)      # '로로 텐트 M'처럼 떨어져 적힌 경우
+    return names, sufs
+
+
+def is_glued_sibling(title, names, sufs):
+    t = norm(title)
+    if any(n in t for n in names):
+        return True
+    low = str(title or '').lower()
+    return any(re.search(r'(?<![a-z0-9])' + re.escape(x) + r'(?![a-z0-9])', low) for x in sufs)
+
+
 def stats(prices, new):
     ps = sorted(prices)
     if new:
@@ -115,6 +141,7 @@ def cmd_merge(path):
         for ot in sib.get(norm(rec.get('b')), []):
             if len(ot) > len(toks) and all(t in ot for t in toks):
                 extra.update(t for t in ot if t not in toks)
+        sib_names, sib_sufs = glued_siblings(toks, sib.get(norm(rec.get('b')), []))
         must_brand = len(''.join(toks)) <= 4      # 모델명이 짧으면(예: '미드1') 브랜드도 제목에 있어야 인정
         prices, seen, cnt = [], set(), {}
         for src in ('daangn', 'bunjang', 'flea'):
@@ -126,6 +153,8 @@ def cmd_merge(path):
                 if p <= 0 or not match(L.get('t', ''), toks, brands, must_brand):
                     continue
                 if extra and any(e in norm(L.get('t')) for e in extra):
+                    continue
+                if is_glued_sibling(L.get('t'), sib_names, sib_sufs):
                     continue
                 sig = (norm(L.get('t'))[:40], p)
                 if sig in seen:

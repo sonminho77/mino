@@ -20,10 +20,12 @@
       if (p && t) { out.push({ t: t, p: p }); }
     });
   } else if (/google\./.test(host)) {
-    document.querySelectorAll('div[data-hveid], div.g').forEach(function (b) {
-      var tx = (b.innerText || ''); if (!/fleamarket\.naver\.com|N플리마켓/.test(tx) || /판매완료/.test(tx)) { return; }
-      var h = b.querySelector('h3'), m = tx.match(/₩\s?([\d,]+)\s*·\s*\d~\d일 배송/) || tx.match(/상품 금액,?\s*([\d,]{4,})원/);   // 구글 리치 스니펫의 판매가만(수수료 등 다른 금액 제외)
-      if (h && m) { out.push({ t: h.innerText.trim(), p: +m[1].replace(/,/g, '') }); }
+    // 매물 하나 = h3(제목) 하나. 구글이 여러 결과를 한 덩어리로 묶어도 제목과 가격이 엇갈리지 않게, 제목이 하나뿐인 가장 큰 상자까지만 올라가 읽는다.
+    document.querySelectorAll('h3').forEach(function (h) {
+      var b = h; while (b.parentElement && b.parentElement !== document.body && b.parentElement.querySelectorAll('h3').length === 1) { b = b.parentElement; }
+      var tx = (b.innerText || ''); if (!/fleamarket\.naver\.com|N플리마켓/.test(tx) || /판매완료|예약중/.test(tx)) { return; }
+      var m = tx.match(/₩\s?([\d,]+)\s*·\s*\d~\d일 배송/) || tx.match(/상품 금액,?\s*([\d,]{4,})원/);   // 구글 리치 스니펫의 판매가만(수수료 등 다른 금액 제외)
+      if (m) { out.push({ t: h.innerText.trim(), p: +m[1].replace(/,/g, '') }); }
     });
   }
   var seen = {}; return out.filter(function (o) { var k = o.t + '|' + o.p; if (seen[k]) { return false; } seen[k] = 1; return true; });
