@@ -76,4 +76,4 @@ for(int i=0;i<9;i++){float q=(float(i)-4.)*${o.span.toFixed(3)};float yy=${o.top
 gl_FragColor=vec4(c,1.);
 #include <colorspace_fragment>
 }`});
-S.traverse(m=>{if(!m.isMesh||!m.material||!m.material.color)return;const k=m.material.color,b=new T.Box3().setFromObject(m),h=b.max.y-b.min.y;if(!o.pole&&h>1.2&&b.max.x-b.min.x<.05&&Math.abs(b.max.x+b.min.x)<.04&&b.max.z>0&&b.max.z<.9){m.visible=false;return}if(h>1&&h<2.3&&b.max.x-b.min.x<2.2&&m.geometry.type!=='TubeGeometry'&&k.r<.06&&k.g<.06&&k.b<.06){if(c===0||!m.material.transparent){m.material=mat;c++}else m.visible=false}});return c};
+S.traverse(m=>{if(!m.isMesh||!m.material||!m.material.color)return;const k=m.material.color,b=new T.Box3().setFromObject(m),h=b.max.y-b.min.y;if(!o.pole&&h>1.2&&b.max.x-b.min.x<.05&&Math.abs(b.max.x+b.min.x)<.04&&b.max.z>0&&b.max.z<.9){m.visible=false;return}if(h>1&&h<2.3&&b.max.x-b.min.x<2.2&&Math.abs(b.max.x+b.min.x)<.6&&m.geometry.type!=='TubeGeometry'&&k.r<.06&&k.g<.06&&k.b<.06){if(c===0||!m.material.transparent){m.material=mat;c++}else m.visible=false}});return c};
