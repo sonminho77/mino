@@ -76,7 +76,7 @@ def page(path, title, desc, body, crumbs, image=None, extra_ld=None):
 <p class="crumbs">%s</p>
 %s
 </main>
-<footer><p class="flinks"><a href="/about/">사이트 소개</a><a href="/contact/">문의</a><a href="/privacy/">개인정보처리방침</a><a href="/sources/">출처·읽는 법</a></p>%s
+<footer><p class="flinks"><a href="/about/">사이트 소개</a><a href="/contact/">문의</a><a href="/privacy/">개인정보처리방침</a><a href="/sources/">출처·읽는 법</a><a href="https://www.instagram.com/camp_noliter/" target="_blank" rel="noopener noreferrer">인스타그램</a></p>%s
 <p>가격·일정·운영 정보는 바뀔 수 있으니 구매·예약 전에 공식 페이지를 확인하세요.</p></footer>
 <script src="/assets/page.js?v=1" defer></script>
 </body>
