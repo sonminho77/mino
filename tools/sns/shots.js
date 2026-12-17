@@ -1,0 +1,2 @@
+// usage: node shots.js 폴더   (폴더 안의 1.html, 2.html … 을 1080x1350 PNG로)
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path');(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1080,height:1350}}),d=path.resolve(process.argv[2]);for(const f of fs.readdirSync(d).filter(f=>f.endsWith('.html'))){await p.goto('file://'+d+'/'+f);await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(300);await p.screenshot({path:d+'/'+f.replace('.html','.png')})}await b.close()})()

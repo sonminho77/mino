@@ -1,5 +1,27 @@
-# 인스타 카드 제작 도구
-1. `mk.js 설정.json` 시뮬레이터 3D 장면에 눈·숲·호수·조명을 더해 1080×1350 이미지로 뽑음 (저장소 폴더를 8767 포트로 띄운 뒤 실행, `winter.js` 저녁 / `winter_n.js` 밤)
-2. `post.py 입력.png 출력.png 1` 빛 번짐 보정
-3. `cards2.py`(왕송호수), `cards3.py`(일산화탄소) 글자 얹기 → `s2.js` 로 PNG 저장
-필요: `npm i pretendard@1.3.9`, Playwright, Pillow, numpy. 작업 폴더에 복사해서 씀.
+# 인스타 카드 만드는 법 (@camp_noliter)
+
+하루 세 번 올린다: **06:00 캠핑 소식 · 11:00 오늘의 핫뉴스 · 16:00 세일·장비**
+
+## 사장님이 정한 기준
+- 품질은 항상 최고로. 트렌디하고, 저장해 두고 싶을 만큼 쓸모 있어야 한다.
+- 형식은 넘겨 보는 카드(1080×1350, 5~7장).
+- 장비는 널브러뜨리지 않는다. 의자 두 개를 테이블 쪽으로 살짝 모으고(앞이 카메라 쪽), 러그·컵·주전자·랜턴까지 정돈된 세팅으로.
+- 텐트는 **요즘 화제인 것 + 3D 모델이 잘된 것**만. 확인된 것: 1108 오크돔 S, 88 케론4 GT, 93 나마츠3 GT, 146 바랑에르 돔 4-6, 179 아스가르드 7.1, 180 아스가르드 12.6, 5110 텐티피 사피르, 81 아틀라스, 787 케이브.  쓰지 말 것: 113 알락3, 135 알파인돔 1.5P. 새 텐트는 `sheet.js`로 먼저 뽑아 눈으로 보고 고른다.
+- AI 티 나는 디자인 금지. 남의 사진·포스터·로고 금지(직접 만든 3D 장면만). 표지에 "3D 연출 이미지" 표시.
+
+## 만드는 순서
+1. 작업 폴더를 새로 만들고 `tools/sns/*` 를 복사, 거기서 `npm i pretendard@1.3.9`. 저장소 폴더에서 `python3 -m http.server 8767` 을 띄운다. (`mk.js` 는 /home/claude/mino/index.html 을 읽는다. 저장소 위치가 다르면 경로를 고친다.)
+2. 장면: `node mk.js 장면.json` → `python3 post.py 입력.png 출력.png 0.9`
+   - 배경: `winter.js` 저녁 호숫가 / `winter_n.js` 밤 / `ridge.js` 눈보라 능선과 풍력발전기
+   - 예시: `scene_evening.json` `scene_night.json` `scene_ridge.json` `scene_sale.json`. items = ["t텐트번호", x, y, 회전, 높이, 색], 좌표는 cm(왼쪽 위 기준)
+   - 소품: `props.js` 의 `__rug __mug __kettle __smoke __crate`. 문 열린 텐트 안은 `__inside`
+   - 시험은 pr:1, 최종은 pr:2
+3. 카드: `cards2~5.py` 가 예시(글씨 Pretendard, 남색 #0D1536, 호박색 #FFC978, 주황 #FF8A66). 새 파일로 만들고 `node shots.js 폴더`
+4. **한 장씩 원본 크기로 열어 검수**: 글자 겹침·잘림, 장비 앞뒤, 사실·숫자.
+5. JPG(quality 94)로 `sns/MMDD-HH/1.jpg…` 에 저장해 main에 올린 뒤 `https://raw.githubusercontent.com/sonminho77/mino/main/sns/...` 주소로 Buffer `upload_asset` → `create_post`(customScheduled).
+
+## 글 원칙
+- 확인한 사실만. 공식 공지 > 언론 > 나머지. 두 곳 이상에서 맞춰 보고, 틀리거나 애매하면 뺀다.
+- 해요체. 첫 줄에 핵심. 확인한 날짜와 "이미지는 3D 연출" 문구. 해시태그 5개.
+- 세일: 정가·할인가·종료일·주의점(별매, 재고)을 같이 적고 다른 매장 가격과 비교. 제휴 링크를 넣으면 첫머리에 광고라고 밝힌다.
+- 사고 소식은 자극적으로 쓰지 않고 결과와 대비법을 함께.
