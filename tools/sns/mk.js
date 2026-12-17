@@ -14,6 +14,7 @@ await p.addScriptTag({path:__dirname+'/'+(C.env||'winter.js')});await p.addScrip
 if(C.winter!==false){await p.evaluate(y=>{if(y!=null)window.__snowY=y;__winter()},C.snowY??null);console.log(JSON.stringify(await p.evaluate(o=>__glow(o),C.glow||{})));for(const s of C.bulbs||[])await p.evaluate(s=>__bulbs(...s),s);}
 for(const s of C.lamps||[])await p.evaluate(s=>__lamp(...s),s);
 if(C.pre)await p.evaluate(C.pre);
+if(C.blow)await p.evaluate(([c,n])=>__blow(c,n),[C.shots[0].pos,C.blow]);
 if(C.flakes)await p.evaluate(([c,n])=>__flakes(c,n),[C.shots[0].pos,C.flakes]);
 for(const s of C.shots){const u=await p.evaluate(s=>__shot(s),s);fs.writeFileSync(__dirname+'/'+s.out,Buffer.from(u.split(',')[1],'base64'));console.log('APEX',s.out,JSON.stringify(await p.evaluate(()=>{const {T3:T,s:S}=__S;let best=null;S.traverse(m=>{if(m.isMesh&&m.visible&&m.material&&m.material.isMeshPhysicalMaterial&&m.material.map){const P=m.geometry.attributes.position;for(let i=0;i<P.count;i++){const v=new T.Vector3().fromBufferAttribute(P,i).applyMatrix4(m.matrixWorld);if(!best||v.y>best.y)best=v}}});const q=best.clone().project(__cam);return [(q.x+1)/2,(1-q.y)/2,best.toArray()]})))}
 await b.close()})()

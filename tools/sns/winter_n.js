@@ -55,7 +55,7 @@ window.__shot=function(o){const {T3:T,s:S,r:R}=__S;const W=o.w||1080,H=o.h||1350
 window.__lamp=function(x,y,z,I,r){const {T3:T,s:S}=__S;const m=new T.Mesh(new T.SphereGeometry(r||.035,16,12),new T.MeshBasicMaterial({color:0xffe2a0,toneMapped:false,fog:false}));m.position.set(x,y,z);m.scale.y=1.35;S.add(m);const l=new T.PointLight(0xffa04e,I,8,1.9);l.position.set(x,y+.12,z);l.castShadow=true;l.shadow.mapSize.set(1024,1024);l.shadow.bias=-.002;l.shadow.camera.near=.16;S.add(l)};
 
 // 열린 문 안쪽: 가운데 폴, 줄조명, 침구가 보이는 따뜻한 실내 (월드 좌표로 그림)
-window.__inside=function(){const {T3:T,s:S}=__S;let c=0;const mat=new T.ShaderMaterial({side:T.DoubleSide,toneMapped:false,vertexShader:'varying vec3 w;void main(){vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}',
+window.__inside=function(o){o=Object.assign({pole:1,span:.14,top:1.5,drop:.45,bw:.47},o||{});const {T3:T,s:S}=__S;let c=0;const mat=new T.ShaderMaterial({side:T.DoubleSide,toneMapped:false,vertexShader:'varying vec3 w;void main(){vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}',
 fragmentShader:`varying vec3 w;vec3 h(vec3 c){return pow(c/255.,vec3(2.2));}float n(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}
 void main(){float t=(-.62-cameraPosition.z)/(w.z-cameraPosition.z);vec3 P=cameraPosition+(w-cameraPosition)*t;float x=P.x,y=P.y;float d=length(vec2(x*1.15,(y-1.12)*.8));
 vec3 c=mix(h(vec3(255.,226.,160.)),h(vec3(236.,158.,78.)),smoothstep(.05,.75,d));c=mix(c,h(vec3(168.,92.,44.)),smoothstep(.6,1.35,d));
@@ -63,17 +63,17 @@ c*=1.-.10*smoothstep(.0,1.,abs(sin(x*9.)))*smoothstep(.5,1.4,y);
 // 바닥
 c=mix(h(vec3(150.,88.,50.)),c,smoothstep(.10,.13,y));
 // 침구
-float bx=smoothstep(.47,.465,abs(x));float top=.40-.018*sin(x*13.)-.02*abs(x);
+float bx=smoothstep(${o.bw.toFixed(3)},${(o.bw-.005).toFixed(3)},abs(x));float top=.40-.018*sin(x*13.)-.02*abs(x);
 float m=bx*smoothstep(.10,.105,y)*smoothstep(top+.006,top,y);
 vec3 bl=h(vec3(188.,66.,48.));bl=mix(bl,h(vec3(243.,228.,200.)),step(.62,fract(y*15.)));bl=mix(bl,h(vec3(44.,56.,92.)),step(.86,fract(y*15.+.35)));
 bl=mix(bl,h(vec3(250.,238.,214.)),smoothstep(.315,.32,y));bl*=.72+.28*smoothstep(.1,.4,y);c=mix(c,bl,m);
 // 베개
-for(int i=0;i<2;i++){float px=i==0?-.2:.2;float e=length(vec2((x-px)/.155,(y-.435)/.062));c=mix(c,h(vec3(255.,246.,226.))*(.8+.2*smoothstep(.38,.48,y)),smoothstep(1.,.93,e));}
+for(int i=0;i<2;i++){float px=i==0?-${(o.bw*.45).toFixed(3)}:${(o.bw*.45).toFixed(3)};float e=length(vec2((x-px)/.155,(y-.435)/.062));c=mix(c,h(vec3(255.,246.,226.))*(.8+.2*smoothstep(.38,.48,y)),smoothstep(1.,.93,e));}
 // 가운데 폴
-c=mix(c,h(vec3(112.,66.,36.)),smoothstep(.017,.013,abs(x))*step(.46,y));
+c=mix(c,h(vec3(112.,66.,36.)),smoothstep(.017,.013,abs(x))*step(.46,y)*${o.pole.toFixed(1)});
 // 줄조명
-for(int i=0;i<9;i++){float q=(float(i)-4.)*.14;float yy=1.50-.45*abs(q)+.04*sin(float(i)*2.4);float e=length(vec2(x-q,y-yy));c+=h(vec3(255.,220.,150.))*smoothstep(.10,.0,e)*.35;c=mix(c,h(vec3(255.,250.,230.)),smoothstep(.021,.015,e));}
+for(int i=0;i<9;i++){float q=(float(i)-4.)*${o.span.toFixed(3)};float yy=${o.top.toFixed(3)}-${o.drop.toFixed(3)}*abs(q)+.04*sin(float(i)*2.4);float e=length(vec2(x-q,y-yy));c+=h(vec3(255.,220.,150.))*smoothstep(.10,.0,e)*.35;c=mix(c,h(vec3(255.,250.,230.)),smoothstep(.021,.015,e));}
 gl_FragColor=vec4(c,1.);
 #include <colorspace_fragment>
 }`});
-S.traverse(m=>{if(!m.isMesh||!m.material||!m.material.color)return;const k=m.material.color,b=new T.Box3().setFromObject(m),h=b.max.y-b.min.y;if(h>1&&h<2.3&&b.max.x-b.min.x<1.6&&k.r<.06&&k.g<.06&&k.b<.06){if(c===0||!m.material.transparent){m.material=mat;c++}else m.visible=false}});return c};
+S.traverse(m=>{if(!m.isMesh||!m.material||!m.material.color)return;const k=m.material.color,b=new T.Box3().setFromObject(m),h=b.max.y-b.min.y;if(!o.pole&&h>1.2&&b.max.x-b.min.x<.05&&Math.abs(b.max.x+b.min.x)<.04&&b.max.z>0&&b.max.z<.9){m.visible=false;return}if(h>1&&h<2.3&&b.max.x-b.min.x<2.2&&m.geometry.type!=='TubeGeometry'&&k.r<.06&&k.g<.06&&k.b<.06){if(c===0||!m.material.transparent){m.material=mat;c++}else m.visible=false}});return c};
