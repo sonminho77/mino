@@ -66,7 +66,7 @@ def page(path, title, desc, body, crumbs, image=None, extra_ld=None):
 <meta property="og:image" content="%s">
 <link rel="icon" type="image/svg+xml" href="/assets/icon/icon.svg?v=2">
 <link rel="apple-touch-icon" href="/assets/icon/apple-touch-icon.png?v=2">
-<link rel="stylesheet" href="/assets/page.css?v=2">
+<link rel="stylesheet" href="/assets/page.css?v=3">
 <script type="application/ld+json">%s</script>
 </head>
 <body>
@@ -76,7 +76,7 @@ def page(path, title, desc, body, crumbs, image=None, extra_ld=None):
 <p class="crumbs">%s</p>
 %s
 </main>
-<footer>%s
+<footer><p class="flinks"><a href="/about/">사이트 소개</a><a href="/contact/">문의</a><a href="/privacy/">개인정보처리방침</a></p>%s
 <p>가격·일정·운영 정보는 바뀔 수 있으니 구매·예약 전에 공식 페이지를 확인하세요.</p></footer>
 <script src="/assets/page.js?v=1" defer></script>
 </body>
@@ -250,6 +250,68 @@ for k, L in sorted(by.items(), key=lambda x: -len(x[1])):
         c['id'], E(c['n']), E(' '.join(x for x in region(c['a']) if x)), ' · ' + E(dict(c['rows'])['1박']) if dict(c['rows']).get('1박') else '') for c in L)))
 page('/camp/', '캠핑장 예약 방법·추천 자리 %d곳 | 캠핑놀이터' % len(keep), '국립공원 야영장과 자라섬 등 인기 캠핑장 %d곳의 예약 방법, 요금, 시설, 추천 자리를 정리했습니다.' % len(keep),
      '\n'.join(b), [('캠핑놀이터', '/'), ('캠핑장', '/camp/')])
+
+# ---------------------------------------------------------------- 소개·문의·개인정보처리방침
+EMAIL = ''   # 문의 이메일이 정해지면 여기에 넣는다
+MAIL = ('이메일 <a href="mailto:%s">%s</a>' % (EMAIL, EMAIL)) if EMAIL else '<a href="/#c-request">게시판</a> 또는 우편(경기도 수원시 장안구 수성로327번길 12-8, 101호 마이노샵)'
+NT = len(tents)
+page('/about/', '사이트 소개 | 캠핑놀이터', '캠핑놀이터가 어떤 사이트인지, 정보를 어떻게 모으고 광고를 어떻게 표시하는지 안내합니다.', """<h1>캠핑놀이터 소개</h1>
+<p class="lead">텐트를 사기 전에 크기를 맞춰 보고, 캠핑장 예약일을 놓치지 않으려고 만든 사이트입니다.</p>
+<h2>여기서 할 수 있는 것</h2>
+<ul class="plain"><li><a href="/#setup">세팅 시뮬레이터</a>에서 텐트와 장비를 실제 크기로 놓아 보고 3D로 확인합니다.</li>
+<li><a href="/tent/">텐트 제원과 중고 시세</a>를 비교합니다. 가이라인까지 포함해 어떤 데크에 들어가는지도 적었습니다.</li>
+<li><a href="/camp/">캠핑장 예약 방법과 자리 정보</a>를 확인합니다.</li>
+<li><a href="/#c-news">예약 오픈일, 행사, 할인 소식</a>을 달력으로 봅니다.</li></ul>
+<h2>정보를 모으는 방법</h2>
+<p>텐트 %s종과 캠핑장 %s곳의 정보는 제조사, 판매처, 캠핑장과 예약처의 공개 자료를 바탕으로 정리합니다. 소식은 날마다 확인하고 출처 링크를 붙입니다. 조사와 정리에는 AI 도구도 사용합니다.</p>
+<p>중고 시세는 중고 장터에 올라온 판매 글의 가격을 모아 계산한 값이며 실제 거래 가격이 아닙니다. 필요 공간은 텐트 크기로 추정한 값입니다.</p>
+<h2>광고와 제휴 링크</h2>
+<p>일부 쿠팡 링크는 쿠팡 파트너스 링크이며, 이를 통해 구매하면 일정액의 수수료를 받습니다. 제휴 링크가 있는 곳에는 ‘광고’라고 표시합니다. 비용을 받고 싣는 내용도 광고로 표시합니다.</p>
+<h2>사진과 저작권</h2>
+<p>제품, 캠핑장, 행사, 영상 사진의 권리는 각 권리자에게 있습니다. 본인의 사진이나 글이 허락 없이 쓰였다면 <a href="/contact/">문의</a>로 주소와 해당 내용을 알려 주세요. 확인하는 대로 내리겠습니다.</p>
+<h2>운영</h2>
+<p>마이노샵(대표 손민호)이 운영합니다. 틀린 정보나 문을 닫은 캠핑장을 알려 주시면 고치겠습니다.</p>""" % (format(NT, ','), len(camps)),
+     [('캠핑놀이터', '/'), ('사이트 소개', '/about/')])
+page('/contact/', '문의 | 캠핑놀이터', '정보 수정, 사진 삭제 요청, 광고와 제휴 문의 방법을 안내합니다.', """<h1>문의</h1>
+<p class="lead">%s로 연락해 주세요.</p>
+<h2>정보가 틀렸을 때</h2><p>텐트나 캠핑장 이름, 틀린 내용, 맞는 내용을 확인할 수 있는 주소를 함께 적어 주시면 빨리 고칠 수 있습니다.</p>
+<h2>사진이나 글을 내려 달라는 요청</h2><p>해당 페이지 주소와 본인이 권리자임을 알 수 있는 원본 주소를 적어 주세요.</p>
+<h2>광고와 제휴</h2><p>시뮬레이터에 제품을 넣고 싶은 브랜드, 정보를 직접 관리하고 싶은 캠핑장의 문의를 받습니다. 광고로 싣는 내용에는 광고 표시를 합니다.</p>
+<p class="note">게시판 글은 누구나 볼 수 있습니다. 전화번호, 주소 같은 개인정보는 적지 마세요.</p>""" % MAIL,
+     [('캠핑놀이터', '/'), ('문의', '/contact/')])
+page('/privacy/', '개인정보처리방침 | 캠핑놀이터', '캠핑놀이터가 처리하는 정보와 이용 목적, 쿠키와 광고, 이용자의 권리를 안내합니다.', """<h1>개인정보처리방침</h1>
+<p class="lead">캠핑놀이터(운영: 마이노샵)는 회원가입을 받지 않으며 이름, 전화번호, 이메일을 요구하지 않습니다. 시행일: 2026년 12월 17일</p>
+<h2>1. 처리하는 정보와 목적</h2>
+<div class="scroll"><table class="cmp wrap"><thead><tr><th>언제</th><th>항목</th><th>목적</th><th>보관</th></tr></thead><tbody>
+<tr><th scope="row">사이트 방문</th><td>브라우저에 만든 임의의 방문자 값, 방문 날짜</td><td>중복을 뺀 방문자 수 집계</td><td>집계를 그만두거나 삭제를 요청할 때까지</td></tr>
+<tr><th scope="row">게시판 이용</th><td>제목, 내용, 작성 시각, 브라우저 구분값, 삭제 비밀번호(선택)</td><td>글 표시와 본인 글 삭제</td><td>글을 삭제할 때까지</td></tr>
+<tr><th scope="row">현재 위치 날씨</th><td>위치 좌표(소수점 셋째 자리까지)</td><td>시뮬레이터에 날씨 적용</td><td>저장하지 않음</td></tr>
+<tr><th scope="row">접속 과정</th><td>IP 주소, 브라우저 정보</td><td>페이지 전송과 보안</td><td>아래 업체의 정책에 따름</td></tr></tbody></table></div>
+<p>방문자 값은 이름이나 계정과 연결하지 않습니다. 위치는 브라우저에서 허용했을 때만 사용합니다. 구매·예약 링크가 눌린 횟수를 셀 수 있으나, 이때 방문자 값은 함께 보내지 않습니다.</p>
+<h2>2. 브라우저에 저장하는 정보</h2>
+<p>저장한 배치, 고른 날씨 지역, 방문자 값, 게시판 구분값을 이용자의 브라우저(로컬 저장소)에 보관합니다. 브라우저 설정에서 사이트 데이터를 지우면 삭제됩니다. 지우면 저장한 배치도 함께 사라집니다.</p>
+<h2>3. 광고와 쿠키</h2>
+<p>이 사이트는 Google 애드센스 광고를 게재할 수 있습니다. 광고가 실리면 Google을 포함한 제3자 업체가 쿠키를 사용해, 이용자가 이 사이트나 다른 사이트를 방문한 기록을 바탕으로 광고를 보여 줄 수 있습니다.</p>
+<ul class="plain"><li>맞춤 광고는 <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">Google 광고 설정</a>에서 끌 수 있습니다.</li>
+<li>다른 업체의 맞춤 광고 쿠키는 <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer">aboutads.info</a>에서 거부할 수 있습니다.</li>
+<li>Google이 정보를 쓰는 방법은 <a href="https://policies.google.com/technologies/partner-sites?hl=ko" target="_blank" rel="noopener noreferrer">Google 안내</a>에서 볼 수 있습니다.</li>
+<li>브라우저 설정에서 쿠키를 막아도 사이트를 이용할 수 있습니다.</li></ul>
+<p>쿠팡 등 외부 사이트로 이동하면 그 사이트의 개인정보처리방침이 적용됩니다.</p>
+<h2>4. 이용하는 외부 업체와 국외 이전</h2>
+<p>아래 업체의 서비스를 이용하면서 정보가 국외로 전송될 수 있습니다. 사이트를 이용하는 시점에 네트워크로 전송됩니다.</p>
+<div class="scroll"><table class="cmp wrap"><thead><tr><th>업체(소재 국가)</th><th>맡기는 일</th><th>전송 항목</th></tr></thead><tbody>
+<tr><th scope="row">Cloudflare(미국)</th><td>사이트 전송과 보안</td><td>IP 주소, 브라우저 정보</td></tr>
+<tr><th scope="row">Supabase(미국)</th><td>방문자 수·게시판 저장, 사진 전송</td><td>방문자 값, 게시판 내용, IP 주소</td></tr>
+<tr><th scope="row">Open-Meteo(스위스)</th><td>날씨 정보 제공</td><td>고른 지역 또는 허용한 위치의 좌표, IP 주소</td></tr>
+<tr><th scope="row">Google(미국)</th><td>광고 게재(광고가 실릴 때)</td><td>쿠키, IP 주소, 브라우저 정보</td></tr></tbody></table></div>
+<p>전송을 원하지 않으면 게시판과 위치 기능을 쓰지 않거나, 브라우저에서 저장소와 쿠키를 막을 수 있습니다. 이 경우 해당 기능을 쓸 수 없습니다. 이 밖에 개인정보를 제3자에게 제공하거나 팔지 않습니다. 법령에 따라 요구받은 경우는 예외입니다.</p>
+<h2>5. 파기</h2><p>목적을 이루었거나 이용자가 삭제를 요청하면 지체 없이 데이터베이스에서 지웁니다.</p>
+<h2>6. 이용자의 권리</h2><p>이용자와 법정대리인은 본인 정보의 열람, 정정, 삭제, 처리 정지를 요청할 수 있습니다. 방문자 값은 이름과 연결돼 있지 않아, 본인 확인을 위해 브라우저에 저장된 값을 여쭤볼 수 있습니다. 게시판 글은 직접 삭제할 수 있습니다.</p>
+<h2>7. 안전 조치</h2><p>사이트와 데이터베이스 사이의 통신을 암호화(HTTPS)하고, 관리 권한은 운영자에게만 둡니다. 꼭 필요한 정보 외에는 받지 않습니다.</p>
+<h2>8. 개인정보 보호책임자</h2><p>손민호(마이노샵 대표). 연락: %s</p>
+<p>침해 신고나 상담은 개인정보침해 신고센터(국번 없이 118), 개인정보 분쟁조정위원회(1833-6972)에서도 받을 수 있습니다.</p>
+<h2>9. 변경</h2><p>내용이 바뀌면 이 페이지에 시행일과 함께 알립니다.</p>""" % MAIL,
+     [('캠핑놀이터', '/'), ('개인정보처리방침', '/privacy/')])
 
 # ---------------------------------------------------------------- 사이트맵
 hh = hashlib.sha1(index.encode()).hexdigest()[:16]
