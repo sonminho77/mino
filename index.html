@@ -10,9 +10,9 @@
 <meta property="og:title" content="캠핑놀이터">
 <meta property="og:description" content="텐트 배치는 미리 3D로 해보고, 캠핑장 예약일과 장비 할인은 여기서 챙기세요.">
 <meta property="og:type" content="website">
-<link rel="icon" type="image/svg+xml" href="assets/icon/icon.svg">
-<link rel="icon" type="image/png" sizes="32x32" href="assets/icon/favicon-32.png">
-<link rel="apple-touch-icon" href="assets/icon/apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="assets/icon/icon.svg?v=2">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icon/favicon-32.png?v=2">
+<link rel="apple-touch-icon" href="assets/icon/apple-touch-icon.png?v=2">
 <meta property="og:site_name" content="캠핑놀이터">
 <meta property="og:url" content="https://campnol.com/">
 <meta property="og:image" content="https://campnol.com/assets/og/night.jpg">
@@ -1252,17 +1252,17 @@ html.simfs-open,body.simfs-open{overflow:hidden}
 .cbookbar .cbhow{flex-basis:100%;margin:.1rem 0 0;font-size:.78rem;color:#555}
 
 /* ===== 메인 배너 (2026-12-17) ===== */
-.hero{background:#fff;background-image:none;color:var(--ink);padding:24px 0 18px}
+.hero{background:#fff;background-image:none;color:var(--ink);padding:60px 0 44px}
 .hero::before,.hero::after{display:none}
-.brandrow{display:flex;align-items:center;justify-content:space-between;gap:.5rem 1rem;flex-wrap:wrap}
-.hero h1{display:flex;align-items:center;gap:.6rem;margin:0;color:var(--ink);text-align:left;font-size:1.75rem;line-height:1.2;letter-spacing:-.03em}
-.hero h1 img{width:40px;height:40px;border-radius:9px;flex:none}
-.hero .lead{margin:.5rem 0 0;color:#555;font-size:.95rem;line-height:1.5}
-.heroinfo{margin:0;display:flex;gap:.8rem;font-size:.82rem;color:#666}
+.brandrow{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.7rem}
+.hero h1{display:flex;align-items:center;justify-content:center;gap:.55rem;margin:0;color:var(--ink);font-size:2.6rem;line-height:1.15;letter-spacing:-.04em}
+.hero h1 img{width:52px;height:52px;flex:none}
+.hero .lead{margin:0;max-width:none;color:#444;font-size:1.05rem;line-height:1.5}
+.heroinfo{margin:0;display:flex;justify-content:center;gap:.9rem;font-size:.82rem;color:#666}
 .heroinfo .kicker,.heroinfo .herovisit{display:inline;padding:0;border:0;background:none;color:inherit;font-size:inherit;font-weight:400;letter-spacing:0;text-transform:none;line-height:1.4}
 .heroinfo .herovisit b{color:inherit;font-weight:600}
 .heroinfo .herovisit:empty{display:none}
-@media (max-width:640px){.hero{padding:16px 0 13px}.hero h1{font-size:1.4rem}.hero h1 img{width:32px;height:32px;border-radius:7px}.hero .lead{font-size:.86rem}.heroinfo{font-size:.76rem}}
+@media (max-width:640px){.hero{padding:40px 0 30px}.hero h1{font-size:2rem;gap:.45rem}.hero h1 img{width:42px;height:42px}.hero .lead{font-size:.92rem}.heroinfo{font-size:.78rem}}
 @media print{.hero{background:#fff !important;color:#111}}
 /* 사진 없는 요리 카드 */
 .ycth.plain{display:flex;flex-direction:column;justify-content:center;gap:.3rem;padding:1.1rem;background:#24483A;color:#fff;text-decoration:none}
@@ -1321,10 +1321,10 @@ footer .biz span{display:inline-block;margin-right:1rem}
 <header class="hero">
 <div class="wrap">
 <div class="brandrow">
-<h1><img src="assets/icon/icon.svg" alt="" width="40" height="40">캠핑놀이터</h1>
+<h1><img src="assets/icon/logo.svg" alt="" width="52" height="52">캠핑놀이터</h1>
+<p class="lead">텐트 배치, 캠핑장 예약일, 장비 할인 소식을 모아 둔 곳</p>
 <p class="heroinfo"><span class="kicker">2026년 12월 17일 목요일</span><span class="herovisit" id="visitStat" aria-label="방문자 수"></span></p>
 </div>
-<p class="lead">텐트 배치, 캠핑장 예약일, 장비 할인 소식을 모아 둔 곳</p>
 </div>
 </header>
 <div class="stickybar">
