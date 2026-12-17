@@ -17,6 +17,8 @@ state = json.load(open(STATE_F, encoding='utf8')) if os.path.exists(STATE_F) els
 index = open(P('index.html'), encoding='utf8').read()
 BIZ = re.search(r'<p class="biz">.*?</p>', index, re.S).group(0)
 urls = []
+CP = json.loads(re.search(r'window\.CP_PARTNER \|\| \{ links: (\{.*?\}) \};', index).group(1))   # 쿠팡 파트너스 링크
+AD = '<p class="ad"><b>광고</b> · 이 글의 쿠팡 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>'
 
 
 def clean(s):
@@ -64,7 +66,7 @@ def page(path, title, desc, body, crumbs, image=None, extra_ld=None):
 <meta property="og:image" content="%s">
 <link rel="icon" type="image/svg+xml" href="/assets/icon/icon.svg?v=2">
 <link rel="apple-touch-icon" href="/assets/icon/apple-touch-icon.png?v=2">
-<link rel="stylesheet" href="/assets/page.css?v=1">
+<link rel="stylesheet" href="/assets/page.css?v=2">
 <script type="application/ld+json">%s</script>
 </head>
 <body>
@@ -129,7 +131,7 @@ for tid in TL:
     v = tents[tid]
     name, u = full(v), v.get('used')
     en = (' (%s)' % v['be']) if v['be'] and v['be'] != v['b'] else ''
-    b = ['<h1>%s <small>제원과 중고 시세</small></h1>' % E(name)]
+    b = [(AD if name in CP else '') + '<h1>%s <small>제원과 중고 시세</small></h1>' % E(name)]
     b.append('<p class="lead">%s%s의 %s 텐트입니다. 정가는 %s%s.</p>' % (
         E(v['b']), E(en), E(v['k']), E(v['price']),
         ', 중고는 %s 안팎에 나와 있습니다' % E(u['price']) if u else '입니다'))
@@ -141,7 +143,8 @@ for tid in TL:
             u['count'], E(u['range'].replace(' ~ ', '~')),
             ' %s 조사%s 기준입니다.' % (E(u['at']), '(%s)' % E(u['src']) if u.get('src') else '') if u.get('at') else ' 조사일이 남아 있지 않은 이전 값이라 참고만 하세요.'))
     b.append('<h2>어떤 자리에 칠 수 있나</h2>' + ''.join('<p>%s</p>' % E(p) for p in body_desc(v)))
-    b.append('<p class="acts"><a class="btn main" href="/#setup">3D로 미리 배치해 보기</a>%s%s</p>' % (
+    b.append('<p class="acts"><a class="btn main" href="/#setup">3D로 미리 배치해 보기</a>%s%s%s</p>' % (
+        '<a class="btn" href="%s" target="_blank" rel="noopener noreferrer sponsored">쿠팡에서 보기</a>' % E(CP[name]) if name in CP else '',
         ext('https://search.shopping.naver.com/search/all?query=' + quote(name), '네이버쇼핑 가격비교'),
         ext('https://www.youtube.com/results?search_query=' + quote(name + ' 피칭'), '피칭 영상')))
     b.append('<h2>상세 제원</h2>')
