@@ -11177,7 +11177,7 @@ if (def.brand === '텐티피') { return true; }   // 지퍼로 여는 입구를 
           }
           buildTent(g, def, w, d, h);
           if (tcHex) { recolorTent(g, tcHex); }
-          if (def.brand !== '힐레베르그' && !ownDoorFam(def) && !tentHasDoor(def, w, d, h)) { genericDoor(g, def, w, d, h); }
+          /* 2026-12-18 사용자 지시: 문 위치를 실물로 확인하지 못한 텐트에 문을 억지로 그려 넣지 않는다 — 공용 문(genericDoor)은 쓰지 않음 */
           try { tpuCut(g); } catch (eCut) { /* 도려내기 실패 시 원래 모양 유지 */ }
           if (tcPole) { var pm = new T3.MeshStandardMaterial({ color: tcPole, metalness: 0.5, roughness: 0.45 }); g.traverse(function (m) { if (m.isMesh && (m.material === MAT.alu || m.material === MAT.steel || (m.material && m.material.metalness >= 0.5 && m.material.color && m.material.color.getHSL({}).l > 0.6))) { m.material = pm; } }); }
         }
