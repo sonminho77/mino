@@ -4399,12 +4399,30 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       g.add(at(cy(0.016, 0.016, h + 0.12, 12, MAT.alu || MAT.steel), 0, (h + 0.12) / 2, 0));
       g.add(at(cy(0.05, R * 0.11, h * 0.07, 24, clothMat(mixCol(c, '#000000', 0.12))), 0, h * 0.985, 0));
       g.add(at(cy(0.02, 0.06, h * 0.045, 18, clothMat(mixCol(c, '#000000', 0.2))), 0, h * 1.04, 0));
-      // 출입문: 앞(+x)과(듀오) 뒤, 아래쪽 넓은 사다리꼴 + 대각선 지퍼 덮개
+      /* 출입문(2026-12-18 사용자 지적): 텐티피는 문 판이 따로 없다. 바닥에서 위로 올라가는 지퍼 한 줄이고,
+         열 때는 지퍼를 내린 뒤 양쪽 원단을 바깥으로 말아 끈으로 묶어 아래가 넓은 세모 입구를 만든다.
+         닫힘(스킨·우레탄): 지퍼선만 / 열림: 세모 입구 + 양옆에 말아 묶은 원단 / 메쉬: 세모 입구에 메쉬 이너 */
+      function off(p, k) { var L = Math.hypot(p[0], p[2]) || 1; return [p[0] + p[0] / L * k, p[1], p[2] + p[2] / L * k]; }
       (duo ? [0, Math.PI] : [0]).forEach(function (ad) {
-        var dh = Math.min(1.6, h * 0.62), half = 0.32;
-        g.add(surfMesh(function (u, v) { var p = cone(ad + (u - 0.5) * half * (1 - v * 0.55), v * dh); var L = Math.hypot(p[0], p[2]) || 1; return [p[0] + p[0] / L * 0.012, p[1], p[2] + p[2] / L * 0.012]; }, 0, 1, 0, 1, 6, 6, [1, 1], DOOR === 'open' ? MAT.dark : clothMat(mixCol(c, '#000000', 0.08))));
-        var zz = []; for (var q = 0; q <= 8; q++) { var tq = q / 8, p2 = cone(ad + (0.5 - tq) * half * 0.9 * (1 - tq * 0.5), tq * dh), L2 = Math.hypot(p2[0], p2[2]) || 1; zz.push([p2[0] + p2[0] / L2 * 0.02, p2[1], p2[2] + p2[2] / L2 * 0.02]); }
-        g.add(tube(zz, 0.012, dark, 10, 4));
+        var dh = Math.min(1.55, h * 0.6), zipH = Math.min(1.75, h * 0.7);
+        if (DOOR === 'open' || DOOR === 'mesh') {
+          var hb = Math.min(0.5, 0.95 / R);                    // 바닥에서 입구 반폭(각도) — 약 0.9~1m 폭
+          function opn(u, v) { return off(cone(ad + (u - 0.5) * 2 * hb * (1 - v), v * dh), 0.004); }
+          g.add(surfMesh(opn, 0, 1, 0, 1, 8, 8, [1, 1], DOOR === 'mesh' ? MAT.meshDoor : MAT.dark));
+          [-1, 1].forEach(function (s) {
+            var roll = [], fl = []; for (var q = 0; q <= 10; q++) { var tq = q / 10; roll.push(off(cone(ad + s * (hb * (1 - tq) + 0.07), tq * dh), 0.035)); }
+            g.add(tube(roll, 0.04, clothMat(mixCol(c, '#000000', 0.1)), 14, 8));          // 바깥으로 말아 올린 원단
+            g.add(surfMesh(function (u, v) { return off(cone(ad + s * (hb * (1 - v) + 0.02 + 0.05 * u), v * dh), 0.015); }, 0, 1, 0, 1, 2, 8, [1, 1], clothMat(mixCol(c, '#000000', 0.06))));
+            var tp = off(cone(ad + s * (hb * 0.45 + 0.07), dh * 0.55), 0.06), tq2 = off(cone(ad + s * (hb * 0.45 + 0.2), dh * 0.55), 0.01);
+            g.add(rod(tp, tq2, 0.006, dark));                                                  // 묶음 끈
+          });
+          var zt = []; for (var q3 = 0; q3 <= 4; q3++) { zt.push(off(cone(ad, dh + (zipH - dh) * q3 / 4), 0.012)); } g.add(tube(zt, 0.008, dark, 6, 4));   // 위쪽 남은 지퍼
+        } else {
+          var zz = []; for (var q = 0; q <= 10; q++) { zz.push(off(cone(ad, zipH * q / 10), 0.012)); }
+          g.add(tube(zz, 0.009, dark, 12, 4));                                                // 바닥부터 올라가는 지퍼 한 줄
+          g.add(surfMesh(function (u, v) { return off(cone(ad + (u - 0.5) * 0.05, v * zipH), 0.008); }, 0, 1, 0, 1, 2, 6, [1, 1], clothMat(mixCol(c, '#000000', 0.08))));   // 지퍼 덮개 띠
+          var pull = off(cone(ad, zipH * 0.97), 0.03); g.add(at(bx(0.02, 0.05, 0.02, MAT.black || dark), pull[0], pull[1] - 0.025, pull[2]));
+        }
       });
       // 스톰 코드(위쪽 고리 → 바깥 팩)
       var gl = [];
@@ -11084,6 +11102,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
     var OWN_DOOR_PROF = null;
     function ownDoorFam(def) {
       var o = (window.__FAMT_OVR && window.__FAMT_OVR[def.id]) || FAMT[def.id];
+if (def.brand === '텐티피') { return true; }   // 지퍼로 여는 입구를 빌더가 직접 그린다
       if (o && /^(dome|radial|geo)$/.test(o.t)) { return true; }
       if (!OWN_DOOR_PROF) { OWN_DOOR_PROF = {}; (window.SIM_PROF || []).forEach(function (p) { OWN_DOOR_PROF[p[0]] = String(p[1] || ''); }); }
       return /^(dome|air|cot)/.test(OWN_DOOR_PROF[def.id] || '');
