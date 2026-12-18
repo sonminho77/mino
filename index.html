@@ -4410,9 +4410,9 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
        + 윗면 긴 테두리 2개. 문: 앞 긴 면(+z)에 큰 사다리꼴 문(가운데 지퍼), 양 끝면은 가운데 지퍼와
        위쪽 세모 메쉬창(공식 끝면 사진). 뒤 긴 면은 사진 그대로 민면. */
     function tentTFSWooden(g, def, w, d, h) {
-      var fo = FAMT[def.id] || {}, col = fo.c || '#8d7b5c', cloth = clothMat(col), panel = clothMat(mixCol(col, '#000000', 0.07)), seam = clothMat(mixCol(col, '#000000', 0.32)), poleM = MAT.steelDark || MAT.steel;
-      var X0 = w / 2 * 0.97, Z0 = d / 2 * 0.97, X1 = X0 * 0.64, Z1 = Z0 * 0.4, ht = h * 0.8, rb = 0.04 * h;
-      function RY(u, v) { return ht + rb * (1 - u * u) + (h - ht - rb) * (1 - v * v) * (1 - 0.12 * u * u); }   // 윗면 높이(u: x, v: z, -1..1)
+      var fo = FAMT[def.id] || {}, col = '#8f7f66', cloth = clothMat(col), panel = clothMat(mixCol(col, '#000000', 0.07)), seam = clothMat(mixCol(col, '#000000', 0.32)), poleM = MAT.steelDark || MAT.steel;
+      var X0 = w / 2 * 0.97, Z0 = d / 2 * 0.97, X1 = X0 * 0.64, Z1 = Z0 * 0.42, ht = h * 0.84, rb = 0.02 * h, hp = h * 0.92;
+      function RY(u, v) { return ht + rb * (1 - u * u) + (hp - ht - rb) * (1 - v * v) * (1 - 0.1 * u * u); }   // 윗면은 거의 평평, 바깥 아치 꼭대기(h)보다 낮다   // 윗면 높이(u: x, v: z, -1..1)
       function LW(sz, k) { k = k || 0; return function (u, t) { var b = 0.05 * Math.sin(Math.PI * t) * (1 - u * u) + k; return [(X0 + (X1 - X0) * t) * u, RY(u, 1) * t, sz * (Z0 + (Z1 - Z0) * t + b)]; }; }
       function EW(sx, k) { k = k || 0; return function (v, t) { var b = 0.04 * Math.sin(Math.PI * t) * (1 - v * v) + k; return [sx * (X0 + (X1 - X0) * t + b), RY(1, v) * t, (Z0 + (Z1 - Z0) * t) * v]; }; }
       groundsheet(g, w * 0.98, d * 0.98, 0.12);
@@ -4421,13 +4421,11 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         g.add(surfMesh(EW(s), -1, 1, 0, 1, 16, 10, [2, 2], cloth));
       });
       g.add(surfMesh(function (u, v) { return [X1 * u, RY(u, v), Z1 * v]; }, -1, 1, -1, 1, 20, 10, [3, 1], cloth));
-      // 바깥 폴: 끝면 아치 2 + 윗면 긴 테두리 2
+      // 바깥 폴: 끝면 아치 2(끝면 기울기를 따라 바닥 모서리에서 둥글게 솟아 원단 위로 지나감 — 원단과는 클립으로만 연결) + 윗면 긴 테두리 2
       [-1, 1].forEach(function (sx) {
-        var pts = [], f = EW(sx, 0.035);
-        for (var i = 0; i <= 8; i++) { var p = f(-1, i / 8), bz = 0.07 * Math.sin(Math.PI * i / 8); pts.push([p[0], p[1], p[2] - bz]); }
-        for (i = 1; i < 8; i++) { p = f(-1 + 2 * i / 8, 1); pts.push([p[0], p[1] + 0.035, p[2]]); }
-        for (i = 8; i >= 0; i--) { p = f(1, i / 8); bz = 0.07 * Math.sin(Math.PI * i / 8); pts.push([p[0], p[1], p[2] + bz]); }
+        var pts = []; for (var i = 0; i <= 32; i++) { var sa = -1 + 2 * i / 32, y = h * (1 - Math.pow(Math.abs(sa), 2.2)), z = Z0 * 1.01 * sa; pts.push([sx * (X0 + (X1 - X0) * y / h + 0.03), y + 0.012, z]); }
         g.add(tube(pts, 0.014, poleM, 60, 6));
+        [-0.45, 0, 0.45].forEach(function (v) { var p = EW(sx)(v, 1), sa = v * 0.95, yq = h * (1 - Math.pow(Math.abs(sa), 2.2)), q = [sx * (X0 + (X1 - X0) * yq / h + 0.03), yq, Z0 * sa]; g.add(rod(p, q, 0.004, seam)); });   // 클립 끈
       });
       [-1, 1].forEach(function (sz) {
         var pts = []; for (var i = 0; i <= 12; i++) { var u = -1 + 2 * i / 12; pts.push([X1 * u * 1.01, RY(u, 1) + 0.03, sz * (Z1 + 0.03)]); }
@@ -4460,15 +4458,15 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
        후프에서 오른쪽(+x) 반쪽의 세모 문(공식 사진). 반대쪽 문 위치는 사진으로 확인되지 않아 넣지 않는다. */
     function tentTFSEnran(g, def, w, d, h) {
       var fo = FAMT[def.id] || {}, col = fo.c || '#2c4378', cloth = clothMat(col), seam = clothMat(mixCol(col, '#000000', 0.35)), poleM = MAT.steelDark || MAT.steel;
-      var Xe = w / 2 * 0.97, he = Math.min(h * 0.68, 0.75), B0 = d / 2 * 0.96, B1 = d / 2 * 0.9;
+      var Xe = w / 2 * 0.97, he = Math.min(h * 0.68, 0.75), B0 = d / 2 * 0.9, B1 = d / 2 * 1.0;
       function Y(a) { return he + (h - he) * Math.pow(1 - a, 1.3); }
       function Bw(a) { return B0 + (B1 - B0) * a; }
       function K(a) { return Math.pow(Math.max(0, 1 - a / 0.2), 1.5); }
       function F(x, t, k2) {
         var a = Math.min(1, Math.abs(x) / Xe), k = K(a), at = Math.min(1, Math.abs(t));
         var arch = Math.pow(1 - Math.pow(at, 2.4), 1 / 2.4), tri = 1 - at;
-        var p = k * arch + (1 - k) * tri - 0.15 * (1 - k) * Math.sin(Math.PI * at) * Math.sin(Math.PI * a);
-        var y = Math.max(0, Y(a) * p) + 0.04 * Math.sin(Math.PI * a) * Math.pow(at, 8), z = Bw(a) * t;
+        var p = k * arch + (1 - k) * tri - 0.2 * (1 - k) * Math.sin(Math.PI * at) * Math.sin(Math.PI * a);
+        var y = Math.max(0, Y(a) * p) + 0.07 * Math.sin(Math.PI * a) * Math.pow(at, 8), z = Bw(a) * t;
         if (a > 0.5) x *= 1 - 0.07 * Math.pow((a - 0.5) / 0.5, 2) * (1 - Math.min(1, y / he));   // 끝 아래 모서리는 폴보다 살짝 안쪽(A자 끝면이 비스듬히)
         if (k2) { y += k2 * 0.5 * (1 - at); z += k2 * (t >= 0 ? 1 : -1) * (0.5 + 0.5 * at); }
         return [x, y, z];
