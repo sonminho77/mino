@@ -13,7 +13,7 @@ listings.json 형식:
   {"date": "2026-12-11",
    "items": {"tent:6": {"q": "스노우피크 어메니티돔 M",
                         "daangn": [{"t": "제목", "p": 350000}],
-                        "bunjang": [...], "flea": [...]}}}
+                        "bunjang": [...], "flea": [...], "chocam": [...]}}
 
 시세 계산: 제목이 모델명 핵심어를 모두 포함하고 제외어(구성품·삽니다·일괄 등)가 없는 매물만,
 같은 제목·같은 가격 중복 제거, 신품가의 15%~130% 밖은 버림, 사분위 밖(IQR 1.5배) 이상치 제거 후
@@ -26,7 +26,7 @@ FILES = {'tent': os.path.join(ROOT, 'assets', 'tent-details.json'), 'gear': os.p
 STATE = os.path.join(ROOT, 'tools', 'used_state.json')
 EXCLUDE = ['구성품', '부품', '삽니다', '구해요', '구합니다', '구매합니다', '매입', '렌탈', '대여', '교환', '일괄', '세트', '+', '포함', '폴대만', '스킨만',
            '이너만', '이너텐트', '그라운드시트', '풋프린트', '매트', '커버', '케이스', '스커트', '수선', '고장', '파손', '부속', '스트링', '가이라인', '팩']
-SRC_KO = {'daangn': '당근', 'bunjang': '번개장터', 'flea': 'N플리마켓'}
+SRC_KO = {'daangn': '당근', 'bunjang': '번개장터', 'flea': 'N플리마켓', 'chocam': '초캠장터'}
 
 
 def norm(s):
@@ -144,7 +144,7 @@ def cmd_merge(path):
         sib_names, sib_sufs = glued_siblings(toks, sib.get(norm(rec.get('b')), []))
         must_brand = len(''.join(toks)) <= 4      # 모델명이 짧으면(예: '미드1') 브랜드도 제목에 있어야 인정
         prices, seen, cnt = [], set(), {}
-        for src in ('daangn', 'bunjang', 'flea'):
+        for src in ('daangn', 'bunjang', 'flea', 'chocam'):
             for L in it.get(src, []) or []:
                 try:
                     p = int(L.get('p') or 0)
