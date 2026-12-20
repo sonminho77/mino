@@ -982,6 +982,10 @@ details.evcard .detbody{margin-top:.5rem;background:transparent;border:0;padding
 .simview3d{width:100%;height:min(62vh,560px);min-height:300px;background:linear-gradient(#EEF2EA,#E4EADF);border:1px solid var(--line);border-radius:12px;display:block;touch-action:none;cursor:grab}
 .simview3d:active{cursor:grabbing}
 .sim3dbar{position:absolute;left:.5rem;bottom:.5rem;display:flex;gap:.3rem;flex-wrap:wrap}
+/* 배치된 장비 합계 가격 — 왼쪽 아래 작은 글씨 (2026-12-20 사용자 요청) */
+.simprice{position:absolute;left:.5rem;bottom:.5rem;z-index:6;margin:0;font-size:.62rem;font-weight:700;line-height:1.35;color:#4A4A4A;background:rgba(255,255,255,.82);padding:.12rem .42rem;border-radius:6px;pointer-events:none;font-variant-numeric:tabular-nums;max-width:calc(100% - 1rem)}
+.simprice[hidden]{display:none}
+.simprice .dim{font-weight:600;color:#888}
 .sim3dbar .simbtn{font-size:.68rem;padding:.22rem .5rem;background:rgba(255,255,255,.9)}
 .sim3dbar #sim3dNight.on{background:#1b2a44;color:#ffd27a;border-color:#1b2a44}
 .simwx{display:inline-flex;align-items:center;gap:.3rem}.simwx select{max-width:9.5rem}.simwxinfo{font-size:.78rem;color:var(--muted,#666);line-height:1.3}.sim3dwx{cursor:default;font-weight:600}
@@ -1442,6 +1446,7 @@ footer .fnav a{display:inline-block;padding:.5rem 1rem .5rem 0;color:#fff;font-s
  <p class="simempty" id="simEmpty">오른쪽에서 텐트·장비를 눌러 추가하세요. 끌어서 옮기고, 빈 곳을 끌면 여러 개를 한 번에 골라 묶음으로 옮길 수 있습니다.</p>
  </div>
  <canvas class="simview3d" id="sim3dView" hidden></canvas>
+ <p class="simprice" id="simPrice" hidden></p>
  <div class="sim3dbar" id="sim3dBar" hidden>
  <button type="button" class="simbtn" id="sim3dReset">시점 초기화</button>
  <button type="button" class="simbtn" id="sim3dTop">위에서 보기</button>
@@ -13415,6 +13420,51 @@ if (def.brand === '텐티피') { return true; }   // 지퍼로 여는 입구를 
     if (st.mode === '3d') { schedule3d(); }
   }
 
+  /* 장비 가격: 데이터의 price, 없으면 설명(note)에 적힌 가격이 하나뿐일 때만 쓴다(옵션가 '+', '최저가', 여러 모델 가격 나열은 제외) */
+  var PRICE_RE = /(\d{1,3}(?:,\d{3})+)\s*원/g;
+  function priceOf(def) {
+    if (!def) { return 0; }
+    if (def._pr !== undefined) { return def._pr; }
+    var p = 0;
+    if (def.price > 0) { p = def.price; }
+    else if (def.note && !/\d{2,3},\d{3}·/.test(def.note)) {
+      var seen = {}, n = 0, m, v = 0;
+      PRICE_RE.lastIndex = 0;
+      while ((m = PRICE_RE.exec(def.note))) {
+        var pre = def.note.slice(Math.max(0, m.index - 5), m.index);
+        if (/(\+|최저가\s*)$/.test(pre)) { continue; }
+        var x = parseInt(m[1].replace(/,/g, ''), 10);
+        if (!seen[x]) { seen[x] = 1; n++; v = x; }
+      }
+      if (n === 1) { p = v; }
+    }
+    def._pr = p;
+    return p;
+  }
+  var priceEl = document.getElementById('simPrice');
+  function placePrice() {
+    if (!priceEl) { return; }
+    var off = (st.mode === '3d' && bar3d && !bar3d.hidden && bar3d.offsetHeight) ? bar3d.offsetHeight + 14 : 0;
+    priceEl.style.bottom = off ? off + 'px' : '';
+  }
+  function updatePrice() {
+    if (!priceEl) { return; }
+    if (!st.items.length) { priceEl.hidden = true; return; }
+    var sum = 0, miss = 0;
+    for (var i = 0; i < st.items.length; i++) {
+      var p = priceOf(defOf(st.items[i]));
+      if (p > 0) { sum += p; } else { miss++; }
+    }
+    var has = st.items.length - miss;
+    var html = has ? '장비 합계 <b>' + sum.toLocaleString('ko-KR') + '원</b> <span class="dim">· 등록 가격 기준</span>'
+                   : '장비 합계 <span class="dim">가격 정보 없음</span>';
+    if (has && miss) { html += ' <span class="dim">· 가격 없는 ' + miss + '개 제외</span>'; }
+    priceEl.innerHTML = html;
+    priceEl.hidden = false;
+    placePrice();
+  }
+  window.addEventListener('resize', placePrice);
+
   function updateReadout() {
     var kw = 0, hs = [];
     for (var i = 0; i < st.items.length; i++) {
@@ -13442,6 +13492,7 @@ if (def.brand === '텐티피') { return true; }   // 지퍼로 여는 입구를 
       txt += ' · <b>' + st.sel.length + '개 묶음 선택</b>';
     }
     readout.innerHTML = txt;
+    updatePrice();
     var del = document.getElementById('simDel');
     if (del) { del.disabled = st.sel.length === 0; }
     var dup = document.getElementById('simDup');
@@ -14228,6 +14279,7 @@ if (def.brand === '텐티피') { return true; }   // 지퍼로 여는 입구를 
     board.hidden = mode === '3d';
     if (c3d) { c3d.hidden = mode !== '3d'; }
     if (bar3d) { bar3d.hidden = mode !== '3d'; }
+    placePrice();
     if (mode === '3d') {
       loadThree().then(function (m) {
         if (!m) { useFallback = true; }
