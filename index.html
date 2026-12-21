@@ -11470,12 +11470,39 @@ if (def.brand === '텐티피') { return true; }   // 지퍼로 여는 입구를 
           }
         }
         if ((defOf(it).cat === 'lantern' && defOf(it).lsType !== 'ground') || defOf(it).cat === 'drink' || defOf(it).cat === 'dish') { liftSt = Math.max(liftSt, liftOf(it, st)); }
+        /* 2026-12-21 사용자 지적: 테이블 위에 자립형(그라운드) 걸이는 세울 수 없고, 클램프형은 상판 가장자리에 물린다.
+           — 클램프형: 아래 테이블의 가장 가까운 모서리로 붙이고 턱이 상판 안쪽을 향하게 돌린다.
+           — 자립형(삼각대·박는 형): 테이블 위에 놓이면 가장 가까운 모서리 바깥 땅으로 내려 세운다 */
+        var dfl = defOf(it), yaw = null;
+        if (dfl.lsBase) {
+          var tbu = null, csz = sizeOf(it), ccx = it.x + csz.w / 2, ccy = it.y + csz.d / 2;
+          st.items.forEach(function (o) {
+            if (o.id === it.id) { return; }
+            var od = defOf(o); if (!(od.legs || od.cat === 'table' || od.cat === 'unit')) { return; }
+            var os = sizeOf(o);
+            if (ccx > o.x && ccx < o.x + os.w && ccy > o.y && ccy < o.y + os.d && (!tbu || hOf(o) > tbu.h)) { tbu = { x0: o.x, y0: o.y, x1: o.x + os.w, y1: o.y + os.d, h: hOf(o) }; }
+          });
+          if (tbu) {
+            var eL = ccx - tbu.x0, eR = tbu.x1 - ccx, eT = ccy - tbu.y0, eB = tbu.y1 - ccy, em = Math.min(eL, eR, eT, eB);
+            var out = dfl.lsType === 'ground' ? Math.max(csz.w, csz.d) / 2 + 4 : 0.5, ex = ccx, ey = ccy;
+            if (em === eL) { ex = tbu.x0 - out; yaw = -Math.PI / 2; }
+            else if (em === eR) { ex = tbu.x1 + out; yaw = Math.PI / 2; }
+            else if (em === eT) { ey = tbu.y0 - out; yaw = Math.PI; }
+            else { ey = tbu.y1 + out; yaw = 0; }
+            px = (ex - st.w / 2) / 100; pz = (ey - st.d / 2) / 100;
+            if (dfl.lsType === 'ground') { liftSt = 0; yaw = null; }
+            else if (dfl.lsBase === 'clamp') { liftSt = tbu.h / 100; }
+            else { yaw = null; px = (ccx - st.w / 2) / 100; pz = (ccy - st.d / 2) / 100; }   // 탁상 미니 삼각대·받침형은 상판 위 그대로
+          }
+        }
         if (rec && rec.sig === sig) {
           rec.g.position.set(px, liftSt, pz);
+          if (yaw !== null) { rec.g.rotation.y = yaw; } else if (dfl.lsBase) { rec.g.rotation.y = -(((it.rot || 0) % 360) * Math.PI / 180); }
         } else {
           if (rec) { scene.remove(rec.g); disposeGeo(rec.g); }
           var ng = buildItem(it, st);
           ng.position.set(px, liftSt, pz);
+          if (yaw !== null) { ng.rotation.y = yaw; }
           scene.add(ng);
           ITEMS[it.id] = { sig: sig, g: ng };
         }
