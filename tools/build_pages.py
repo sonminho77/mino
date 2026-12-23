@@ -64,8 +64,8 @@ def page(path, title, desc, body, crumbs, image=None, extra_ld=None):
 <meta property="og:description" content="%s">
 <meta property="og:url" content="%s">
 <meta property="og:image" content="%s">
-<link rel="icon" type="image/svg+xml" href="/assets/icon/icon.svg?v=2">
-<link rel="apple-touch-icon" href="/assets/icon/apple-touch-icon.png?v=2">
+<link rel="icon" type="image/svg+xml" href="/assets/icon/icon.svg?v=3">
+<link rel="apple-touch-icon" href="/assets/icon/apple-touch-icon.png?v=3">
 <link rel="stylesheet" href="/assets/page.css?v=3">
 <script type="application/ld+json">%s</script>
 </head>

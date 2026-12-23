@@ -5,14 +5,14 @@ const BASE = process.argv[2] || 'http://localhost:8766', OUT = process.argv[3];
   const b = await chromium.launch(); let bad = 0;
   const open = async (iso, w, h) => {
     const c = await b.newContext({ viewport: { width: w, height: h }, timezoneId: 'Asia/Seoul' }), p = await c.newPage(), got = [], er = [];
-    p.on('response', r => { if (/assets\/season\//.test(r.url())) got.push(r.status() + r.url().match(/season\/(\w+)/)[1]); }); p.on('pageerror', e => er.push(e.message));
+    p.on('response', r => { if (/assets\/season\//.test(r.url())) got.push(r.status() + r.url().match(/season\/([\w-]+)\.svg/)[1]); }); p.on('pageerror', e => er.push(e.message));
     await p.route('**/rpc/record_visit', r => r.abort()); await p.clock.setFixedTime(new Date(iso)); await p.goto(BASE + '/index.html'); await p.waitForTimeout(900);
     return { c, p, got, er };
   };
   const t = async (n, f) => { try { await f(); console.log('ok  ' + n); } catch (e) { bad++; console.log('NG  ' + n + '\n    ' + e.message); } };
   await t('3·6·9·12월 1일에 바뀌고 그 계절 그림만 받는다', async () => {
     for (const [d, s] of [['2027-02-28T23:59', 'winter'], ['2027-03-01T00:00', 'spring'], ['2027-05-31T23:59', 'spring'], ['2027-06-01T00:00', 'summer'], ['2027-08-31T23:59', 'summer'], ['2027-09-01T00:00', 'autumn'], ['2027-11-30T23:59', 'autumn'], ['2026-12-01T00:00', 'winter'], ['2027-01-15T12:00', 'winter']]) {
-      const { c, p, got, er } = await open(d + ':00+09:00', 1280, 800); assert.equal(await p.evaluate(() => document.documentElement.dataset.season), s, d); assert.deepEqual(got, ['200' + s], d); assert.deepEqual(er, []); await c.close();
+      const { c, p, got, er } = await open(d + ':00+09:00', 1280, 800); assert.equal(await p.evaluate(() => document.documentElement.dataset.season), s, d); assert.deepEqual(got.sort(), ['200' + s, '200logo-' + s].sort(), d); assert.deepEqual(er, []); await c.close();
     }
   });
   await t('글씨와 풍경이 겹치지 않고 옆으로 넘치지 않으며 선택된 메뉴 글씨가 잘 보인다', async () => {

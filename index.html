@@ -12,9 +12,10 @@
 <meta property="og:title" content="캠핑놀이터">
 <meta property="og:description" content="텐트 배치는 미리 3D로 해보고, 캠핑장 예약일과 장비 할인은 여기서 챙기세요.">
 <meta property="og:type" content="website">
-<link rel="icon" type="image/svg+xml" href="assets/icon/icon.svg?v=2">
-<link rel="icon" type="image/png" sizes="32x32" href="assets/icon/favicon-32.png?v=2">
-<link rel="apple-touch-icon" href="assets/icon/apple-touch-icon.png?v=2">
+<link rel="icon" type="image/svg+xml" href="assets/icon/icon.svg?v=3">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icon/favicon-32.png?v=3">
+<link rel="apple-touch-icon" href="assets/icon/apple-touch-icon.png?v=3">
+<link rel="preload" href="assets/font/jua-campnol.woff2" as="font" type="font/woff2" crossorigin>
 <meta property="og:site_name" content="캠핑놀이터">
 <meta property="og:url" content="https://campnol.com/">
 <meta property="og:image" content="https://campnol.com/assets/og/night.jpg">
@@ -1226,10 +1227,10 @@ html.simfs-open,body.simfs-open{overflow:hidden}
 .hero::before,.hero::after{display:none}
 /* 계절 배너: 3·6·9·12월 1일에 바뀐다. 그림은 tools/build_season.js 가 만든다 */
 :root{--season-h:150px}
-html[data-season=spring]{--accent:#47704A;--sky1:#FDFBF8;--sky2:#EEF3EA;--scene:url(assets/season/spring.svg)}
-html[data-season=summer]{--accent:#1F6650;--sky1:#F8FCFB;--sky2:#DDEFEE;--scene:url(assets/season/summer.svg)}
-html[data-season=autumn]{--accent:#94431A;--sky1:#FFFCF7;--sky2:#F8EBD9;--scene:url(assets/season/autumn.svg)}
-html[data-season=winter]{--accent:#2B4A63;--sky1:#FAFBFD;--sky2:#DFE7EE;--scene:url(assets/season/winter.svg)}
+html[data-season=spring]{--accent:#47704A;--sky1:#FDFBF8;--sky2:#EEF3EA;--scene:url(assets/season/spring.svg);--logo:url(assets/season/logo-spring.svg)}
+html[data-season=summer]{--accent:#1F6650;--sky1:#F8FCFB;--sky2:#DDEFEE;--scene:url(assets/season/summer.svg);--logo:url(assets/season/logo-summer.svg)}
+html[data-season=autumn]{--accent:#94431A;--sky1:#FFFCF7;--sky2:#F8EBD9;--scene:url(assets/season/autumn.svg);--logo:url(assets/season/logo-autumn.svg)}
+html[data-season=winter]{--accent:#2B4A63;--sky1:#FAFBFD;--sky2:#DFE7EE;--scene:url(assets/season/winter.svg);--logo:url(assets/season/logo-winter.svg)}
 html[data-season] .hero{background:linear-gradient(var(--sky1),var(--sky2));padding:46px 0 var(--season-h)}
 html[data-season] .hero::before{display:block;inset:auto 0 0;height:var(--season-h);opacity:1;background:var(--scene) center bottom/cover no-repeat}
 html[data-season] body{background-image:none}
@@ -1237,13 +1238,15 @@ html[data-season] .tabs a.is-active{background:var(--accent);border-color:var(--
 html[data-season] #progress{background:var(--accent)}
 .brandrow{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.7rem}
 .hero h1{display:flex;align-items:center;justify-content:center;gap:.55rem;margin:0;color:var(--ink);font-size:2.6rem;line-height:1.15;letter-spacing:-.04em}
-.hero h1 img{width:52px;height:52px;flex:none}
-.hero .lead{margin:0;max-width:none;color:#444;font-size:1.05rem;line-height:1.5}
-.heroinfo{margin:0;display:flex;justify-content:center;gap:.9rem;font-size:.82rem;color:#666}
+.wordmark{display:block;width:min(340px,80vw);aspect-ratio:442/104;background:var(--logo,url(assets/season/logo-winter.svg)) center/contain no-repeat}   /* tools/build_logo.py 가 만든다 */
+@font-face{font-family:'Jua';src:url(assets/font/jua-campnol.woff2) format('woff2');font-display:swap}   /* 배너 문구에 쓰는 글자만 담은 주아체 */
+.hero .lead,.heroinfo{font-family:'Jua',-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.hero .lead{margin:0;max-width:none;color:#333;font-size:1.16rem;line-height:1.5}
+.heroinfo{margin:0;display:flex;justify-content:center;gap:.9rem;font-size:.92rem;color:#555}
 .heroinfo .kicker,.heroinfo .herovisit{display:inline;padding:0;border:0;background:none;color:inherit;font-size:inherit;font-weight:400;letter-spacing:0;text-transform:none;line-height:1.4}
 .heroinfo .herovisit b{color:inherit;font-weight:600}
 .heroinfo .herovisit:empty{display:none}
-@media (max-width:640px){:root{--season-h:118px}html[data-season] .hero{padding-top:34px}.hero{padding:40px 0 30px}.hero h1{font-size:2rem;gap:.45rem}.hero h1 img{width:42px;height:42px}.hero .lead{font-size:.92rem}.heroinfo{font-size:.78rem}}
+@media (max-width:640px){:root{--season-h:118px}html[data-season] .hero{padding-top:34px}.hero{padding:40px 0 30px}.wordmark{width:min(290px,80vw)}.hero .lead{font-size:1.02rem}.heroinfo{font-size:.88rem}}
 @media print{.hero{background:#fff !important;color:#111}html[data-season] .hero{padding:0}html[data-season] .hero::before{display:none}}
 footer .biz{margin-top:1.4rem;color:#BDBDBD;font-size:.76rem;line-height:1.8}
 footer .biz span{display:inline-block;margin-right:1rem}
@@ -1394,7 +1397,7 @@ footer .fnav a{display:inline-block;padding:.5rem 1rem .5rem 0;color:#fff;font-s
 <header class="hero">
 <div class="wrap">
 <div class="brandrow">
-<h1><img src="assets/icon/logo.svg" alt="" width="52" height="52">캠핑놀이터</h1>
+<h1><span class="sr">캠핑놀이터</span><span class="wordmark" aria-hidden="true"></span></h1>
 <p class="lead">텐트 배치, 캠핑장 예약일, 장비 할인 소식을 모아 둔 곳</p>
 <p class="heroinfo"><span class="kicker">2026년 12월 17일 목요일</span><span class="herovisit" id="visitStat" aria-label="방문자 수"></span></p>
 </div>
