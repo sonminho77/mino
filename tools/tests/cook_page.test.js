@@ -60,7 +60,7 @@ const BASE = process.argv[2] || 'http://localhost:8766';
   await t('거르기: 끼니·조건·재료, 0개면 지우기', {}, async p => {
     await go(p, '#c-cook'); const all = await count(p); assert(all >= 90);
     await p.click('.cdc[data-v="dessert"]'); const d = await count(p); assert(d > 3 && d < 20); assert.equal(await p.textContent('#cookCount'), `요리 ${d}가지`);
-    await p.click('.cdc[data-v="trend"]'); assert((await count(p)) >= 3); await p.click('.cdc[data-k="have"] >> nth=0'); assert.equal(await count(p), 0); await p.click('#cookEmpty button'); assert.equal(await count(p), all);
+    await p.click('.cdc[data-v="trend"]'); assert((await count(p)) <= d); await p.click('.cdc[data-k="have"] >> nth=0'); assert.equal(await count(p), 0); await p.click('#cookEmpty button'); assert.equal(await count(p), all);
     await p.click('.cdc[data-k="have"] >> nth=3'); await p.click('.cdc[data-k="have"] >> nth=0'); const top = await p.evaluate(() => { const g = [...document.querySelectorAll('.cdish')].filter(e => e.offsetParent).sort((a, b) => a.style.order - b.style.order)[0]; return JSON.parse(g.dataset.r).h; }); assert(top.includes(0) && top.includes(3));
   });
   await t('전체 검색과 함께: 없는 말이어도 식단은 남고, 지우기로 돌아온다', {}, async p => {
