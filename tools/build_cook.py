@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """요리 칸(식단 짜기 + 요리 찾기)을 다시 그린다.  사용법: python3 tools/build_cook.py [--check]
 원본: assets/cook/recipes.json   쿠팡 링크: tools/coupang_links.csv 의 food 줄(과 이름이 같은 need 줄), 요리별 밀키트는 dish 줄(키는 요리 id)
-쓰는 곳: index.html 의 <!--COOK--> ~ <!--/COOK--> 와 홈의 요리 안내 한 줄. 그 구간은 손으로 고치지 않는다.
+쓰는 곳: index.html 의 <!--COOK--> ~ <!--/COOK-->. 그 구간은 손으로 고치지 않는다.
 원본에 빠진 것·모르는 단위·없는 사진·근거 없는 숫자가 있으면 멈춘다. 여러 번 실행해도 결과가 같다.
 원본을 스크립트로 고칠 때는 json 으로 읽어 고친 뒤 build_cook.save(목록) 으로 적는다(줄 모양이 유지된다).
 
-요리 한 개의 칸: id name alt(검색용 다른 이름) intro time min(분) level meals gear main base(몇 인분 기준) tools flags rank trend
+요리 한 개의 칸: id name alt(검색용 다른 이름) intro time min(분) level meals kind(음식 종류, KINDS 중 하나) gear main base(몇 인분 기준) tools flags rank trend
   ings steps pair video refs img warn(안전 안내) need(먼저 만들 요리)
 재료: n 이름, g 묶음, q~q2 양, u 단위, by 숫자의 근거(video 영상 · ref 공개 레시피 두 곳 이상 · tool 물·도구·1인 1개),
   opt 선택, nb 사지 않는 것(물), fuel 화로대에 할 때만 드는 숯·장작, note 덧붙임. 근거가 없으면 q 를 비우고 ‘적당히’로 둔다.
+유행을 볼 곳(사장님 2026-12-23: 앞으로도 계속 참고): yzrecipe.com(인스타·유튜브·틱톡 숏폼 재생수, 음식별 페이지에 오늘 수치),
+  recipe.omaru.kr(SNS 유행 음식), dessertradar.com(디저트 검색 순위), 만개의레시피(재료 양 대조), 최근 30일 기사.
 유행(trend): asof 확인한 날, why 이유, u·t 출처. 확인한 지 60일이 지나면 화면에서 저절로 빠진다."""
 import csv, hashlib, html, json, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -16,7 +18,8 @@ P = lambda *a: os.path.join(ROOT, *a)
 E = lambda s: html.escape(str(s), quote=True)
 GROUPS = ['정육·해산', '채소·과일', '가공·유제품·면', '양념·기타']
 MEALS = {'morning': '아침·해장', 'lunch': '점심', 'dinner': '저녁', 'snack': '안주', 'dessert': '간식·디저트'}
-KEYS = 'id name alt intro time min level meals gear main base tools flags rank trend ings steps pair video refs img warn need'.split()
+KEYS = 'id name alt intro time min level meals kind gear main base tools flags rank trend ings steps pair video refs img warn need'.split()
+KINDS = ['라면', '파스타', '국수', '떡볶이', '찌개·전골', '국·탕', '고기구이', '닭구이', '수육·찜', '볶음', '밥', '죽·국밥', '전', '빵', '계란', '해물', '회·무침', '두부', '치즈', '꼬치', '군것질', '떡·모찌', '케이크', '마시멜로', '음료']   # 식단에서 같은 종류가 겹치지 않게 한다
 GEAR = {'burner': '버너', 'griddle': '그리들', 'brazier': '화로대', 'none': '불 없이'}
 LEVELS = ['매우 쉬움', '쉬움', '보통']
 UNITS = set('g ml 개 대 쪽 장 마리 토막 모 봉 캔 컵 큰술 작은술 줌 통 포기 줄 줄기 조각 알 병 팩 인분'.split())
@@ -31,7 +34,7 @@ FUEL = re.compile(r'^(참?숯|장작)$')
 SPECIAL = ['타코야끼 팬', '쇠꼬챙이', '꼬챙이', '나무판', '오븐']          # 카드에 미리 알릴 도구
 SYN = {'계란': '달걀', '소시지': '소세지', '주꾸미': '쭈꾸미', '낙지': '낚지', '떡볶이': '떡볶기 떡뽁이', '김치찌개': '김치찌게', '된장찌개': '된장찌게', '고추장찌개': '고추장찌게',
        '부대찌개': '부대찌게', '돈가스': '돈까스', '스파게티': '파스타', '빠에야': '파에야', '샤브샤브': '샤부샤부', '스키야키': '스끼야끼'}  # 달리 쓰는 말도 검색되게
-COND = [('trend', '요즘 뜨는'), ('fast', '15분 이내'), ('easy', '매우 쉬움'), ('one', '버너 하나로'), ('fire', '장작불·숯불'), ('kid', '아이와 함께'), ('winter', '겨울에 좋은')]
+COND = [('trend', '요즘 뜨는'), ('fast', '15분 이내'), ('easy', '매우 쉬움'), ('fire', '장작불·숯불'), ('kid', '아이와 함께'), ('winter', '겨울에 좋은')]
 
 
 def stop(m):
@@ -72,6 +75,8 @@ def check(rs):
         seen.add(r['id']); names.add(r['name'])
         if r['level'] not in LEVELS or not r['meals'] or set(r['meals']) - set(MEALS) or not r['gear'] or set(r['gear']) - set(GEAR) or set(r['flags']) - FLAGS:
             stop('%s 의 난이도·끼니·장비·표시 값이 잘못됐습니다' % w)
+        if r.get('kind') not in KINDS:
+            stop('%s 의 음식 종류(kind)가 없거나 잘못됐습니다: %s' % (w, r.get('kind')))
         if not r['base'] > 0 or not r['steps'] or not r['ings']:
             stop('%s 의 인분·순서·재료가 비었습니다' % w)
         dup = set()
@@ -129,16 +134,16 @@ def kid_ok(r):
     return not any(hot(i) for i in r['ings'] if not i.get('opt'))
 
 
-def gear_text(r, short=False):
+def facts(r, short=False):
+    """카드의 한 줄: 시간 · 난이도, 집에서 준비할 것과 특별한 도구만 더한다"""
     sp = '' if short else next((t for t in SPECIAL if t in r['tools']), '')
-    return ('집에서 준비' if 'home' in r['flags'] else ' 또는 '.join(GEAR[g] for g in r['gear'])) + (' · %s 필요' % sp if sp else '')
+    return [r['time'], r['level']] + (['집에서 준비'] if 'home' in r['flags'] else []) + ([sp + ' 필요'] if sp else [])
 
 
 def tags(r):
     c = ['trend'] if r.get('trend') else []
     if r['min'] <= 15: c.append('fast')
     if r['level'] == '매우 쉬움': c.append('easy')
-    if 'burner' in r['gear'] and 'noauto' not in r['flags']: c.append('one')
     if 'brazier' in r['gear']: c.append('fire')
     if kid_ok(r): c.append('kid')
     if {'soup', 'fire', 'winter'} & set(r['flags']) and 'summer' not in r['flags']: c.append('winter')
@@ -148,8 +153,8 @@ def tags(r):
 
 def card(r, kit=None):
     c, h = tags(r)
-    d = {'id': r['id'], 'name': r['name'], 'base': r['base'], 'meals': r['meals'], 'gear': r['gear'], 'main': r['main'], 'img': 1 if r.get('img') else 0,
-         'sub': r['time'] + ' · ' + r['level'] + ' · ' + gear_text(r), 'c': c, 'h': h,
+    d = {'id': r['id'], 'name': r['name'], 'base': r['base'], 'meals': r['meals'], 'kind': r['kind'], 'main': r['main'], 'img': 1 if r.get('img') else 0,
+         'sub': ' · '.join(facts(r)), 'c': c, 'h': h,
          'ings': [{k: v for k, v in (('n', i['n']), ('q', i.get('q')), ('q2', i.get('q2')), ('u', i.get('u')), ('g', GROUPS.index(i['g'])), ('opt', i.get('opt')), ('nb', i.get('nb')),
                    ('w', 1 if i.get('by') == 'tool' and i['u'] not in ('g', 'ml') else None), ('fuel', i.get('fuel')), ('hot', 1 if i.get('opt') and hot(i) else None)) if v is not None} for i in r['ings']]}
     if not kid_ok(r): d['nokid'] = 1
@@ -157,13 +162,13 @@ def card(r, kit=None):
     if r.get('need'): d['need'] = r['need']
     for f in ('summer', 'noauto'):
         if f in r['flags']: d[f] = 1
-    text = ' '.join([r['name'], r['intro'], ' '.join(i['n'] for i in r['ings']), ' '.join(MEALS[m] for m in r['meals']), gear_text(r), r['pair']['b'], (r.get('video') or {}).get('who', ''), r.get('alt', '')])
+    text = ' '.join([r['name'], r['intro'], ' '.join(i['n'] for i in r['ings']), ' '.join(MEALS[m] for m in r['meals']), ' '.join(GEAR[g] for g in r['gear']), r['pair']['b'], (r.get('video') or {}).get('who', ''), r.get('alt', '')])
     text += ''.join(' ' + b for a, b in SYN.items() if a in text)
-    pic = ('<span class="cdpic"><img src="%s" alt="" width="640" height="480" loading="lazy" decoding="async"%s></span>' % (E(r['img']['src']), ' style="object-position:%s"' % E(r['img']['pos']) if r['img'].get('pos') else '')
+    pic = ('<span class="cdpic"><img src="%s" alt="" width="640" height="480" loading="lazy" decoding="async" data-near%s></span>' % (E(r['img']['src']), ' style="object-position:%s"' % E(r['img']['pos']) if r['img'].get('pos') else '')
            if r.get('img') else '<span class="cdpic none" aria-hidden="true"><i>%s</i></span>' % E(r['name']))
     if r.get('trend'):
         pic = pic[:-len('</span>')] + '<em class="cdhot">요즘 뜨는</em></span>'
-    b = ['<p class="cdintro">%s</p>' % E(r['intro']), '<p class="cdfact">%s</p>' % E(' · '.join([r['time'], r['level'], gear_text(r, True), '도구 ' + r['tools']]))]
+    b = ['<p class="cdintro">%s</p>' % E(r['intro']), '<p class="cdfact">%s</p>' % E(' · '.join(facts(r, True) + ['도구 ' + r['tools']]))]
     warn = []
     if 'fire' in r['flags'] or 'brazier' in r['gear']:
         warn.append('불은 허용된 야영장에서 화로대로만 피우고, 텐트 안에서는 숯과 장작을 쓰지 마세요.')
@@ -253,7 +258,7 @@ def hotlist(rs):
     """요즘 뜨는 음식: 유행 표시가 있는 요리만. 60일이 지난 것은 cook.js 가 화면에서 뺀다."""
     li = ''.join('<li data-t="%s"%s><a href="#cook-%s">%s<span><b>%s</b><small>%s · %s</small></span></a></li>' % (
         r['trend']['asof'], ' class="more"' if k >= 9 else '', r['id'],
-        '<img src="%s" alt="" width="72" height="54" loading="lazy" decoding="async">' % E(r['img']['src']) if r.get('img') else '<i aria-hidden="true"></i>',
+        '<img src="%s" alt="" width="72" height="54" loading="lazy" decoding="async" data-near>' % E(r['img']['src']) if r.get('img') else '<i aria-hidden="true"></i>',
         E(r['name']), E(r['trend']['why']), E(r['trend']['t'])) for k, r in enumerate(rs))
     return f'''<div class="subsec" id="cook-hot"><h2>요즘 뜨는 음식</h2>
 <p class="secdesc">숏폼 재생수와 검색량, 기사에서 유행이 확인된 것만 모았습니다. 누르면 캠핑장에서 만드는 법이 나옵니다.</p>
@@ -268,15 +273,14 @@ def block(rs):
     kt = kits({r['id'] for r in rs})
     return f'''<!--COOK--><nav class="subtabs" aria-label="캠핑 요리 안의 목록"><a href="#cook-plan">식단 짜기</a><a href="#cook-hot">요즘 뜨는</a><a href="#cook-all">요리 찾기</a><a href="#cook-kits">밀키트</a><a href="#cook-tools">도구·안전</a></nav>
 <div class="subsec" id="cook-plan"><h2>이번 캠핑 뭐 해 먹지</h2>
-<p class="secdesc">인원과 장비를 고르면 끼니를 채우고 장볼 것을 모아 드립니다.</p>
+<p class="secdesc">인원과 일정, 끼니를 고르면 메뉴를 채우고 장볼 것을 모아 드립니다.</p>
 <div class="cpl" id="cookPlan">
 <div class="cplset">
 <div><p class="cpll" id="cplP">인원</p><div class="cpstep" role="group" aria-labelledby="cplP"><button type="button" data-step="-1" aria-label="한 명 줄이기">−</button><b data-people aria-live="polite">2명</b><button type="button" data-step="1" aria-label="한 명 늘리기">+</button></div></div>
 <div><p class="cpll" id="cplT">일정</p><div class="cpseg" role="group" aria-labelledby="cplT"><button type="button" data-trip="1" aria-pressed="false">당일</button><button type="button" data-trip="2" aria-pressed="true">1박2일</button><button type="button" data-trip="3" aria-pressed="false">2박3일</button></div></div>
 <div><p class="cpll" id="cplM">끼니</p><div class="cpseg" role="group" aria-labelledby="cplM"><button type="button" data-meal="morning" aria-pressed="true">아침</button><button type="button" data-meal="lunch" aria-pressed="false">점심</button><button type="button" data-meal="dinner" aria-pressed="true">저녁</button><button type="button" data-meal="snack" aria-pressed="true">안주</button><button type="button" data-meal="dessert" aria-pressed="false">간식</button></div></div>
-<div><p class="cpll" id="cplG">가진 장비</p><div class="cpseg" role="group" aria-labelledby="cplG"><button type="button" data-gear="burner" aria-pressed="true">버너(냄비·팬)</button><button type="button" data-gear="griddle" aria-pressed="false">그리들</button><button type="button" data-gear="brazier" aria-pressed="false">화로대</button></div></div>
 <div><p class="cpll" id="cplK">함께 가는 사람</p><div class="cpseg" role="group" aria-labelledby="cplK"><button type="button" data-kid aria-pressed="false">아이와 함께</button></div></div>
-<button type="button" class="cpgo" data-go>식단 짜기</button>
+<div class="cpdo"><button type="button" class="cpreset" data-reset>초기화</button><button type="button" class="cpgo" data-go>식단 짜기</button></div>
 </div>
 <div class="cplbody"><div class="cplmeals" id="cookMeals"></div><div class="cplshop" id="cookShop"></div></div>
 </div></div>
@@ -308,9 +312,6 @@ def main():
     t, c = re.subn(r'<!--COOK-->.*?<!--/COOK-->', lambda m: block(rs), s, flags=re.S)
     if c != 1:
         stop('index.html 에서 요리 구간 표시를 찾지 못했습니다')
-    t, c = re.subn(r'(<a class="homenav" href="#c-cook"><b>캠핑 요리</b><span>)[^<]*', lambda m: m.group(1) + '1박2일 식단 짜기와 장보기 복사, 요즘 뜨는 음식, 요리 %d가지' % len(rs), t)
-    if c != 1:
-        stop('홈의 요리 안내를 찾지 못했습니다')
     if '--check' in sys.argv:
         print('같음' if t == s else '다름: python3 tools/build_cook.py 를 실행하세요')
         sys.exit(0 if t == s else 1)

@@ -20,7 +20,7 @@
   var raw = null; try { raw = localStorage.getItem(KEY); } catch (e) { }
   var S = C.restore(raw, RS); S.month = new Date().getMonth() + 1;
   var seed = Date.now() % 1e9;
-  function save() { try { localStorage.setItem(KEY, JSON.stringify({ people: S.people, trip: S.trip, gear: S.gear, kid: S.kid, have: S.have, slots: S.slots, shown: S.shown, meals: S.meals })); } catch (e) { } }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ people: S.people, trip: S.trip, kid: S.kid, have: S.have, slots: S.slots, shown: S.shown, meals: S.meals })); } catch (e) { } }
   function make() { seed += 7919; S.slots = C.pick(RS, S, seed); S.shown = S.trip; }
   if (!S.slots) { make(); }
 
@@ -36,7 +36,6 @@
     all('[data-step]', box).forEach(function (b) { b.disabled = b.dataset.step < 0 ? S.people <= 1 : S.people >= 6; });
     all('[data-trip]', box).forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.trip === S.trip)); });
     all('[data-meal]', box).forEach(function (b) { b.setAttribute('aria-pressed', String(want().indexOf(b.dataset.meal) > -1)); });
-    all('[data-gear]', box).forEach(function (b) { b.setAttribute('aria-pressed', String(S.gear.indexOf(b.dataset.gear) > -1)); });
     $('[data-kid]', box).setAttribute('aria-pressed', String(S.kid));
   }
   function drawMeals() {
@@ -46,7 +45,7 @@
       var r = BY[s.id], pre = C.first(RS, S.slots, k);
       h += '<div class="cplmeal' + (r ? '' : ' empty') + '">' + (r ? '<button type="button" class="cplpic" data-open="' + r.id + '" tabindex="-1" aria-hidden="true">' + pic(r) + '</button>' : '') +
         '<div><select class="cpls" data-slot="' + k + '" aria-label="' + C.DAYS[s.d] + ' ' + C.MEALS[s.m] + ' 끼니 바꾸기">' + ORDER.map(function (m) { return '<option value="' + m + '"' + (m === s.m ? ' selected' : '') + '>' + C.MEALS[m] + '</option>'; }).join('') + '</select>' +
-        (r ? '<p class="cpln">' + esc(r.name) + '</p><p class="cplm">' + esc(r.sub) + '</p>' + (pre ? '<p class="cplpre">' + esc(pre) + ' 국물로 끓여요. 먼저 만들어 두세요.</p>' : '') : '<p class="cplm">이 장비로 할 수 있는 요리가 더 없어요.</p>') +
+        (r ? '<p class="cpln">' + esc(r.name) + '</p><p class="cplm">' + esc(r.sub) + '</p>' + (pre ? '<p class="cplpre">' + esc(pre) + ' 국물로 끓여요. 먼저 만들어 두세요.</p>' : '') : '<p class="cplm">맞는 요리가 더 없어요.</p>') +
         '<p class="cplact">' + (r ? '<button type="button" data-next="' + k + '" aria-label="' + esc(r.name) + ' 대신 다른 메뉴">다른 메뉴</button><button type="button" data-open="' + r.id + '" aria-label="' + esc(r.name) + ' 만드는 법">만드는 법</button>' : '') +
         '<button type="button" data-del="' + k + '" aria-label="' + C.DAYS[s.d] + ' ' + C.MEALS[s.m] + ' 빼기">빼기</button>' +
         (r && kits[r.id] ? '<a class="cplkit" href="' + esc(kits[r.id]) + '" target="_blank" rel="noopener noreferrer sponsored" aria-label="' + esc(r.name) + ' 밀키트 쿠팡에서 보기">밀키트</a>' : '') + '</p></div></div>';
@@ -61,7 +60,7 @@
     meals.innerHTML = h;
   }
   function drawShop() {
-    var list = C.basket(RS, S, S.slots), ad = false, h;
+    var list = C.basket(RS, S, S.slots), ad = false, h, many = S.slots.filter(function (s) { return BY[s.id]; }).length > 1;   /* 요리가 둘 이상이면 어느 요리에 쓰는지 함께 적는다 */
     h = '<div class="cplsh"><h3>장보기 · ' + S.people + '명</h3><button type="button" class="cplcopy" data-copy' + (list.length ? '' : ' disabled') + '>재료 복사</button></div>' +
       '<p class="cplhint">집에 있는 것은 눌러서 빼세요. 복사할 때도 빠집니다.' + (C.mild(RS, S, S.slots) ? ' 매운 선택 재료는 목록에서 뺐어요.' : '') + '</p>';
     function rows(t, a) {
@@ -69,7 +68,7 @@
       h += '<p class="cplcat">' + t + '</p><ul>' + a.map(function (i) {
         var on = S.have.indexOf(i.n) > -1, u = links[i.n];
         if (u) { ad = true; }
-        return '<li' + (on ? ' class="have"' : '') + '><label><input type="checkbox" data-have="' + esc(i.n) + '"' + (on ? ' checked' : '') + '><span>' + esc(i.n) + '</span><b>' + esc(i.text) + '</b></label>' +
+        return '<li' + (on ? ' class="have"' : '') + '><label><input type="checkbox" data-have="' + esc(i.n) + '"' + (on ? ' checked' : '') + '><span>' + esc(i.n) + (many ? '<small>' + esc(i.from.map(C.short).join(' · ')) + '</small>' : '') + '</span><b>' + esc(i.text) + '</b></label>' +
           (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer sponsored" aria-label="' + esc(i.n) + ' 쿠팡에서 보기">쿠팡</a>' : '') + '</li>';
       }).join('') + '</ul>';
     }
@@ -101,12 +100,15 @@
     if (d.step) { S.people = Math.min(6, Math.max(1, S.people + (+d.step))); drawSet(); drawShop(); save(); }
     else if (d.trip) { S.trip = +d.trip; drawSet(); save(); hint(); }
     else if (d.meal) { meal(d.meal); drawSet(); drawMeals(); drawShop(); save(); }
-    else if (d.gear) { toggle(S.gear, d.gear); drawSet(); drawShop(); save(); hint(); }
     else if (d.kid !== undefined) { S.kid = !S.kid; drawSet(); drawShop(); save(); hint(); }
     else if (d.go !== undefined) {
       /* 새로 짜면 양념 체크만 남긴다(지난 식단의 고기·채소까지 빠지지 않게) */
       var keep = {}; RS.forEach(function (r) { r.ings.forEach(function (i) { if (i.g === C.GROUPS[3]) { keep[i.n] = 1; } }); });
       S.have = S.have.filter(function (n) { return keep[n]; });
+      make(); box.classList.remove('stale'); draw();
+    }
+    else if (d.reset !== undefined) {        /* 인원·일정·끼니·집에 있는 재료를 모두 처음으로 */
+      var first = C.restore(null, RS); ['people', 'trip', 'meals', 'kid', 'have'].forEach(function (k) { S[k] = first[k]; });
       make(); box.classList.remove('stale'); draw();
     }
     else if (d.next) { var k = +d.next; S.slots[k].id = C.next(RS, S, S.slots, k); drawMeals(); drawShop(); save(); focus('[data-next="' + k + '"]'); }
@@ -132,7 +134,7 @@
     toggle(S.have, n); e.target.closest('li').classList.toggle('have', e.target.checked); save();
   });
   function copy(b) {
-    var t = C.text(RS, { people: S.people, trip: S.shown, gear: S.gear, kid: S.kid }, S.slots, S.have), say = $('.cplsay', shop);
+    var t = C.text(RS, { people: S.people, trip: S.shown, kid: S.kid }, S.slots, S.have), say = $('.cplsay', shop);
     function ok() { b.textContent = '복사했어요'; say.textContent = '장보기 목록을 복사했습니다.'; setTimeout(function () { b.textContent = '재료 복사'; say.textContent = ''; }, 1800); }
     function no() {                      /* 앱 안 브라우저처럼 클립보드가 막힌 곳: 예전 방식으로 한 번 더 */
       var a = $('.cpltext', shop), done = false; a.hidden = false; a.value = t; a.focus({ preventScroll: true }); a.select();
@@ -243,6 +245,13 @@
     e.preventDefault(); if (!dlg.showModal) { var c = $('.cdbody', a.parentNode); c.hidden = !c.hidden; return; }   /* 창을 못 띄우는 브라우저는 그 자리에서 편다 */
     open(a.getAttribute('href').slice(6), true);
   });
+  /* 사진은 가까워질 때 부른다. 첫 화면이라 한꺼번에 받지 않게 하고, 숨은 화면에서 lazy 가 멈추는 브라우저도 이걸로 풀린다 */
+  var far = all('img[data-near]', document.getElementById('c-cook') || document);
+  function near(i) { i.loading = 'eager'; if (!i.complete) { i.src = i.getAttribute('src'); } }
+  if (window.IntersectionObserver) {
+    var io = new IntersectionObserver(function (a) { a.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); near(e.target); } }); }, { rootMargin: '700px 0px' });
+    far.forEach(function (i) { io.observe(i); });
+  } else { far.forEach(near); }
   function route(first) {
     var id = (/^#cook-([a-z0-9-]+)$/.exec(location.hash) || [])[1];
     if (BY[id]) { if (cur !== id) { open(id, first); } } else { pushed = false; if (dlg.open) { shut(); } }

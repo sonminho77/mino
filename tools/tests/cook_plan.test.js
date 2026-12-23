@@ -62,7 +62,7 @@ t('상세 표시는 분수', () => {
 
 const pool = [];
 ['dinner', 'snack', 'morning', 'lunch'].forEach((m, i) => { for (let k = 0; k < 6; k++) pool.push(R(m + k, 2, [], { meals: [m], main: ['pork', 'beef', 'chicken', 'sea', 'etc', 'pork'][k], gear: [['burner'], ['griddle'], ['brazier'], ['burner', 'griddle'], ['burner'], ['none']][k] })); });
-const O = x => Object.assign({ people: 2, trip: 2, gear: ['burner'], kid: false, month: 12 }, x);
+const O = x => Object.assign({ people: 2, trip: 2, kid: false, month: 12 }, x);
 t('일정별 끼니 수', () => {
   assert.deepEqual(C.pick(pool, O({ trip: 1 }), 1).map(s => s.d + s.m), ['1lunch', '1snack']);
   assert.deepEqual(C.pick(pool, O(), 1).map(s => s.d + s.m), ['1dinner', '1snack', '2morning']);
@@ -70,17 +70,16 @@ t('일정별 끼니 수', () => {
   assert.deepEqual(C.pick(pool, O({ meals: ['lunch', 'snack'] }), 1).map(s => s.d + s.m), ['1lunch', '1snack']); assert.deepEqual(C.pick(pool, O({ meals: [] }), 1), []);
   assert.equal(C.slots(3, C.ORDER).length, 10); assert(C.slots(3, C.ORDER).length <= C.MAX);
 });
-t('장비에 맞고, 겹치지 않고, 저녁 주재료가 다르다', () => {
-  for (let seed = 1; seed < 300; seed++) for (const gear of [['burner'], ['griddle'], ['brazier'], ['burner', 'brazier'], []]) {
-    const p = C.pick(pool, O({ trip: 3, gear }), seed), ids = p.map(s => s.id).filter(Boolean);
+t('겹치지 않고, 저녁 주재료가 다르다', () => {
+  for (let seed = 1; seed < 300; seed++) {
+    const p = C.pick(pool, O({ trip: 3 }), seed), ids = p.map(s => s.id).filter(Boolean);
     assert.equal(new Set(ids).size, ids.length);
-    ids.forEach(id => { const r = pool.find(x => x.id === id); assert(r.gear.some(g => g === 'none' || gear.includes(g)), id + ' ' + gear); });
     const din = p.filter(s => s.m === 'dinner' && s.id).map(s => pool.find(x => x.id === s.id).main);
-    if (din.length === 2 && gear.length > 1) assert.notEqual(din[0], din[1]);
+    if (din.length === 2) assert.notEqual(din[0], din[1]);
   }
 });
 t('맞는 요리가 없으면 비운다', () => {
-  const p = C.pick([R('x', 2, [], { gear: ['brazier'] })], O(), 1);
+  const p = C.pick([R('x', 2, [], { nokid: 1 })], O({ kid: true }), 1);
   assert.deepEqual(p.map(s => s.id), [null, null, null]);
 });
 t('아이·여름·자동 제외 표시를 지킨다', () => {
@@ -95,9 +94,9 @@ t('사진 있는 요리를 먼저 쓴다', () => {
   for (let i = 1; i < 60; i++) assert.equal(C.pick(q, O(), i)[0].id, 'ph');
 });
 t('다른 메뉴는 한 바퀴 돌아 제자리로 온다', () => {
-  let p = C.pick(pool, O({ gear: ['burner', 'griddle'] }), 3); const first = p[0].id, seen = [first];
-  for (let i = 0; i < 20; i++) { const id = C.next(pool, O({ gear: ['burner', 'griddle'] }), p, 0); if (id === first) break; seen.push(id); p[0].id = id; }
-  assert.equal(new Set(seen).size, seen.length); assert.equal(seen.length, 5);
+  let p = C.pick(pool, O(), 3); const first = p[0].id, seen = [first];
+  for (let i = 0; i < 20; i++) { const id = C.next(pool, O(), p, 0); if (id === first) break; seen.push(id); p[0].id = id; }
+  assert.equal(new Set(seen).size, seen.length); assert.equal(seen.length, 6);
   assert.equal(C.next([R('solo', 2, [])], O(), [{ d: 1, m: 'dinner', id: 'solo' }], 0), 'solo');
 });
 t('복사 글: 집에 있는 것 제외, 선택 따로, 링크 없음', () => {
@@ -107,7 +106,7 @@ t('복사 글: 집에 있는 것 제외, 선택 따로, 링크 없음', () => {
 });
 t('저장값이 깨져도 처음 값으로 돌아온다', () => {
   for (const bad of [null, 'x', '{}', '{"people":99,"trip":"z","gear":5,"slots":[{"d":9,"m":"q","id":"nope"}]}', '[1]', '{"slots":3}']) {
-    const s = C.restore(bad, pool); assert.equal(s.people >= 1 && s.people <= 6, true); assert([1, 2, 3].includes(s.trip)); assert(Array.isArray(s.gear)); assert(Array.isArray(s.have)); assert(s.slots === null || Array.isArray(s.slots));
+    const s = C.restore(bad, pool); assert.equal(s.people >= 1 && s.people <= 6, true); assert([1, 2, 3].includes(s.trip)); assert(Array.isArray(s.have)); assert(s.slots === null || Array.isArray(s.slots));
   }
   const g = C.restore(JSON.stringify({ people: 4, trip: 3, gear: ['griddle'], kid: true, have: ['소금'], slots: [{ d: 1, m: 'dinner', id: 'dinner0' }] }), pool);
   assert.equal(g.people, 4); assert.equal(g.slots[0].id, 'dinner0'); assert.deepEqual(g.have, ['소금']);
@@ -118,16 +117,13 @@ t('도구와 즉석밥은 나누지 않고 올린다', () => {
   assert.equal(C.amount(ing('나무판', 1, '장', '', { w: 1 }), 1, 2.5), '1장');
   assert.equal(C.amount(ing('즉석밥', 2, '개', '', { w: 1 }), 3, 2), '3개');
 });
-t('숯·장작은 화로대로 할 때만 산다', () => {
-  const both = R('b', 2, [ing('감자', 1, '개'), ing('장작', null, null, '', { fuel: 1 })], { gear: ['burner', 'brazier'] });
-  const only = R('o', 2, [ing('숯')], { gear: ['brazier'] }), plan = id => [{ d: 1, m: 'dinner', id }];
-  const names = (r, gear) => C.basket([r], { people: 2, gear }, plan(r.id)).map(i => i.n);
-  assert.deepEqual(names(both, ['burner', 'brazier']), ['감자']); assert.deepEqual(names(both, ['burner']), ['감자']);
-  assert.deepEqual(names(both, ['brazier']), ['감자', '장작']); assert.deepEqual(names(only, ['burner']), ['숯']);
+t('화로대에 할 때만 드는 숯은 장보기에 넣지 않고, 화로대 요리의 숯은 넣는다', () => {
+  const both = R('b', 2, [ing('감자', 1, '개'), ing('장작', null, null, '', { fuel: 1 })]), only = R('o', 2, [ing('숯')]), names = r => C.basket([r], { people: 2 }, [{ d: 1, m: 'dinner', id: r.id }]).map(i => i.n);
+  assert.deepEqual(names(both), ['감자']); assert.deepEqual(names(only), ['숯']);
 });
 t('아이와 함께면 매운 선택 재료를 뺀다', () => {
   const r = R('a', 2, [ing('면', 1, '봉'), ing('청양고추', null, null, '', { opt: 1, hot: 1 })]), pl = [{ d: 1, m: 'dinner', id: 'a' }];
-  assert.equal(C.basket([r], { people: 2, gear: [], kid: false }, pl).length, 2); assert.equal(C.basket([r], { people: 2, gear: [], kid: true }, pl).length, 1);
+  assert.equal(C.basket([r], { people: 2, kid: false }, pl).length, 2); assert.equal(C.basket([r], { people: 2, kid: true }, pl).length, 1);
   assert.equal(C.mild([r], { kid: true }, pl), true); assert.equal(C.mild([r], { kid: false }, pl), false);
 });
 t('먼저 만들 요리가 앞 끼니에 없으면 알린다', () => {
@@ -146,4 +142,21 @@ t('아침·점심·저녁 순으로 놓고 안주와 간식은 넣은 순서대�
 });
 t('고른 끼니를 기억하고, 없던 값은 버린다', () => {
   assert.deepEqual(C.restore('{"meals":["snack","morning","x"]}', []).meals, ['morning', 'snack']); assert.equal(C.restore('{}', []).meals, null);
+});
+
+t('요리가 둘 이상이면 복사 글에 어디에 쓰는지 적고, 하나면 적지 않는다', () => {
+  const rs = [R('부대찌개', 2, [ing('양파', 1, '개')]), R('카레(매운맛)', 2, [ing('양파', 1, '개'), ing('감자', 2, '개')])], s = id => ({ d: 1, m: 'dinner', id });
+  const two = C.text(rs, { people: 2, trip: 1 }, [s('부대찌개'), s('카레(매운맛)')], []); assert(two.includes('- 양파 2개 (부대찌개, 카레)')); assert(two.includes('- 감자 2개 (카레)'));
+  assert(C.text(rs, { people: 2, trip: 1 }, [s('부대찌개')], []).includes('- 양파 1개\n'));
+});
+
+t('같은 종류나 비슷한 음식이 한 식단에 겹치지 않는다', () => {
+  const all = require('../../assets/cook/recipes.json').map(r => Object.assign({}, r, { noauto: r.flags.includes('noauto'), nokid: r.flags.includes('nokid'), summer: r.flags.includes('summer'), img: r.img ? 1 : 0 }));
+  const by = Object.fromEntries(all.map(r => [r.id, r])); assert.equal(C.clash(by['gamja-sujebi'], by['deulkkae-sujebi']), 2); assert.equal(C.clash(by['deulkkae-sujebi'], by['bokkeum-neoguri']), 1); assert.equal(C.clash(by['gyudon'], by['budae-jjigae']), 0);
+  let near = 0, n = 0;
+  for (let seed = 1; seed <= 400; seed++) for (const o of [O(), O({ meals: ['lunch', 'dinner'] }), O({ meals: C.ORDER }), O({ kid: true, meals: ['morning', 'lunch', 'dinner', 'snack'] }), O({ trip: 3 })]) {
+    const p = C.pick(all, o, seed).map(s => by[s.id]).filter(Boolean); p.forEach((a, i) => p.slice(i + 1).forEach(b => { n++; assert.notEqual(C.clash(a, b), 2, a.name + ' / ' + b.name); if (C.clash(a, b)) near++; }));
+  }
+  assert(near / n < .02, '비슷한 음식 ' + near + '/' + n);
+  const p = [{ d: 1, m: 'lunch', id: 'deulkkae-sujebi' }, { d: 1, m: 'dinner', id: 'gyudon' }]; for (let i = 0; i < 8; i++) { p[1].id = C.next(all, O(), p, 1); assert.equal(C.clash(by[p[1].id], by['deulkkae-sujebi']), 0); }
 });

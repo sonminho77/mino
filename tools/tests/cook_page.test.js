@@ -14,18 +14,18 @@ const BASE = process.argv[2] || 'http://localhost:8766';
   const count = p => p.evaluate(() => [...document.querySelectorAll('.cdish')].filter(e => e.offsetParent).length);
   const slots = p => p.$$eval('.cplmeal', a => a.map(e => (e.querySelector('.cpln') || {}).textContent || null));
 
-  await t('일정·장비·인원 조합에서 오류와 중복이 없다', {}, async p => {
+  await t('일정·인원 조합에서 오류와 중복이 없다', {}, async p => {
     await go(p, '#c-cook');
     const r = await p.evaluate(() => {
       const box = document.getElementById('cookPlan'), q = s => box.querySelector(s), out = [];
       const rs = Object.fromEntries([...document.querySelectorAll('.cdish')].map(l => { const r = JSON.parse(l.dataset.r); return [r.name, r]; }));
-      for (const trip of [1, 2, 3]) for (let g = 0; g < 8; g++) for (const kid of [0, 1]) for (let n = 1; n <= 6; n++) {
+      for (const trip of [1, 2, 3]) for (let g = 0; g < 4; g++) for (const kid of [0, 1]) for (let n = 1; n <= 6; n++) {
         while (+q('[data-people]').textContent[0] < n) q('[data-step="1"]').click(); while (+q('[data-people]').textContent[0] > n) q('[data-step="-1"]').click();
-        q(`[data-trip="${trip}"]`).click(); ['burner', 'griddle', 'brazier'].forEach((k, i) => { if ((q(`[data-gear="${k}"]`).getAttribute('aria-pressed') === 'true') !== !!(g >> i & 1)) q(`[data-gear="${k}"]`).click(); });
+        q(`[data-trip="${trip}"]`).click();
         if ((q('[data-kid]').getAttribute('aria-pressed') === 'true') !== !!kid) q('[data-kid]').click(); q('[data-go]').click();
-        const names = [...box.querySelectorAll('.cpln')].map(e => e.textContent), gear = ['burner', 'griddle', 'brazier'].filter((k, i) => g >> i & 1);
+        const names = [...box.querySelectorAll('.cpln')].map(e => e.textContent);
         if (new Set(names).size !== names.length) out.push('중복 ' + names);
-        names.forEach(x => { const r = rs[x]; if (!r.gear.some(k => k === 'none' || gear.includes(k))) out.push('장비 ' + x + gear); if (kid && r.nokid) out.push('아이 ' + x); if (r.noauto) out.push('자동제외 ' + x); });
+        names.forEach(x => { const r = rs[x]; if (kid && r.nokid) out.push('아이 ' + x); if (r.noauto) out.push('자동제외 ' + x); });
         const tx = document.getElementById('cookShop').textContent; if (/NaN|undefined|null/.test(tx)) out.push('글자 ' + tx.slice(0, 80));
         if (box.querySelectorAll('.cplmeal').length !== [0, 2, 3, 8][trip]) out.push('끼니 수');
       } return out.slice(0, 5);
@@ -78,7 +78,7 @@ const BASE = process.argv[2] || 'http://localhost:8766';
     assert((await p.url()).startsWith(BASE)); await p.click('.tabs a[href="#c-camp"]'); await p.waitForTimeout(200); assert(!(await p.isVisible('#cookPlan')));
   });
   await t('옛 주소와 다른 메뉴가 그대로 열린다', {}, async p => {
-    for (const [h, s] of [['#cook-all', '#cookGrid'], ['#cook-kits', '#cook-kits .kit'], ['#cook-tools', '#cook-tools'], ['#cook', '#cookPlan'], ['#c-news', '#cal'], ['#c-gear', '#c-gear'], ['#c-camp', '#c-camp'], ['#c-home', '#today'], ['#c-trend', '#crew']]) { await p.goto('about:blank'); await p.goto(BASE + '/index.html' + h); await p.waitForTimeout(500); assert(await p.isVisible(s), h); }
+    for (const [h, s] of [['#cook-all', '#cookGrid'], ['#cook-kits', '#cook-kits .kit'], ['#cook-tools', '#cook-tools'], ['#cook', '#cookPlan'], ['#c-news', '#today'], ['#cal', '#cal'], ['#c-gear', '#c-gear'], ['#c-camp', '#c-camp'], ['#c-home', '#setup'], ['#today', '#today'], ['', '#cookPlan'], ['#home', '#home'], ['#c-trend', '#crew']]) { await p.goto('about:blank'); await p.goto(BASE + '/index.html' + h); await p.waitForTimeout(500); assert(await p.isVisible(s), h); }
   });
   await t('모든 사진이 열리고 휴대폰에서 옆으로 넘치지 않는다', { viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true }, async p => {
     await go(p, '#c-cook'); const r = await p.evaluate(async () => { const a = [...document.querySelectorAll('.cdpic img')]; a.forEach(i => { i.loading = 'eager'; }); await Promise.all(a.map(i => i.decode().catch(() => 0))); return [a.length, a.filter(i => !i.naturalWidth).map(i => i.src), document.documentElement.scrollWidth, innerWidth]; });
@@ -133,5 +133,17 @@ const BASE = process.argv[2] || 'http://localhost:8766';
     await p.click('.cpgo'); assert.deepEqual(await kinds(), ['점심', '저녁', '간식', '아침']);
   });
   await t('거르기 끼니는 아침·점심·저녁·안주·간식 순이다', {}, async p => { await go(p, '#c-cook'); assert.deepEqual(await p.$$eval('.cdc[data-k="meal"]', a => a.map(e => e.textContent)), ['전체', '아침·해장', '점심', '저녁', '안주', '간식·디저트']); });
+  await t('장보기마다 어느 요리에 쓰는지 나오고, 초기화하면 처음 상태로 돌아온다', {}, async p => {
+    await go(p, '#c-cook'); const names = (await slots(p)).map(n => n.replace(/\s*\([^)]*\)/g, '')); const from = await p.$$eval('#cookShop li small', a => a.map(e => e.textContent)); assert.equal(from.length, await p.$$eval('#cookShop li', a => a.length)); assert(from.every(x => x.split(' · ').every(n => names.includes(n))));
+    await p.click('[data-step="1"]'); await p.click('[data-trip="3"]'); await p.click('[data-kid]'); await p.click('[data-meal="lunch"]'); await p.click('#cookShop label >> nth=0'); await p.click('[data-reset]');
+    assert.equal(await p.textContent('[data-people]'), '2명'); assert.deepEqual(await p.$$eval('#cookPlan [aria-pressed="true"]', a => a.map(e => e.textContent)), ['1박2일', '아침', '저녁', '안주']); assert.equal(await p.$$eval('#cookShop li.have', a => a.length), 0); assert.equal((await slots(p)).length, 3);
+    await p.reload(); await p.waitForSelector('.cplmeal', { state: 'attached' }); assert.equal(await p.textContent('[data-people]'), '2명');
+  });
+  await t('주소 없이 들어오면 요리가 첫 화면이고, 메뉴는 요리·세팅 순이다', {}, async p => {
+    let n = 0; p.on('response', r => { if (/assets\/cook\/d\//.test(r.url())) n++; }); await p.goto(BASE + '/index.html'); await p.waitForSelector('.cplmeal'); await p.waitForTimeout(800); assert(n < 60, '첫 화면에서 받은 요리 사진 ' + n);
+    assert.deepEqual((await p.$$eval('.tabs a', a => a.map(e => e.textContent.trim()))).slice(0, 3), ['홈 · 요리', '세팅', '소식·할인']); assert.equal(await p.textContent('.tabs a.is-active'), ' 홈 · 요리');
+    await p.click('.tabs a[href="#c-home"]'); await p.waitForTimeout(400); assert(await p.isVisible('#setup')); assert(!(await p.isVisible('#cookPlan'))); await p.goBack(); await p.waitForTimeout(400); assert(await p.isVisible('#cookPlan'));
+    await p.click('.tabs a[href="#c-news"]'); await p.waitForTimeout(400); assert(await p.isVisible('#today .htiles')); assert(await p.isVisible('#today .item')); assert(!(await p.isVisible('#cal')));
+  });
   await b.close(); process.exit(bad ? 1 : 0);
 })();

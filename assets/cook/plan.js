@@ -33,7 +33,6 @@
     });
     return out;
   }
-  var GEAR = ['burner', 'griddle', 'brazier'];
   var EPS = 1e-6, MAX = 14;
 
   function trim(x) { return String(Math.round(x * 100) / 100); }
@@ -72,7 +71,7 @@
     var map = {}, out = [];
     items.forEach(function (it) {
       it.r.ings.forEach(function (i) {
-        if (i.nb || (i.fuel && !it.fire) || (i.hot && it.kid)) { return; }   /* 물, 화로대에 안 할 때의 숯, 아이와 갈 때의 매운 선택 재료 */
+        if (i.nb || i.fuel || (i.hot && it.kid)) { return; }   /* 물, 화로대에 할 때만 드는 숯, 아이와 갈 때의 매운 선택 재료 */
         var o = map[i.n];
         if (!o) { o = map[i.n] = { n: i.n, g: i.g, opt: true, loose: false, sum: {}, order: [], from: [] }; out.push(o); }
         if (!i.opt) { o.opt = false; }                 /* 한 요리라도 꼭 필요하면 필수 줄에 합친다 */
@@ -99,43 +98,52 @@
     if (r.noauto || r.meals.indexOf(m) < 0) { return false; }
     if (o.kid && r.nokid) { return false; }
     if (r.summer && (o.month >= 11 || o.month <= 3)) { return false; }
-    return r.gear.some(function (g) { return g === 'none' || o.gear.indexOf(g) > -1; });
+    return true;
   }
   function rng(a) {
     return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   }
+  /* 비슷한 음식끼리 묶는다. 라면과 수제비, 찌개와 탕처럼 이어 먹으면 겹치는 것들 */
+  var KIN = { '라면': '면', '파스타': '면', '국수': '면', '떡볶이': '면', '찌개·전골': '국물', '국·탕': '국물', '고기구이': '구이', '닭구이': '구이', '떡·모찌': '단것', '케이크': '단것', '마시멜로': '단것' };
+  /* 0 안 겹침 · 1 비슷한 음식 · 2 같은 종류 */
+  function clash(a, b) {
+    if (!a || !b || !a.kind || !b.kind) { return 0; }
+    return a.kind === b.kind ? 2 : KIN[a.kind] && KIN[a.kind] === KIN[b.kind] ? 1 : 0;
+  }
   function pick(rs, o, seed) {
-    var rand = rng(seed || 1), used = {}, mains = {};
+    var rand = rng(seed || 1), got = [];
     return slots(o.trip, o.meals || USUAL[o.trip]).map(function (s) {
-      var best = null, low = 1e9;
+      var best = null, low = 1e9, meal = ORDER.indexOf(s[1]) < 3;
       rs.forEach(function (r) {
         var x = rand() * 10;
-        if (used[r.id] || !fits(r, s[1], o)) { return; }
-        x += (r.img ? 0 : 100) + (s[1] === 'dinner' && mains[r.main] ? 20 : 0);
+        if (!fits(r, s[1], o) || got.some(function (g) { return g.r.id === r.id; })) { return; }
+        x += r.img ? 0 : 100;
+        got.forEach(function (g) {
+          x += [0, 25, 60][clash(g.r, r)];                                /* 종류가 겹치면 뒤로 */
+          if (meal && g.m !== 'morning' && s[1] !== 'morning' && ORDER.indexOf(g.m) < 3 && g.r.main === r.main) { x += 20; }   /* 점심·저녁은 주재료도 다르게 */
+        });
         if (x < low) { low = x; best = r; }
       });
-      if (best) { used[best.id] = 1; if (s[1] === 'dinner') { mains[best.main] = 1; } }
+      if (best) { got.push({ r: best, m: s[1] }); }
       return { d: s[0], m: s[1], id: best ? best.id : null };
     });
   }
+  /* 다른 메뉴: 나머지 끼니와 안 겹치는 것만 돌려 보여 준다. 그런 것이 없을 때만 겹치는 것도 쓴다 */
   function next(rs, o, plan, k) {
-    var cur = plan[k].id, list = rs.filter(function (r) {
-      return fits(r, plan[k].m, o) && !plan.some(function (s, j) { return j !== k && s.id === r.id; });
-    }).map(function (r) { return r.id; });
-    var img = {}; rs.forEach(function (r) { img[r.id] = r.img ? 0 : 1; });
-    list = list.filter(function (i) { return !img[i]; }).concat(list.filter(function (i) { return img[i]; }));
+    var by = byId(rs), rest = plan.filter(function (s, j) { return j !== k && by[s.id]; }).map(function (s) { return by[s.id]; }), cur = plan[k].id;
+    function worst(r) { return (r.img ? 0 : 10) + rest.reduce(function (w, x) { return Math.max(w, clash(x, r)); }, 0); }
+    var list = rs.filter(function (r) { return fits(r, plan[k].m, o) && rest.indexOf(r) < 0; })
+      .map(function (r, i) { return [worst(r), i, r.id]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; });
+    var clean = list.filter(function (id) { return worst(by[id]) % 10 === 0; }); if (clean.length > 1) { list = clean; }
     return list.length ? list[(list.indexOf(cur) + 1) % list.length] : cur;
   }
 
+  /* 요리 이름에서 괄호 설명을 뗀다 */
+  function short(n) { return n.replace(/\s*\([^)]*\)/g, ''); }
   function byId(rs) { var by = {}; rs.forEach(function (r) { by[r.id] = r; }); return by; }
-  /* 고른 장비 가운데 화로대로만 할 수 있으면 숯·장작도 산다 */
-  function fire(r, gear) {
-    return r.gear.indexOf('brazier') > -1 && (r.gear.length === 1 ||
-      (gear.indexOf('brazier') > -1 && !r.gear.some(function (g) { return g !== 'brazier' && (g === 'none' || gear.indexOf(g) > -1); })));
-  }
   function basket(rs, o, plan) {
     var by = byId(rs);
-    return merge(plan.filter(function (s) { return by[s.id]; }).map(function (s) { return { r: by[s.id], serv: o.people, fire: fire(by[s.id], o.gear || []), kid: o.kid }; }));
+    return merge(plan.filter(function (s) { return by[s.id]; }).map(function (s) { return { r: by[s.id], serv: o.people, kid: o.kid }; }));
   }
   /* 식단에서 미리 알릴 것: 먼저 만들 요리가 빠졌거나, 매운 선택 재료를 뺐을 때 */
   function first(rs, plan, k) {
@@ -150,8 +158,8 @@
     var by = byId(rs);
     var L = ['[캠핑 장보기] ' + TRIPS[o.trip] + ' · ' + o.people + '명'];
     plan.forEach(function (s) { if (by[s.id]) { L.push(DAYS[s.d] + ' ' + MEALS[s.m] + ': ' + by[s.id].name); } });
-    var list = basket(rs, o, plan).filter(function (i) { return have.indexOf(i.n) < 0; });
-    function block(t, a) { if (a.length) { L.push('', '■ ' + t); a.forEach(function (i) { L.push('- ' + i.n + ' ' + i.text); }); } }
+    var list = basket(rs, o, plan).filter(function (i) { return have.indexOf(i.n) < 0; }), many = plan.filter(function (s) { return by[s.id]; }).length > 1;   /* 요리가 둘 이상이면 어디에 쓰는지 적는다 */
+    function block(t, a) { if (a.length) { L.push('', '■ ' + t); a.forEach(function (i) { L.push('- ' + i.n + ' ' + i.text + (many ? ' (' + i.from.map(short).join(', ') + ')' : '')); }); } }
     GROUPS.forEach(function (g) { block(g, list.filter(function (i) { return i.g === g && !i.opt; })); });
     block('있으면 좋은 것', list.filter(function (i) { return i.opt; }));
     return L.concat('', '캠핑놀이터 campnol.com').join('\n');
@@ -168,12 +176,11 @@
       people: v.people >= 1 && v.people <= 6 ? Math.round(v.people) : 2,
       trip: trip,
       meals: Array.isArray(v.meals) ? ORDER.filter(function (m) { return v.meals.indexOf(m) > -1; }) : null,   /* null 이면 일정에 맞는 끼니 */
-      gear: Array.isArray(v.gear) ? v.gear.filter(function (g) { return GEAR.indexOf(g) > -1; }) : ['burner'],
       kid: v.kid === true,
       have: Array.isArray(v.have) ? v.have.filter(function (x) { return typeof x === 'string'; }) : [],
       slots: slots && slots.length ? slots : null
     };
   }
 
-  return { GROUPS: GROUPS, MEALS: MEALS, ORDER: ORDER, USUAL: USUAL, slots: slots, order: order, DAYS: DAYS, TRIPS: TRIPS, amount: amount, merge: merge, fits: fits, pick: pick, next: next, basket: basket, fire: fire, first: first, mild: mild, MAX: MAX, text: text, restore: restore };
+  return { GROUPS: GROUPS, MEALS: MEALS, ORDER: ORDER, USUAL: USUAL, slots: slots, order: order, DAYS: DAYS, TRIPS: TRIPS, amount: amount, merge: merge, fits: fits, pick: pick, next: next, basket: basket, first: first, mild: mild, MAX: MAX, clash: clash, short: short, text: text, restore: restore };
 });
