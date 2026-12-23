@@ -2,7 +2,7 @@
 (function () {
   var C = window.COOK, grid = document.getElementById('cookGrid'), box = document.getElementById('cookPlan');
   if (!C || !grid || !box) { return; }
-  var KEY = 'campnol.cook.v1', links = window.COOK_LINKS || {};
+  var KEY = 'campnol.cook.v1', links = window.COOK_LINKS || {}, kits = window.COOK_KITS || {};
   var $ = function (s, e) { return (e || document).querySelector(s); };
   var all = function (s, e) { return Array.prototype.slice.call((e || document).querySelectorAll(s)); };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
@@ -24,6 +24,7 @@
   if (!S.slots) { make(); }
 
   var meals = $('#cookMeals'), shop = $('#cookShop'), ORDER = ['morning', 'lunch', 'dinner', 'snack', 'dessert'];
+  var AD = '<p class="cplad"><b>광고</b> · 쿠팡 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>';
   function pic(r) {
     var i = $('.cdpic img', LI[r.id]);
     return i ? '<img src="' + esc(i.getAttribute('src')) + '" alt="" loading="lazy"' + (i.getAttribute('style') ? ' style="' + esc(i.getAttribute('style')) + '"' : '') + '>' : '<span class="cplnp" aria-hidden="true"></span>';
@@ -36,7 +37,7 @@
     $('[data-kid]', box).setAttribute('aria-pressed', String(S.kid));
   }
   function drawMeals() {
-    var h = '', day = 0;
+    var h = '', day = 0, ad = false;
     S.slots.forEach(function (s, k) {
       if (s.d !== day) { day = s.d; h += '<p class="cplday">' + C.DAYS[day] + '</p>'; }
       var r = BY[s.id], pre = C.first(RS, S.slots, k);
@@ -44,8 +45,11 @@
         '<div><p class="cpls">' + C.MEALS[s.m] + '</p>' +
         (r ? '<p class="cpln">' + esc(r.name) + '</p><p class="cplm">' + esc(r.sub) + '</p>' + (pre ? '<p class="cplpre">' + esc(pre) + ' 국물로 끓여요. 먼저 만들어 두세요.</p>' : '') : '<p class="cplm">이 장비로 할 수 있는 요리가 더 없어요.</p>') +
         '<p class="cplact">' + (r ? '<button type="button" data-next="' + k + '" aria-label="' + esc(r.name) + ' 대신 다른 메뉴">다른 메뉴</button><button type="button" data-open="' + r.id + '" aria-label="' + esc(r.name) + ' 만드는 법">만드는 법</button>' : '') +
-        '<button type="button" data-del="' + k + '" aria-label="' + C.DAYS[s.d] + ' ' + C.MEALS[s.m] + ' 빼기">빼기</button></p></div></div>';
+        '<button type="button" data-del="' + k + '" aria-label="' + C.DAYS[s.d] + ' ' + C.MEALS[s.m] + ' 빼기">빼기</button>' +
+        (r && kits[r.id] ? '<a class="cplkit" href="' + esc(kits[r.id]) + '" target="_blank" rel="noopener noreferrer sponsored" aria-label="' + esc(r.name) + ' 밀키트 쿠팡에서 보기">밀키트</a>' : '') + '</p></div></div>';
+      if (r && kits[r.id]) { ad = true; }
     });
+    if (ad) { h += AD.replace('쿠팡 링크는', '밀키트 링크는'); }
     if (!S.slots.length) { h = '<p class="cplno">고른 끼니가 없어요. ‘식단 짜기’를 누르거나 끼니를 더해 보세요.</p>'; }
     var last = Math.max(S.shown, S.slots.length ? S.slots[S.slots.length - 1].d : 1), d = '';
     for (var i = 1; i <= last; i++) { d += '<option value="' + i + '"' + '>' + C.DAYS[i] + '</option>'; }
@@ -69,7 +73,7 @@
     C.GROUPS.forEach(function (g) { rows(g, list.filter(function (i) { return i.g === g && !i.opt; })); });
     rows('있으면 좋은 것', list.filter(function (i) { return i.opt; }));
     if (!list.length) { h += '<p class="cplno">식단에 요리를 담으면 장볼 것이 여기에 모입니다.</p>'; }
-    if (ad) { h += '<p class="cplad"><b>광고</b> · 쿠팡 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>'; }
+    if (ad) { h += AD; }
     h += '<textarea class="cpltext" readonly hidden aria-label="장보기 목록 글"></textarea><p class="cplsay" role="status"></p>';
     shop.innerHTML = h;
   }

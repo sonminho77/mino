@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """요리 칸(식단 짜기 + 요리 찾기)을 다시 그린다.  사용법: python3 tools/build_cook.py [--check]
-원본: assets/cook/recipes.json   쿠팡 링크: tools/coupang_links.csv 의 food 줄(과 이름이 같은 need 줄)
+원본: assets/cook/recipes.json   쿠팡 링크: tools/coupang_links.csv 의 food 줄(과 이름이 같은 need 줄), 요리별 밀키트는 dish 줄(키는 요리 id)
 쓰는 곳: index.html 의 <!--COOK--> ~ <!--/COOK--> 와 홈의 요리 안내 한 줄. 그 구간은 손으로 고치지 않는다.
 원본에 빠진 것·모르는 단위·없는 사진·근거 없는 숫자가 있으면 멈춘다. 여러 번 실행해도 결과가 같다.
 원본을 스크립트로 고칠 때는 json 으로 읽어 고친 뒤 build_cook.save(목록) 으로 적는다(줄 모양이 유지된다).
@@ -146,7 +146,7 @@ def tags(r):
     return c, [k for k, (_, rx) in enumerate(HAVE) if any(re.search(rx, n) and not re.search(r'소스|양갈비|떡갈비', n) for n in need)]
 
 
-def card(r):
+def card(r, kit=None):
     c, h = tags(r)
     d = {'id': r['id'], 'name': r['name'], 'base': r['base'], 'meals': r['meals'], 'gear': r['gear'], 'main': r['main'], 'img': 1 if r.get('img') else 0,
          'sub': r['time'] + ' · ' + r['level'] + ' · ' + gear_text(r), 'c': c, 'h': h,
@@ -190,6 +190,8 @@ def card(r):
         cr = r['img']
         src.append('사진 ' + ('<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>' % (E(cr['url']), E(cr['credit'])) if cr.get('url') else E(cr['credit'])))
     b.append('<p class="cdsrc">%s</p>' % '<br>'.join(src))
+    if kit:
+        b.append('<p class="cdvid cdkit"><a href="%s" target="_blank" rel="noopener noreferrer sponsored">쿠팡 밀키트 보기</a><small><b>광고</b> · 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</small></p>' % E(kit))
     if v:
         b.append('<p class="cdvid"><a href="https://www.youtube.com/watch?v=%s" target="_blank" rel="noopener noreferrer">%s</a></p>' % (E(v['id']), {'recipe': '영상 보기', 'ref': '참고 영상 보기', 'mood': '분위기 영상 보기'}[v['kind']]))
     return ('<li class="item cdish" id="cook-%s" data-region="kr" data-tag="cook" data-text="%s" data-r="%s">'
@@ -197,20 +199,41 @@ def card(r):
         r['id'], E(text), E(json.dumps(d, ensure_ascii=False, separators=(',', ':'))), r['id'], pic, E(r['name']), E(d['sub']), ''.join(b))
 
 
+def rows():
+    with open(P('tools', 'coupang_links.csv'), encoding='utf-8-sig') as f:
+        return list(csv.DictReader(f))
+
+
+def partner(x):
+    u = (x['파트너스링크'] or '').strip()
+    if u and not re.fullmatch(r'https://link\.coupang\.com/a/[A-Za-z0-9]+', u):
+        stop('%s번 쿠팡 링크 형식이 이상합니다: %s' % (x['번호'], u))
+    return u
+
+
+def kits(ids):
+    """요리 id → 밀키트 파트너스 링크. 링크가 빈 줄은 화면에 나오지 않는다."""
+    out = {}
+    for x in rows():
+        if x['종류'] != 'dish':
+            continue
+        if x['키'] not in ids or x['키'] in out:
+            stop('%s번 쿠팡 줄의 요리 id 가 원본에 없거나 겹칩니다: %s' % (x['번호'], x['키']))
+        if partner(x):
+            out[x['키']] = partner(x)
+    return out
+
+
 def links(names):
     out = {}
-    with open(P('tools', 'coupang_links.csv'), encoding='utf-8-sig') as f:
-        for x in csv.DictReader(f):
-            u = (x['파트너스링크'] or '').strip()
-            if x['종류'] == 'food' and not set(x['키'].split('/')) <= names:
-                stop('%s번 쿠팡 줄의 재료 이름이 요리 원본에 없습니다: %s' % (x['번호'], x['키']))
-            if x['종류'] not in ('food', 'need') or not u:
-                continue
-            if not re.fullmatch(r'https://link\.coupang\.com/a/[A-Za-z0-9]+', u):
-                stop('%s번 쿠팡 링크 형식이 이상합니다: %s' % (x['번호'], u))
-            for n in [ALIAS.get(k, k) for k in x['키'].split('/')]:
-                if n in names and (x['종류'] == 'food' or n not in out):
-                    out[n] = u
+    for x in rows():
+        if x['종류'] == 'food' and not set(x['키'].split('/')) <= names:
+            stop('%s번 쿠팡 줄의 재료 이름이 요리 원본에 없습니다: %s' % (x['번호'], x['키']))
+        if x['종류'] not in ('food', 'need') or not partner(x):
+            continue
+        for n in [ALIAS.get(k, k) for k in x['키'].split('/')]:
+            if n in names and (x['종류'] == 'food' or n not in out):
+                out[n] = partner(x)
     return out
 
 
@@ -228,6 +251,7 @@ def block(rs):
     n = len(rs)
     rs = sorted(rs, key=lambda r: (0 if r.get('img') else 1, r.get('rank', 50)))
     cp = links({i['n'] for r in rs for i in r['ings']})
+    kt = kits({r['id'] for r in rs})
     return f'''<!--COOK--><nav class="subtabs" aria-label="캠핑 요리 안의 목록"><a href="#cook-plan">식단 짜기</a><a href="#cook-all">요리 찾기</a><a href="#cook-kits">밀키트</a><a href="#cook-tools">도구·안전</a></nav>
 <div class="subsec" id="cook-plan"><h2>이번 캠핑 뭐 해 먹지</h2>
 <p class="secdesc">인원과 장비를 고르면 끼니를 채우고 장볼 것을 모아 드립니다.</p>
@@ -249,12 +273,12 @@ def block(rs):
 </div>
 <p class="cdcount" id="cookCount" aria-live="polite">요리 {n}가지</p>
 <ul class="cdgrid" id="cookGrid">
-{chr(10).join(card(r) for r in rs)}
+{chr(10).join(card(r, kt.get(r['id'])) for r in rs)}
 </ul>
 <div class="cdempty" id="cookEmpty" hidden><p>조건에 맞는 요리가 없어요.</p><button type="button">조건 지우기</button></div>
 <p class="note-line">재료 양은 영상에서 확인했거나 공개 레시피 두 곳 이상을 대조한 것만 숫자로 적고, 확인하지 못한 것은 ‘적당히’로 두었습니다. 물과 도구, 한 사람에 하나씩 드는 즉석밥은 조리법에 맞춰 적었습니다. 사진은 유튜브 공개 이미지와 이용이 허락된 사진이고 출처는 요리마다 적었습니다. 불은 허용된 야영장에서 화로대로만 피우고, 텐트 안에서는 숯과 장작을 쓰지 마세요.</p></div>
 <dialog class="cdbox" id="cookBox" aria-labelledby="cookBoxT"></dialog>
-<script>window.COOK_LINKS={json.dumps(cp, ensure_ascii=False, sort_keys=True).replace('</', '<' + chr(92) + '/')};</script>
+<script>window.COOK_LINKS={json.dumps(cp, ensure_ascii=False, sort_keys=True).replace('</', '<' + chr(92) + '/')};window.COOK_KITS={json.dumps(kt, sort_keys=True)};</script>
 <script src="assets/cook/plan.js?v={ver('assets/cook/plan.js')}" defer></script>
 <script src="assets/cook/cook.js?v={ver('assets/cook/cook.js')}" defer></script>
 <!--/COOK-->'''

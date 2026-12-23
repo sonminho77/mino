@@ -4,6 +4,7 @@
 - need: 장비·브랜드 탭에 '캠핑 필수품' 목록을 만든다
 - gear: 장비 상세 창과 텐트 개별 페이지의 쿠팡 버튼에 쓴다
 - food: 요리 칸 장보기 목록의 '쿠팡' 버튼에 쓴다(키는 재료 이름, 여러 개면 / 로 나눔). tools/build_cook.py 가 넣는다
+- dish: 식단의 ‘빼기’ 옆과 요리 상세의 '쿠팡 밀키트' 링크(키는 요리 id). 밀키트 줄과 같은 링크를 써도 된다
 빈칸은 건너뛴다. 여러 번 실행해도 결과가 같다."""
 import csv, html, json, os, re, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -21,10 +22,12 @@ for r in rows:
     ok.append(r)
 dup = {}
 for r in ok:
+    if r['종류'] == 'dish':
+        continue
     if r['u'] in dup:
         sys.exit('%s번과 %s번 링크가 같습니다' % (dup[r['u']], r['번호']))
     dup[r['u']] = r['번호']
-n = {'kit': 0, 'need': 0, 'gear': 0, 'food': 0}
+n = {'kit': 0, 'need': 0, 'gear': 0, 'food': 0, 'dish': 0}
 for r in ok:
     if r['종류'] == 'kit':
         t, c = re.subn(r'(data-cp="%s" href=")[^"]*' % re.escape(r['키']), lambda m: m.group(1) + r['u'], t)
@@ -49,6 +52,6 @@ if need:
 t, c = re.subn(r'<!--NEEDS-->.*?<!--/NEEDS-->', lambda m: '<!--NEEDS-->' + block + '<!--/NEEDS-->', t, flags=re.S)
 assert c == 1
 open(F, 'w', encoding='utf8', newline='').write(t)
-print('밀키트 %d · 필수품 %d · 장비 %d · 장보기 %d 반영, 남은 빈칸 %d' % (n['kit'], n['need'], n['gear'], n['food'], len(rows) - len(ok)))
+print('밀키트 %d · 필수품 %d · 장비 %d · 장보기 %d · 요리별 밀키트 %d 반영, 남은 빈칸 %d' % (n['kit'], n['need'], n['gear'], n['food'], n['dish'], len(rows) - len(ok)))
 subprocess.check_call([sys.executable, os.path.join(ROOT, 'tools', 'build_cook.py')])
 subprocess.check_call([sys.executable, os.path.join(ROOT, 'tools', 'build_pages.py')])

@@ -240,3 +240,97 @@
 239,food,포일,캠핑 호일,https://www.coupang.com/np/search?q=%EC%BA%A0%ED%95%91%20%ED%98%B8%EC%9D%BC,,,식단 장보기 목록
 240,food,쇠꼬챙이/꼬치,캠핑 꼬챙이,https://www.coupang.com/np/search?q=%EC%BA%A0%ED%95%91%20%EA%BC%AC%EC%B1%99%EC%9D%B4,,,식단 장보기 목록
 241,food,시판 갈비 양념,갈비 양념,https://www.coupang.com/np/search?q=%EA%B0%88%EB%B9%84%20%EC%96%91%EB%85%90,,,식단 장보기 목록
+242,dish,yukhoe-bugak,육회 + 김부각,https://www.coupang.com/np/search?q=%EC%9C%A1%ED%9A%8C%20%EB%B0%80%ED%82%A4%ED%8A%B8,,,요리별 밀키트 · 검색해서 고르기
+243,dish,yukhoe-mulhoe,육회 물회,https://www.coupang.com/np/search?q=%EB%AC%BC%ED%9A%8C%20%EB%B0%80%ED%82%A4%ED%8A%B8,,,요리별 밀키트 · 검색해서 고르기
+244,dish,yuringi-mandu,유린기 만두,https://www.coupang.com/np/search?q=%EC%9C%A0%EB%A6%B0%EA%B8%B0%20%EB%A7%8C%EB%91%90%20%EB%B0%80%ED%82%A4%ED%8A%B8,,,요리별 밀키트 · 검색해서 고르기
+245,dish,dubumyeon-muchim,두부면 건두부 무침,https://www.coupang.com/np/search?q=%EB%91%90%EB%B6%80%EB%A9%B4%20%EA%B1%B4%EB%91%90%EB%B6%80%20%EB%AC%B4%EC%B9%A8%20%EB%B0%80%ED%82%A4%ED%8A%B8,,,요리별 밀키트 · 검색해서 고르기
+246,dish,todalbok-pita,토마토 달걀볶음(토달볶) 피타 샌드,https://www.coupang.com/np/search?q=%ED%86%A0%EB%A7%88%ED%86%A0%20%EB%8B%AC%EA%B1%80%EB%B3%B6%EC%9D%8C%20%EB%B0%80%ED%82%A4%ED%8A%B8,,,요리별 밀키트 · 검색해서 고르기
+247,dish,nacho-pizza,나초 피자,https://www.coupang.com/np/search?q=%EB%82%98%EC%B4%88%20%EC%B9%98%EC%A6%88%20%EC%84%B8%ED%8A%B8,,,요리별 밀키트 · 검색해서 고르기
+248,dish,jangeo-deopbap,장어덮밥(숯불 민물장어),https://www.coupang.com/np/search?q=%EC%9E%A5%EC%96%B4%EB%8D%AE%EB%B0%A5%20%EB%B0%80%ED%82%A4%ED%8A%B8,,,요리별 밀키트 · 검색해서 고르기
+249,dish,jeonbok-butter,전복 버터구이,https://www.coupang.com/np/search?q=%EC%A0%84%EB%B3%B5%20%EB%B2%84%ED%84%B0%EA%B5%AC%EC%9D%B4%20%EB%B0%80%ED%82%A4%ED%8A%B8,,,요리별 밀키트 · 검색해서 고르기
+250,dish,yeonpotang,연포탕(전복·낙지 맑은탕),https://www.coupang.com/np/search?q=%EC%97%B0%ED%8F%AC%ED%83%95%20%EB%B0%80%ED%82%A4%ED%8A%B8,,,요리별 밀키트 · 검색해서 고르기
+251,dish,jukkumi-bokkeum,주꾸미·낙지 볶음 + 치즈 볶음밥,https://www.coupang.com/vp/products/8446471934,자이언트 쭈꾸미볶음500g 낙지볶음 300g,,요리별 밀키트 · 같은 요리: 치즈 볶음밥은 미포함 · 판매 중인지 확인
+252,dish,tteokgalbi-burger,떡갈비 버거,https://www.coupang.com/vp/products/5966206778,한끼의품격 달콤한 불벅버거 (냉동),,요리별 밀키트 · 비슷: 불고기버거. 떡갈비 패티 표기는 없음 · 판매 중인지 확인
+253,dish,takoyaki,캠핑 타코야끼,https://www.coupang.com/vp/products/9653152482,새마원 문어18% 프리미엄 오사카식 타코야끼 문어 볼 빵 1kg + 데리야끼소스 200g + 하나가쓰오 60g,,요리별 밀키트 · 같은 요리 · 판매 중인지 확인
+254,dish,clam-chowder,클램차우더(조개육수 크림수프),https://www.coupang.com/np/search?q=%ED%81%B4%EB%9E%A8%EC%B0%A8%EC%9A%B0%EB%8D%94%20%EB%B0%80%ED%82%A4%ED%8A%B8,,,요리별 밀키트 · 검색해서 고르기
+255,dish,jogae-jjim,조개찜(가리비·꽃게),https://www.coupang.com/np/search?q=%EC%A1%B0%EA%B0%9C%EC%B0%9C%20%EB%B0%80%ED%82%A4%ED%8A%B8,,,요리별 밀키트 · 검색해서 고르기
+256,dish,usamgyeop-yukjeon,우삼겹 육전,https://www.coupang.com/np/search?q=%EC%9C%A1%EC%A0%84%20%EB%B0%80%ED%82%A4%ED%8A%B8,,,요리별 밀키트 · 검색해서 고르기
+257,dish,bulgogi-hotdog,불고기 핫도그,https://www.coupang.com/np/search?q=%ED%95%AB%EB%8F%84%EA%B7%B8%20%EB%83%89%EB%8F%99,,,요리별 밀키트 · 검색해서 고르기
+258,dish,corn-cheese,콘치즈 (물기 빼고 반반 치즈),https://www.coupang.com/np/search?q=%EC%BD%98%EC%B9%98%EC%A6%88%20%EB%B0%80%ED%82%A4%ED%8A%B8,,,요리별 밀키트 · 검색해서 고르기
+259,dish,seoksoe-dakbulgogi,석쇠 닭불고기(청송식),https://www.coupang.com/np/search?q=%EC%84%9D%EC%87%A0%20%EB%8B%AD%EB%B6%88%EA%B3%A0%EA%B8%B0%20%EB%B0%80%ED%82%A4%ED%8A%B8,,,요리별 밀키트 · 검색해서 고르기
+260,dish,ogyeopsal-smoke,씹집 오겹살(숯 연기 훈연),https://www.coupang.com/np/search?q=%EC%88%AF%EB%B6%88%20%EC%98%A4%EA%B2%B9%EC%82%B4%20%EA%B5%AC%EC%9D%B4%EC%9A%A9,,,요리별 밀키트 · 검색해서 고르기
+261,dish,godeungeo-mayo,고등어 마요 덮밥,https://www.coupang.com/np/search?q=%EA%B3%A0%EB%93%B1%EC%96%B4%20%EB%A7%88%EC%9A%94%20%EB%8D%AE%EB%B0%A5%20%EB%B0%80%ED%82%A4%ED%8A%B8,,,요리별 밀키트 · 검색해서 고르기
+262,dish,sausage-bokkeum,밥+고기 소시지 야채볶음(간편식 응용),https://www.coupang.com/np/search?q=%EC%86%8C%EC%8B%9C%EC%A7%80%20%EC%95%BC%EC%B1%84%EB%B3%B6%EC%9D%8C%20%EB%B0%80%ED%82%A4%ED%8A%B8,,,요리별 밀키트 · 검색해서 고르기
+263,dish,buldak-dakdari,숯불 불닭 닭다리(지코바 스타일),https://www.coupang.com/np/search?q=%EC%96%91%EB%85%90%20%EB%8B%AD%EB%8B%A4%EB%A6%AC%20%EC%88%AF%EB%B6%88%EA%B5%AC%EC%9D%B4,,,요리별 밀키트 · 검색해서 고르기
+264,dish,tomyum-noodle,똠양 쌀국수(밀키트 아침),https://www.coupang.com/np/search?q=%EB%98%A0%EC%96%91%20%EC%8C%80%EA%B5%AD%EC%88%98%20%EB%B0%80%ED%82%A4%ED%8A%B8,,,요리별 밀키트 · 검색해서 고르기
+265,dish,cola-suyuk,콜라 수육,https://www.coupang.com/vp/products/8403368623,"복선당 나 혼자 쫄깃한 항정 수육 밀키트 (냉동), 215g, 1개",,"요리별 밀키트 · 비슷: 콜라 조리 아님, 항정살 · 판매 중인지 확인"
+266,dish,dombe-ramyeon,돔베라면(콜라 수육 국물 라면),https://www.coupang.com/np/search?q=%EA%B3%A0%EA%B8%B0%EA%B5%AD%EC%88%98%20%EB%B0%80%ED%82%A4%ED%8A%B8,,,요리별 밀키트 · 검색해서 고르기
+267,dish,chadol-jjamppong,차돌 고수 짬뽕,https://www.coupang.com/np/search?q=%EC%B0%A8%EB%8F%8C%EC%A7%AC%EB%BD%95%20%EB%B0%80%ED%82%A4%ED%8A%B8,,,요리별 밀키트 · 검색해서 고르기
+268,dish,yangnyeom-galbi,미친 고기양념 소갈비(양꼬치소스+갈비양념),https://www.coupang.com/np/search?q=%EC%96%91%EB%85%90%20%EC%86%8C%EA%B0%88%EB%B9%84%20%EA%B5%AC%EC%9D%B4%EC%9A%A9,,,요리별 밀키트 · 검색해서 고르기
+269,dish,gochujang-jjigae,캠핑 고추장찌개,https://www.coupang.com/np/search?q=%EC%BA%A0%ED%95%91%20%EA%B3%A0%EC%B6%94%EC%9E%A5%EC%B0%8C%EA%B0%9C%20%EB%B0%80%ED%82%A4%ED%8A%B8,,,요리별 밀키트 · 검색해서 고르기
+270,dish,gyeran-ppang,불맛 계란빵,https://www.coupang.com/vp/products/7455524233,카페차 베이컨 치즈 계란빵 (냉동),,요리별 밀키트 · 같은 요리 · 판매 중인지 확인
+271,dish,coal-steak,숯 위에 바로 굽는 스테이크,https://www.coupang.com/vp/products/7762098674,"미트엔조이 시즈닝 척아이롤 스테이크, 180g, 1개",,"요리별 밀키트 · 같은 요리: 시즈닝된 구이용 스테이크, 180g 소용량 · 판매 중인지 확인"
+272,dish,tongsamgyeop-skewer,통삼겹 꼬챙이 구이,https://www.coupang.com/np/search?q=%ED%86%B5%EC%82%BC%EA%B2%B9%20%EB%B0%94%EB%B2%A0%ED%81%90%20%EC%BA%A0%ED%95%91,,,요리별 밀키트 · 검색해서 고르기
+273,dish,cowboy-beans,카우보이 콩 스튜,https://www.coupang.com/np/search?q=%EC%B9%B4%EC%9A%B0%EB%B3%B4%EC%9D%B4%20%EC%BD%A9%20%EC%8A%A4%ED%8A%9C%20%EB%B0%80%ED%82%A4%ED%8A%B8,,,요리별 밀키트 · 검색해서 고르기
+274,dish,fire-chicken,장작불 반마리 닭,https://www.coupang.com/np/search?q=%EC%88%AF%EB%B6%88%20%EB%8B%AD%EA%B5%AC%EC%9D%B4%20%EC%BA%A0%ED%95%91,,,요리별 밀키트 · 검색해서 고르기
+275,dish,potato-bacon,무쇠팬 감자 베이컨 볶음,https://www.coupang.com/np/search?q=%EA%B0%90%EC%9E%90%20%EB%B2%A0%EC%9D%B4%EC%BB%A8%20%EB%83%89%EB%8F%99%20%EA%B0%84%ED%8E%B8%EC%8B%9D,,,요리별 밀키트 · 검색해서 고르기
+276,dish,bannock,꼬챙이 빵 (배넉),https://www.coupang.com/np/search?q=%EC%BA%A0%ED%95%91%20%EB%B9%B5%20%EB%83%89%EB%8F%99%20%EC%83%9D%EC%A7%80,,,요리별 밀키트 · 검색해서 고르기
+277,dish,plank-salmon,나무판 연어 구이,https://www.coupang.com/vp/products/6263639064,"오뚜기 렌지에 돌려먹는 연어구이 (냉동), 240g, 1개",,요리별 밀키트 · 비슷: 나무판 훈연이 아닌 데우는 연어구이 · 판매 중인지 확인
+278,dish,ember-corn,잿불 통양파와 옥수수,https://www.coupang.com/np/search?q=%EA%B5%B0%EC%98%A5%EC%88%98%EC%88%98%20%EB%83%89%EB%8F%99,,,요리별 밀키트 · 검색해서 고르기
+279,dish,mille-feuille-nabe,밀푀유나베,https://www.coupang.com/np/search?q=%EB%B0%80%ED%91%80%EC%9C%A0%EB%82%98%EB%B2%A0%20%EB%B0%80%ED%82%A4%ED%8A%B8,마이셰프 소고기 밀푀유나베 2인분 835g,https://link.coupang.com/a/i7MslwKisK,요리별 밀키트 · 같은 요리
+280,dish,budae-jjigae,부대찌개,https://www.coupang.com/np/search?q=%EB%B6%80%EB%8C%80%EC%B0%8C%EA%B0%9C%20%EB%B0%80%ED%82%A4%ED%8A%B8,프레시지 자이언트 부대찌개 2인분 698g,https://link.coupang.com/a/i7MudkN5TU,요리별 밀키트 · 같은 요리
+281,dish,eomuk-tang,꼬치어묵탕,https://www.coupang.com/np/search?q=%EA%BC%AC%EC%B9%98%EC%96%B4%EB%AC%B5%ED%83%95%20%EB%B0%80%ED%82%A4%ED%8A%B8,테오푸드 골뱅이어묵탕,https://link.coupang.com/a/jxVc0OfsKO,요리별 밀키트 · 비슷: 골뱅이가 든 어묵탕
+282,dish,sukiyaki,스키야키,https://www.coupang.com/np/search?q=%EC%8A%A4%ED%82%A4%EC%95%BC%ED%82%A4%20%EB%B0%80%ED%82%A4%ED%8A%B8,채선당 관서식 정통 스키야끼 1.15kg(2인분),https://link.coupang.com/a/i7MFRPSNlQ,요리별 밀키트 · 같은 요리
+283,dish,tomahawk,토마호크·티본 스테이크,https://www.coupang.com/np/search?q=%ED%86%A0%EB%A7%88%ED%98%B8%ED%81%AC%20%EC%8A%A4%ED%85%8C%EC%9D%B4%ED%81%AC%20%EC%BA%A0%ED%95%91,,,요리별 밀키트 · 검색해서 고르기
+284,dish,sotttukkeong-samgyeopsal,솥뚜껑 삼겹살,https://www.coupang.com/vp/products/9373433972,전남무안 두암식당 짚불 삼겹살 밀키트 세트,,요리별 밀키트 · 비슷: 솥뚜껑이 아니라 짚불 삼겹살 · 판매 중인지 확인
+285,dish,lamb-rack,양갈비(프렌치랙),https://www.coupang.com/np/search?q=%EC%96%91%EA%B0%88%EB%B9%84%20%ED%94%84%EB%A0%8C%EC%B9%98%EB%9E%99%20%EC%BA%A0%ED%95%91,,,요리별 밀키트 · 검색해서 고르기
+286,dish,dakgalbi,숯불 닭갈비,https://www.coupang.com/np/search?q=%EC%88%AF%EB%B6%88%20%EB%8B%AD%EA%B0%88%EB%B9%84%20%EB%B0%80%ED%82%A4%ED%8A%B8,하림 춘천식 순살 닭갈비 600g,https://link.coupang.com/a/i7MHkYPI4q,요리별 밀키트 · 같은 요리
+287,dish,gambas,감바스 알 아히요,https://www.coupang.com/np/search?q=%EA%B0%90%EB%B0%94%EC%8A%A4%20%EC%95%8C%20%EC%95%84%ED%9E%88%EC%9A%94%20%EB%B0%80%ED%82%A4%ED%8A%B8,마이셰프 감바스 알아히요 & 파스타 547g(2인분),https://link.coupang.com/a/i7My9DUcvI,요리별 밀키트 · 같은 요리
+288,dish,paella,해물 빠에야,https://www.coupang.com/np/search?q=%ED%95%B4%EB%AC%BC%20%EB%B9%A0%EC%97%90%EC%95%BC%20%EB%B0%80%ED%82%A4%ED%8A%B8,,,요리별 밀키트 · 검색해서 고르기
+289,dish,vongole,봉골레 파스타,https://www.coupang.com/vp/products/9578921745,"팔도 아리 모던누들 봉골레, 125g, 4개",,요리별 밀키트 · 같은 요리: 즉석면. 대안 6530296343 애슐리 봉골레 크림 빠네(크림 버전) · 판매 중인지 확인
+290,dish,chadol-sukju,차돌숙주볶음,https://www.coupang.com/np/search?q=%EC%B0%A8%EB%8F%8C%EC%88%99%EC%A3%BC%EB%B3%B6%EC%9D%8C%20%EB%B0%80%ED%82%A4%ED%8A%B8,,,요리별 밀키트 · 검색해서 고르기
+291,dish,tteokbokki,국물 떡볶이,https://www.coupang.com/np/search?q=%EA%B5%AD%EB%AC%BC%20%EB%96%A1%EB%B3%B6%EC%9D%B4%20%EB%B0%80%ED%82%A4%ED%8A%B8,경주 미정당 쌀 국물떡볶이 530g,https://link.coupang.com/a/jxVdIYXhbo,요리별 밀키트 · 같은 요리
+292,dish,morning-toast,캠핑 모닝 토스트,https://www.coupang.com/np/search?q=%EB%83%89%EB%8F%99%20%ED%86%A0%EC%8A%A4%ED%8A%B8%20%EC%83%8C%EB%93%9C%EC%9C%84%EC%B9%98,,,요리별 밀키트 · 검색해서 고르기
+293,dish,haejang-ramyeon,콩나물 해장라면,https://www.coupang.com/vp/products/7381586743,삼양 콩나물김치라면 115g,,요리별 밀키트 · 비슷: 봉지라면 · 판매 중인지 확인
+294,dish,kongnamul-gukbap,콩나물국밥,https://www.coupang.com/np/search?q=%EC%BD%A9%EB%82%98%EB%AC%BC%EA%B5%AD%EB%B0%A5%20%EB%B0%80%ED%82%A4%ED%8A%B8,,,요리별 밀키트 · 검색해서 고르기
+295,dish,gun-goguma,군고구마,https://www.coupang.com/vp/products/6144606976,"고구마공장 치즈군고구마(냉동), 140g, 8개",,요리별 밀키트 · 비슷: 치즈 토핑 냉동 군고구마 · 판매 중인지 확인
+296,dish,smore,마시멜로 스모어,https://www.coupang.com/np/search?q=%EC%8A%A4%EB%AA%A8%EC%96%B4%20%EB%A7%8C%EB%93%A4%EA%B8%B0%20%EC%84%B8%ED%8A%B8,,,요리별 밀키트 · 검색해서 고르기
+297,dish,golbaengi-butter,마늘 버터 골뱅이,https://www.coupang.com/np/search?q=%EA%B3%A8%EB%B1%85%EC%9D%B4%20%EB%B0%80%ED%82%A4%ED%8A%B8,,,요리별 밀키트 · 검색해서 고르기
+298,dish,kimchi-samgyeop-ramyeon,그리들 김치 삼겹 라면,https://www.coupang.com/np/search?q=%EA%B7%B8%EB%A6%AC%EB%93%A4%20%EA%B9%80%EC%B9%98%20%EC%82%BC%EA%B2%B9%20%EB%9D%BC%EB%A9%B4%20%EB%B0%80%ED%82%A4%ED%8A%B8,,,요리별 밀키트 · 검색해서 고르기
+299,dish,kkongchi-kimchijjim,꽁치 김치찜,https://www.coupang.com/np/search?q=%EA%BD%81%EC%B9%98%20%EA%B9%80%EC%B9%98%EC%B0%9C%20%EB%B0%80%ED%82%A4%ED%8A%B8,,,요리별 밀키트 · 검색해서 고르기
+300,dish,musubun-suyuk,무수분 삼겹살찜,https://www.coupang.com/np/search?q=%EC%88%98%EC%9C%A1%20%EB%B0%80%ED%82%A4%ED%8A%B8,복선당 전통 목전지 보쌈 295g,https://link.coupang.com/a/jxVgwBkcAm,요리별 밀키트 · 비슷: 데우는 보쌈
+301,dish,dubu-kimchi,두부김치 화로구이,https://www.coupang.com/np/search?q=%EB%91%90%EB%B6%80%EA%B9%80%EC%B9%98%20%ED%99%94%EB%A1%9C%EA%B5%AC%EC%9D%B4%20%EB%B0%80%ED%82%A4%ED%8A%B8,,,요리별 밀키트 · 검색해서 고르기
+302,dish,sujae-burger,수제버거,https://www.coupang.com/vp/products/7138847268,"프레시오늘 신선냉장 우리한돈 오리지널 수제버거 2개입, 332g, 1개",,요리별 밀키트 · 같은 요리 · 판매 중인지 확인
+303,dish,dak-baeksuk,난로 닭백숙,https://www.coupang.com/vp/products/7538670784,오케이덕 능이 닭백숙 국내산 닭 보양식 1.6kg,,요리별 밀키트 · 같은 요리 · 판매 중인지 확인
+304,dish,buldak-pasta,불닭 파스타,https://www.coupang.com/np/search?q=%EB%B6%88%EB%8B%AD%20%ED%8C%8C%EC%8A%A4%ED%83%80%20%EB%B0%80%ED%82%A4%ED%8A%B8,,,요리별 밀키트 · 검색해서 고르기
+305,dish,gochujang-samgyeopsal,매콤 양념 삼겹살 구이,https://www.coupang.com/np/search?q=%EB%A7%A4%EC%BD%A4%20%EC%96%91%EB%85%90%20%EC%82%BC%EA%B2%B9%EC%82%B4%20%EA%B5%AC%EC%9D%B4%20%EB%B0%80%ED%82%A4%ED%8A%B8,,,요리별 밀키트 · 검색해서 고르기
+306,dish,stove-steak,난로 위 스테이크,https://www.coupang.com/np/search?q=%EB%82%9C%EB%A1%9C%20%EC%9C%84%20%EC%8A%A4%ED%85%8C%EC%9D%B4%ED%81%AC%20%EB%B0%80%ED%82%A4%ED%8A%B8,곰곰 골든비프 찹스테이크 세트 571g,https://link.coupang.com/a/i7MAE2vbZQ,요리별 밀키트 · 비슷: 찹스테이크
+307,dish,wild-steak,야생 스타일 소고기 스테이크,https://www.coupang.com/np/search?q=%EC%BA%A0%ED%95%91%20%EC%8A%A4%ED%85%8C%EC%9D%B4%ED%81%AC%20%EB%B0%80%ED%82%A4%ED%8A%B8,,,요리별 밀키트 · 검색해서 고르기
+308,dish,tteokguk,떡국,https://www.coupang.com/np/search?q=%EB%96%A1%EA%B5%AD%20%EB%B0%80%ED%82%A4%ED%8A%B8,,,요리별 밀키트 · 검색해서 고르기
+309,dish,mandu-guk,만둣국,https://www.coupang.com/vp/products/7718853759,"베지가든 비건 만둣국 밀키트 (냉동), 420g, 2개",,요리별 밀키트 · 같은 요리: 비건 제품 · 판매 중인지 확인
+310,dish,kalguksu,칼국수,https://www.coupang.com/np/search?q=%EC%B9%BC%EA%B5%AD%EC%88%98%20%EB%B0%80%ED%82%A4%ED%8A%B8,,,요리별 밀키트 · 검색해서 고르기
+311,dish,janchi-guksu,잔치국수,https://www.coupang.com/np/search?q=%EC%9E%94%EC%B9%98%EA%B5%AD%EC%88%98%20%EB%B0%80%ED%82%A4%ED%8A%B8,,,요리별 밀키트 · 검색해서 고르기
+312,dish,yaki-udon,볶음우동,https://www.coupang.com/vp/products/111268984,"풀무원 생가득 갈릭 데리야끼 볶음 우동 2인분, 445g, 1개",,요리별 밀키트 · 같은 요리 · 판매 중인지 확인
+313,dish,curry-rice,카레라이스,https://www.coupang.com/np/search?q=%EC%B9%B4%EB%A0%88%20%EB%B0%80%ED%82%A4%ED%8A%B8,,,요리별 밀키트 · 검색해서 고르기
+314,dish,tuna-jumeokbap,참치마요 주먹밥,https://www.coupang.com/vp/products/6699315258,"곰곰 주먹밥 베이컨 참치마요 (냉동), 100g, 12개입",,요리별 밀키트 · 같은 요리: 베이컨 포함 · 판매 중인지 확인
+315,dish,doenjang-jjigae,된장찌개,https://www.coupang.com/np/search?q=%EB%90%9C%EC%9E%A5%EC%B0%8C%EA%B0%9C%20%EB%B0%80%ED%82%A4%ED%8A%B8,하남돼지집 차돌 된장술밥 250g,https://link.coupang.com/a/jxVdUJgk3g,요리별 밀키트 · 비슷: 된장술밥
+316,dish,so-bulgogi,소불고기,https://www.coupang.com/vp/products/7706675980,꾸브닝 호주 청정우 양념 소불고기,,요리별 밀키트 · 같은 요리 · 판매 중인지 확인
+317,dish,ganjang-jjimdak,간장찜닭,https://www.coupang.com/vp/products/7854026883,달도리찜닭 밀키트,,요리별 밀키트 · 비슷: 확신 낮음: 제목에 간장맛 표시 없음 · 판매 중인지 확인
+318,dish,shabu-shabu,소고기 샤브샤브,https://www.coupang.com/vp/products/156649366,"프레시지 소고기 샤브샤브 밀키트 2인분, 760g, 1개",,요리별 밀키트 · 같은 요리 · 판매 중인지 확인
+319,dish,gyudon,규동,https://www.coupang.com/np/search?q=%EA%B7%9C%EB%8F%99%20%EB%B0%80%ED%82%A4%ED%8A%B8,,,요리별 밀키트 · 검색해서 고르기
+320,dish,gyeran-mari,계란말이,https://www.coupang.com/vp/products/7788600430,"[다인] 초밥용 냉동 계란말이 홀 500g 다시마끼 초계란 달걀, 500g, 1개",,요리별 밀키트 · 같은 요리: 초밥용 일본식(단맛 가능) · 판매 중인지 확인
+321,dish,haemul-pajeon,해물파전,https://www.coupang.com/vp/products/2195510035,"세미원 해물파전 (냉동), 900g, 1개",,요리별 밀키트 · 같은 요리 · 판매 중인지 확인
+322,dish,cheese-fondue,치즈 퐁듀,https://www.coupang.com/np/search?q=%EC%B9%98%EC%A6%88%20%ED%90%81%EB%93%80%20%EB%B0%80%ED%82%A4%ED%8A%B8,,,요리별 밀키트 · 검색해서 고르기
+323,dish,vin-chaud,뱅쇼,https://www.coupang.com/np/search?q=%EB%B1%85%EC%87%BC%20%ED%82%A4%ED%8A%B8,,,요리별 밀키트 · 검색해서 고르기
+324,dish,gunbam,군밤,https://www.coupang.com/np/search?q=%EA%B5%B0%EB%B0%A4%20%EA%B0%84%EC%8B%9D,,,요리별 밀키트 · 검색해서 고르기
+325,dish,french-toast,프렌치토스트,https://www.coupang.com/vp/products/9044345723,노브랜드 프렌치 토스트 150g 냉동빵 디저트 간식,,요리별 밀키트 · 같은 요리 · 판매 중인지 확인
+326,dish,pancake,팬케이크,https://www.coupang.com/vp/products/5416715587,헝그리잭 버터밀크 팬케이크 & 와플 믹스,,요리별 밀키트 · 비슷: 확신 낮음: 반죽 믹스(데우기만 하는 제품 아님) · 판매 중인지 확인
+327,dish,nurungji,누룽지탕,https://www.coupang.com/np/search?q=%EB%88%84%EB%A3%BD%EC%A7%80%ED%83%95%20%EB%B0%80%ED%82%A4%ED%8A%B8,,,요리별 밀키트 · 검색해서 고르기
+328,dish,shakshouka,에그인헬(샥슈카),https://www.coupang.com/np/search?q=%EC%97%90%EA%B7%B8%EC%9D%B8%ED%97%AC%20%EB%B0%80%ED%82%A4%ED%8A%B8,,,요리별 밀키트 · 검색해서 고르기
+329,dish,grilled-cheese,그릴드 치즈 샌드위치,https://www.coupang.com/np/search?q=%EC%B9%98%EC%A6%88%20%EC%83%8C%EB%93%9C%EC%9C%84%EC%B9%98%20%EB%83%89%EB%8F%99,,,요리별 밀키트 · 검색해서 고르기
+330,dish,gamja-sujebi,감자수제비,https://www.coupang.com/np/search?q=%EA%B0%90%EC%9E%90%EC%88%98%EC%A0%9C%EB%B9%84%20%EB%B0%80%ED%82%A4%ED%8A%B8,,,요리별 밀키트 · 검색해서 고르기
+331,dish,meringue-roll,머랭롤,https://www.coupang.com/np/search?q=%EB%A8%B8%EB%9E%AD%EB%A1%A4%20%EC%BC%80%EC%9D%B4%ED%81%AC,,,요리별 밀키트 · 검색해서 고르기
+332,dish,fruit-mochi,과일 찹쌀떡,https://www.coupang.com/vp/products/9783629070,깽모찌 수제 생과일 찹쌀떡 통귤모찌 2P세트 푸드킹도르리,,요리별 밀키트 · 같은 요리 · 판매 중인지 확인
+333,dish,dubai-cookie,두바이 쫀득쿠키,https://www.coupang.com/vp/products/9386258135,두존쿠 프리미엄 두바이 쫀득쿠키 쫀득볼 50g 4개+맛보기1개,,요리별 밀키트 · 같은 요리 · 판매 중인지 확인
+334,dish,yogurt-cheesecake,요거트 치즈케이크,https://www.coupang.com/np/search?q=%EC%B9%98%EC%A6%88%EC%BC%80%EC%9D%B4%ED%81%AC%20%EB%83%89%EB%8F%99,,,요리별 밀키트 · 검색해서 고르기
+335,dish,marshmallow-strawberry,마시멜로 딸기,https://www.coupang.com/np/search?q=%EB%94%B8%EA%B8%B0%20%EB%94%94%EC%A0%80%ED%8A%B8%20%EB%83%89%EB%8F%99,,,요리별 밀키트 · 검색해서 고르기

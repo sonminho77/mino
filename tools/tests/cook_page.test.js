@@ -108,5 +108,11 @@ const BASE = process.argv[2] || 'http://localhost:8766';
   await t('창을 못 띄우는 브라우저에서는 만드는 법을 그 자리에서 편다', { init: () => { delete HTMLDialogElement.prototype.showModal; } }, async p => {
     await go(p, '#c-cook'); await p.click('.cdcard[href="#cook-gambas"]'); assert(await p.isVisible('#cook-gambas .cdsteps'));
   });
+  await t('밀키트 링크는 파트너스 링크가 있는 요리의 빼기 옆에만 있고, 광고 표시가 따라온다', { init: () => localStorage.setItem('campnol.cook.v1', '{"gear":["burner"],"slots":[{"d":1,"m":"dinner","id":"budae-jjigae"},{"d":2,"m":"morning","id":"nurungji"}]}') }, async p => {
+    await go(p, '#c-cook'); const r = await p.$$eval('.cplmeal', a => a.map(e => { const k = e.querySelector('.cplkit'); return k && [k.previousElementSibling.textContent, k.href, k.rel, k.target]; }));
+    assert.equal(r[0][0], '빼기'); assert(/^https:\/\/link\.coupang\.com\/a\//.test(r[0][1]) && /sponsored/.test(r[0][2]) && r[0][3] === '_blank'); assert.equal(r[1], null); assert(await p.isVisible('.cplmeals .cplad'));
+    await p.click('[data-del="0"]'); assert.equal(await p.$$eval('.cplmeals .cplad', a => a.length), 0);
+    await p.click('.cdcard[href="#cook-budae-jjigae"]'); assert(await p.isVisible('#cookBox .cdkit a')); assert(/광고/.test(await p.textContent('#cookBox .cdkit')));
+  });
   await b.close(); process.exit(bad ? 1 : 0);
 })();
