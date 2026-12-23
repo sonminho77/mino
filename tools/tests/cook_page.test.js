@@ -1,0 +1,112 @@
+/* 실행: 저장소 폴더를 http 로 연 뒤  node tools/tests/cook_page.test.js http://localhost:8766  (Playwright 필요) */
+const { chromium } = require('playwright'); const assert = require('assert'); const C = require('../../assets/cook/plan.js');
+const BASE = process.argv[2] || 'http://localhost:8766';
+(async () => {
+  const b = await chromium.launch(); let bad = 0;
+  const t = async (n, opt, f) => {
+    const c = await b.newContext(Object.assign({ viewport: { width: 1280, height: 900 } }, opt)); const p = await c.newPage(); const er = [];
+    p.on('pageerror', e => er.push(e.message)); p.on('response', r => { if (r.status() >= 400 && /cook/.test(r.url())) er.push(r.status() + ' ' + r.url()); });
+    await p.route('**/rpc/record_visit', r => r.abort()); if (opt.init) await p.addInitScript(opt.init);
+    try { await f(p, c); assert.deepEqual(er, []); console.log('ok  ' + n); } catch (e) { bad++; console.log('NG  ' + n + '\n    ' + String(e.message).slice(0, 500)); }
+    await c.close();
+  };
+  const go = async (p, h) => { await p.goto(BASE + '/index.html' + h, { waitUntil: 'load' }); await p.waitForSelector('#cookMeals .cplday, #cookMeals .cplno', { state: 'attached' }); await p.waitForTimeout(300); };
+  const count = p => p.evaluate(() => [...document.querySelectorAll('.cdish')].filter(e => e.offsetParent).length);
+  const slots = p => p.$$eval('.cplmeal', a => a.map(e => (e.querySelector('.cpln') || {}).textContent || null));
+
+  await t('일정·장비·인원 조합에서 오류와 중복이 없다', {}, async p => {
+    await go(p, '#c-cook');
+    const r = await p.evaluate(() => {
+      const box = document.getElementById('cookPlan'), q = s => box.querySelector(s), out = [];
+      const rs = Object.fromEntries([...document.querySelectorAll('.cdish')].map(l => { const r = JSON.parse(l.dataset.r); return [r.name, r]; }));
+      for (const trip of [1, 2, 3]) for (let g = 0; g < 8; g++) for (const kid of [0, 1]) for (let n = 1; n <= 6; n++) {
+        while (+q('[data-people]').textContent[0] < n) q('[data-step="1"]').click(); while (+q('[data-people]').textContent[0] > n) q('[data-step="-1"]').click();
+        q(`[data-trip="${trip}"]`).click(); ['burner', 'griddle', 'brazier'].forEach((k, i) => { if ((q(`[data-gear="${k}"]`).getAttribute('aria-pressed') === 'true') !== !!(g >> i & 1)) q(`[data-gear="${k}"]`).click(); });
+        if ((q('[data-kid]').getAttribute('aria-pressed') === 'true') !== !!kid) q('[data-kid]').click(); q('[data-go]').click();
+        const names = [...box.querySelectorAll('.cpln')].map(e => e.textContent), gear = ['burner', 'griddle', 'brazier'].filter((k, i) => g >> i & 1);
+        if (new Set(names).size !== names.length) out.push('중복 ' + names);
+        names.forEach(x => { const r = rs[x]; if (!r.gear.some(k => k === 'none' || gear.includes(k))) out.push('장비 ' + x + gear); if (kid && r.nokid) out.push('아이 ' + x); if (r.noauto) out.push('자동제외 ' + x); });
+        const tx = document.getElementById('cookShop').textContent; if (/NaN|undefined|null/.test(tx)) out.push('글자 ' + tx.slice(0, 80));
+        if (box.querySelectorAll('.cplmeal').length !== [0, 2, 3, 7][trip]) out.push('끼니 수');
+      } return out.slice(0, 5);
+    }); assert.deepEqual(r, []);
+  });
+  await t('인원을 바꾸면 메뉴는 그대로, 양만 바뀐다. 다른 메뉴·빼기·더하기', {}, async p => {
+    await go(p, '#c-cook'); const a = await slots(p), s1 = await p.textContent('#cookShop');
+    await p.click('[data-step="1"]'); await p.click('[data-step="1"]'); assert.deepEqual(await slots(p), a); assert.notEqual(await p.textContent('#cookShop'), s1);
+    await p.click('[data-next="0"]'); const c = await slots(p); assert.notEqual(c[0], a[0]); assert.deepEqual(c.slice(1), a.slice(1));
+    await p.click('[data-del="1"]'); assert.equal((await slots(p)).length, 2);
+    await p.click('.cpladd summary'); await p.selectOption('.cpladd select >> nth=1', 'dessert'); await p.click('[data-add]'); assert.equal((await slots(p)).length, 3);
+  });
+  await t('복사: 체크한 것은 빠지고 링크가 없다', { permissions: ['clipboard-read', 'clipboard-write'] }, async p => {
+    await go(p, '#c-cook'); const n = await p.getAttribute('#cookShop input', 'data-have'); await p.click('#cookShop label >> nth=0'); await p.click('[data-copy]'); await p.waitForTimeout(100);
+    const x = await p.evaluate(() => navigator.clipboard.readText()); assert(x.startsWith('[캠핑 장보기] 1박2일 · 2명\n첫째 날 저녁: ')); assert(!x.includes('- ' + n + ' ')); assert(!/http|쿠팡/.test(x)); assert(x.endsWith('캠핑놀이터 campnol.com'));
+    assert.equal(await p.textContent('[data-copy]'), '복사했어요'); console.log(x.split('\n').map(l => '      ' + l).join('\n'));
+  });
+  await t('복사가 막히면 글을 골라 보여 준다', { init: () => { Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('no')) } }); document.execCommand = () => false; } }, async p => {
+    await go(p, '#c-cook'); await p.click('[data-copy]'); await p.waitForTimeout(100); assert((await p.inputValue('.cpltext')).startsWith('[캠핑 장보기]')); assert(await p.isVisible('.cpltext'));
+    assert(await p.evaluate(() => { const a = document.querySelector('.cpltext'); return a.selectionEnd - a.selectionStart === a.value.length; }));
+  });
+  await t('쿠팡 링크가 있는 재료에만 버튼이 있고, 있을 때만 광고 문구가 있다', { init: () => localStorage.setItem('campnol.cook.v1', '{"gear":["brazier"],"slots":[{"d":1,"m":"dinner","id":"tomahawk"}]}') }, async p => {
+    await go(p, '#c-cook'); assert.equal(await p.$$eval('#cookShop li a', a => a.length && a.every(x => /^https:\/\/link\.coupang\.com\//.test(x.href) && /sponsored/.test(x.rel))), true); assert(await p.isVisible('.cplad'));
+    await p.click('[data-del="0"]'); assert.equal(await p.$$eval('#cookShop li a, .cplad', a => a.length), 0);
+  });
+  await t('다시 열어도 식단과 체크가 남는다', {}, async p => {
+    await go(p, '#c-cook'); await p.click('[data-step="1"]'); await p.click('#cookShop label >> nth=0'); const a = await slots(p); await go(p, '#c-cook'); await p.reload(); await p.waitForSelector('.cplmeal', { state: 'attached' });
+    assert.deepEqual(await slots(p), a); assert.equal(await p.textContent('[data-people]'), '3명'); assert.equal(await p.$$eval('#cookShop li.have', x => x.length), 1);
+  });
+  await t('저장이 막히거나 깨져도 동작한다', { init: () => { Storage.prototype.getItem = Storage.prototype.setItem = () => { throw new Error('막힘'); }; } }, async p => { await p.goto(BASE + '/index.html#c-cook'); await p.waitForSelector('.cplmeal', { state: 'attached' }); await p.click('.cpgo'); assert.equal((await slots(p)).length, 3); });
+  await t('저장값이 깨졌을 때', { init: () => localStorage.setItem('campnol.cook.v1', '{"people":99,"slots":[{"d":1,"m":"dinner","id":"없는요리"}],"gear":"x"}') }, async p => { await go(p, '#c-cook'); assert.equal((await slots(p)).length, 3); });
+  await t('거르기: 끼니·조건·재료, 0개면 지우기', {}, async p => {
+    await go(p, '#c-cook'); const all = await count(p); assert(all >= 90);
+    await p.click('.cdc[data-v="dessert"]'); const d = await count(p); assert(d > 3 && d < 20); assert.equal(await p.textContent('#cookCount'), `요리 ${d}가지`);
+    await p.click('.cdc[data-v="trend"]'); assert((await count(p)) >= 3); await p.click('.cdc[data-k="have"] >> nth=0'); assert.equal(await count(p), 0); await p.click('#cookEmpty button'); assert.equal(await count(p), all);
+    await p.click('.cdc[data-k="have"] >> nth=3'); await p.click('.cdc[data-k="have"] >> nth=0'); const top = await p.evaluate(() => { const g = [...document.querySelectorAll('.cdish')].filter(e => e.offsetParent).sort((a, b) => a.style.order - b.style.order)[0]; return JSON.parse(g.dataset.r).h; }); assert(top.includes(0) && top.includes(3));
+  });
+  await t('전체 검색과 함께: 없는 말이어도 식단은 남고, 지우기로 돌아온다', {}, async p => {
+    await go(p, '#c-cook'); await p.fill('#q', '삼겹살'); await p.waitForTimeout(400); const n = await count(p); assert(n > 3 && n < 30); assert.equal(await p.textContent('#cookCount'), `요리 ${n}가지`);
+    await p.fill('#q', '없는말없는말'); await p.waitForTimeout(400); assert.equal(await count(p), 0); assert(await p.isVisible('#cookPlan')); await p.click('#cookEmpty button'); await p.waitForTimeout(400); assert((await count(p)) >= 90);
+  });
+  await t('상세 창: 열기, 인원, 담기, 뒤로 가기', {}, async p => {
+    await go(p, '#c-cook'); await p.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; }); await p.click('.cdcard[href="#cook-budae-jjigae"]'); assert(await p.isVisible('#cookBox')); assert.equal(await p.evaluate(() => location.hash), '#cook-budae-jjigae');
+    const y = await p.evaluate(() => scrollY); await p.click('[data-s="1"]'); assert.equal(await p.textContent('[data-serv]'), '3명'); await p.goBack(); await p.waitForTimeout(200); assert(!(await p.isVisible('#cookBox'))); assert.equal(await p.evaluate(() => scrollY), y);
+    await p.click('.cdcard[href="#cook-budae-jjigae"]'); await p.click('[data-put]'); await p.waitForTimeout(900); assert(!(await p.isVisible('#cookBox'))); assert((await slots(p)).includes('부대찌개')); assert.equal((await slots(p)).length, 3); assert.equal(await p.evaluate(() => location.hash), '#c-cook');
+    await p.click('.cdcard[href="#cook-gambas"]'); await p.keyboard.press('Escape'); await p.waitForTimeout(200); assert(!(await p.isVisible('#cookBox'))); assert(!(await p.evaluate(() => document.documentElement.classList.contains('cdlock'))));
+  });
+  await t('요리 주소로 바로 들어오면 열리고, 뒤로 가면 목록이 보인다', {}, async p => {
+    await go(p, '#cook-vongole'); assert(await p.isVisible('#cookBox')); assert.equal(await p.textContent('#cookBoxT'), '봉골레 파스타'); await p.goBack(); await p.waitForTimeout(300); assert(!(await p.isVisible('#cookBox'))); assert(await p.isVisible('#cookPlan'));
+    assert((await p.url()).startsWith(BASE)); await p.click('.tabs a[href="#c-camp"]'); await p.waitForTimeout(200); assert(!(await p.isVisible('#cookPlan')));
+  });
+  await t('옛 주소와 다른 메뉴가 그대로 열린다', {}, async p => {
+    for (const [h, s] of [['#cook-all', '#cookGrid'], ['#cook-kits', '#cook-kits .kit'], ['#cook-tools', '#cook-tools'], ['#cook', '#cookPlan'], ['#c-news', '#cal'], ['#c-gear', '#c-gear'], ['#c-camp', '#c-camp'], ['#c-home', '#today'], ['#c-trend', '#crew']]) { await p.goto('about:blank'); await p.goto(BASE + '/index.html' + h); await p.waitForTimeout(500); assert(await p.isVisible(s), h); }
+  });
+  await t('모든 사진이 열리고 휴대폰에서 옆으로 넘치지 않는다', { viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true }, async p => {
+    await go(p, '#c-cook'); const r = await p.evaluate(async () => { const a = [...document.querySelectorAll('.cdpic img')]; a.forEach(i => { i.loading = 'eager'; }); await Promise.all(a.map(i => i.decode().catch(() => 0))); return [a.length, a.filter(i => !i.naturalWidth).map(i => i.src), document.documentElement.scrollWidth, innerWidth]; });
+    assert(r[0] >= 90); assert.deepEqual(r[1], []); assert(r[2] <= r[3], r[2] + '>' + r[3]);
+  });
+  await t('검색을 초기화하거나 Esc 로 지워도 개수가 맞는다', {}, async p => {
+    await go(p, '#c-cook'); const all = await count(p), n = () => p.textContent('#cookCount');
+    await p.fill('#q', '삼겹살'); await p.waitForTimeout(400); assert.notEqual(await n(), `요리 ${all}가지`); await p.evaluate(() => document.querySelector('#resetAll').click()); await p.waitForTimeout(400); assert.equal(await count(p), all); assert.equal(await n(), `요리 ${all}가지`);
+    await p.fill('#q', '삼겹살'); await p.waitForTimeout(400); await p.press('#q', 'Escape'); await p.waitForTimeout(400); assert.equal(await n(), `요리 ${await count(p)}가지`);
+  });
+  await t('달리 부르는 이름으로도 찾는다', {}, async p => {
+    await go(p, '#c-cook'); for (const [w, id] of [['머랭롤케이크', 'meringue-roll'], ['딸기모찌', 'fruit-mochi'], ['두쫀쿠', 'dubai-cookie'], ['달걀', 'gyeran-ppang'], ['쭈꾸미', 'jukkumi-bokkeum']]) { await p.fill('#q', w); await p.waitForTimeout(400); assert(await p.isVisible('#cook-' + id), w); }
+  });
+  await t('담기를 두 번 눌러도 한 번만 담기고, 열네 끼가 넘으면 알린다', {}, async p => {
+    await go(p, '#c-cook'); await p.click('.cdcard[href="#cook-gambas"]'); await p.selectOption('#cookBox select', 'new'); await p.evaluate(() => { const b = document.querySelector('[data-put]'); b.click(); b.click(); }); await p.waitForTimeout(900); assert.equal((await slots(p)).length, 4);
+    await p.click('.cpladd summary'); for (let i = 4; i < 14; i++) { await p.evaluate(() => document.querySelector('[data-add]').click()); } assert.equal((await slots(p)).length, 14); assert(await p.isDisabled('[data-add]')); assert(/14개까지/.test(await p.textContent('.cpladd')));
+    await p.click('.cdcard[href="#cook-paella"]'); assert.equal(await p.$$eval('#cookBox option[value="new"]', a => a.length), 0);
+  });
+  await t('일정만 바꾸고 다시 열면 복사 제목은 짜 둔 식단 그대로다', { permissions: ['clipboard-read', 'clipboard-write'] }, async p => {
+    await go(p, '#c-cook'); await p.click('[data-trip="3"]'); await p.reload(); await p.waitForSelector('.cplmeal', { state: 'attached' }); assert(await p.evaluate(() => document.getElementById('cookPlan').classList.contains('stale')));
+    await p.click('[data-copy]'); await p.waitForTimeout(100); assert((await p.evaluate(() => navigator.clipboard.readText())).startsWith('[캠핑 장보기] 1박2일'));
+  });
+  await t('클립보드가 없으면 예전 방식으로 복사한다', { init: () => { Object.defineProperty(navigator, 'clipboard', { value: undefined }); document.execCommand = c => { window.__c = c + String(getSelection()).length; return true; }; } }, async p => {
+    await go(p, '#c-cook'); await p.click('[data-copy]'); await p.waitForTimeout(100); assert(/^copy/.test(await p.evaluate(() => window.__c))); assert.equal(await p.textContent('[data-copy]'), '복사했어요'); assert(!(await p.isVisible('.cpltext')));
+  });
+  await t('돔베라면은 콜라 수육을 먼저 만들라고 알린다', { init: () => localStorage.setItem('campnol.cook.v1', '{"gear":["burner"],"slots":[{"d":1,"m":"snack","id":"dombe-ramyeon"}]}') }, async p => { await go(p, '#c-cook'); assert(/콜라 수육 국물로/.test(await p.textContent('.cplpre'))); });
+  await t('창을 못 띄우는 브라우저에서는 만드는 법을 그 자리에서 편다', { init: () => { delete HTMLDialogElement.prototype.showModal; } }, async p => {
+    await go(p, '#c-cook'); await p.click('.cdcard[href="#cook-gambas"]'); assert(await p.isVisible('#cook-gambas .cdsteps'));
+  });
+  await b.close(); process.exit(bad ? 1 : 0);
+})();

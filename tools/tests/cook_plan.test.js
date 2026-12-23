@@ -1,0 +1,139 @@
+/* 실행: node tools/tests/cook_plan.test.js */
+const assert = require('assert');
+const C = require('../../assets/cook/plan.js');
+const t = (n, f) => { try { f(); console.log('ok  ' + n); } catch (e) { console.log('NG  ' + n + '\n    ' + e.message); process.exitCode = 1; } };
+const R = (id, base, ings, x) => Object.assign({ id, name: id, base, ings, meals: ['dinner'], gear: ['burner'], main: 'pork', img: 1 }, x);
+const one = (l, n) => l.find(i => i.n === n);
+const ing = (n, q, u, g, x) => Object.assign({ n, q, u, g: g || '채소·과일' }, x);
+
+t('인원 비례 뒤 g 은 50 단위로 올리고 1000 이상은 kg', () => {
+  const l = C.merge([{ r: R('a', 2, [ing('삼겹살', 600, 'g', '정육·해산')]), serv: 4 }]);
+  assert.equal(one(l, '삼겹살').text, '1.2kg');
+  assert.equal(one(C.merge([{ r: R('a', 2.5, [ing('통삼겹', 800, 'g')]), serv: 1 }]), '통삼겹').text, '350g');
+  assert.equal(one(C.merge([{ r: R('a', 2, [ing('고기', 200, 'g')]), serv: 2 }]), '고기').text, '200g');
+});
+t('요리별로 올리지 않고 합친 뒤에 올린다', () => {
+  const a = R('a', 2, [ing('양파', .5, '개')]), b = R('b', 2, [ing('양파', .5, '개')]);
+  assert.equal(one(C.merge([{ r: a, serv: 2 }, { r: b, serv: 2 }]), '양파').text, '1개');
+  assert.equal(one(C.merge([{ r: a, serv: 3 }]), '양파').text, '1개');
+});
+t('소수 오차로 하나 더 사지 않는다', () => {
+  const r = [1, 2, 3].map(i => ({ r: R('r' + i, 3, [ing('대파', 1, '대')]), serv: 1 }));
+  assert.equal(one(C.merge(r), '대파').text, '1대');
+});
+t('양이 범위면 장보기는 큰 쪽', () => {
+  assert.equal(one(C.merge([{ r: R('a', 2, [ing('소시지', 4, '개', '', { q2: 5 })]), serv: 2 }]), '소시지').text, '5개');
+});
+t('단위가 다르면 나란히, 작은술은 큰술로 바꿔 합친다', () => {
+  const l = C.merge([{ r: R('a', 2, [ing('양파', 1, '개'), ing('설탕', 1, '큰술')]), serv: 2 }, { r: R('b', 2, [ing('양파', 200, 'g'), ing('설탕', 3, '작은술')]), serv: 2 }]);
+  assert.equal(one(l, '양파').text, '1개 + 200g');
+  assert.equal(one(l, '설탕').text, '2큰술');
+  assert.equal(one(C.merge([{ r: R('c', 2, [ing('소금', 1, '작은술')]), serv: 2 }]), '소금').text, '1작은술');
+});
+t('양이 없는 재료는 적당히, 섞이면 숫자 + 조금', () => {
+  const a = R('a', 2, [ing('버터')]), b = R('b', 2, [ing('버터', 20, 'g')]);
+  assert.equal(one(C.merge([{ r: a, serv: 2 }]), '버터').text, '적당히');
+  assert.equal(one(C.merge([{ r: a, serv: 2 }, { r: b, serv: 2 }]), '버터').text, '50g + 조금');
+});
+t('물과 만들어 둔 국물은 장보기에서 빠진다', () => {
+  assert.equal(C.merge([{ r: R('a', 2, [ing('물', 500, 'ml', '', { nb: 1 })]), serv: 2 }]).length, 0);
+});
+t('선택 재료는 따로, 다른 요리에 꼭 필요하면 한 줄로 합친다', () => {
+  const a = R('a', 2, [ing('레몬', 1, '개', '', { opt: 1 })]), b = R('b', 2, [ing('레몬', 1, '개')]);
+  assert.equal(one(C.merge([{ r: a, serv: 2 }]), '레몬').opt, true);
+  const l = C.merge([{ r: a, serv: 2 }, { r: b, serv: 2 }]);
+  assert.equal(l.length, 1); assert.equal(l[0].opt, false); assert.equal(l[0].text, '2개');
+});
+t('묶음 순서', () => {
+  const l = C.merge([{ r: R('a', 2, [ing('쌈장', 1, '큰술', '양념·기타'), ing('두부', 1, '모', '가공·유제품·면'), ing('대파', 1, '대'), ing('닭', 1, '마리', '정육·해산')]), serv: 2 }]);
+  assert.deepEqual(l.map(x => x.n), ['닭', '대파', '두부', '쌈장']);
+});
+t('상세 표시는 분수', () => {
+  const f = (i, s, b) => C.amount(i, s, b);
+  assert.equal(f(ing('두부', .5, '모'), 2, 2), '1/2모');
+  assert.equal(f(ing('두부', .5, '모'), 3, 2), '3/4모');
+  assert.equal(f(ing('감자', 1, '개'), 3, 2), '1과 1/2개');
+  assert.equal(f(ing('소시지', 4, '개', '', { q2: 5 }), 2, 2), '4~5개');
+  assert.equal(f(ing('육수', 800, 'ml'), 4, 2), '1.6L');
+  assert.equal(f(ing('버터'), 4, 2), '적당히');
+  assert.equal(f(ing('고춧가루', 2, '큰술'), 1, 2), '1큰술');
+  assert.equal(f(ing('소금', 1, '작은술'), 1, 6), '1/4작은술');
+});
+
+const pool = [];
+['dinner', 'snack', 'morning', 'lunch'].forEach((m, i) => { for (let k = 0; k < 6; k++) pool.push(R(m + k, 2, [], { meals: [m], main: ['pork', 'beef', 'chicken', 'sea', 'etc', 'pork'][k], gear: [['burner'], ['griddle'], ['brazier'], ['burner', 'griddle'], ['burner'], ['none']][k] })); });
+const O = x => Object.assign({ people: 2, trip: 2, gear: ['burner'], kid: false, month: 12 }, x);
+t('일정별 끼니 수', () => {
+  assert.deepEqual(C.pick(pool, O({ trip: 1 }), 1).map(s => s.d + s.m), ['1lunch', '1snack']);
+  assert.deepEqual(C.pick(pool, O(), 1).map(s => s.d + s.m), ['1dinner', '1snack', '2morning']);
+  assert.deepEqual(C.pick(pool, O({ trip: 3 }), 1).map(s => s.d + s.m), ['1dinner', '1snack', '2morning', '2lunch', '2dinner', '2snack', '3morning']);
+});
+t('장비에 맞고, 겹치지 않고, 저녁 주재료가 다르다', () => {
+  for (let seed = 1; seed < 300; seed++) for (const gear of [['burner'], ['griddle'], ['brazier'], ['burner', 'brazier'], []]) {
+    const p = C.pick(pool, O({ trip: 3, gear }), seed), ids = p.map(s => s.id).filter(Boolean);
+    assert.equal(new Set(ids).size, ids.length);
+    ids.forEach(id => { const r = pool.find(x => x.id === id); assert(r.gear.some(g => g === 'none' || gear.includes(g)), id + ' ' + gear); });
+    const din = p.filter(s => s.m === 'dinner' && s.id).map(s => pool.find(x => x.id === s.id).main);
+    if (din.length === 2 && gear.length > 1) assert.notEqual(din[0], din[1]);
+  }
+});
+t('맞는 요리가 없으면 비운다', () => {
+  const p = C.pick([R('x', 2, [], { gear: ['brazier'] })], O(), 1);
+  assert.deepEqual(p.map(s => s.id), [null, null, null]);
+});
+t('아이·여름·자동 제외 표시를 지킨다', () => {
+  const q = [R('hot', 2, [], { nokid: 1 }), R('ok', 2, [])];
+  for (let i = 1; i < 40; i++) assert.equal(C.pick(q, O({ kid: true }), i)[0].id, 'ok');
+  const s = [R('mul', 2, [], { summer: 1 })];
+  assert.equal(C.pick(s, O({ month: 12 }), 1)[0].id, null); assert.equal(C.pick(s, O({ month: 7 }), 1)[0].id, 'mul');
+  assert.equal(C.pick([R('tako', 2, [], { noauto: 1 })], O(), 1)[0].id, null);
+});
+t('사진 있는 요리를 먼저 쓴다', () => {
+  const q = [R('np1', 2, [], { img: 0 }), R('np2', 2, [], { img: 0 }), R('ph', 2, [], { img: 1 })];
+  for (let i = 1; i < 60; i++) assert.equal(C.pick(q, O(), i)[0].id, 'ph');
+});
+t('다른 메뉴는 한 바퀴 돌아 제자리로 온다', () => {
+  let p = C.pick(pool, O({ gear: ['burner', 'griddle'] }), 3); const first = p[0].id, seen = [first];
+  for (let i = 0; i < 20; i++) { const id = C.next(pool, O({ gear: ['burner', 'griddle'] }), p, 0); if (id === first) break; seen.push(id); p[0].id = id; }
+  assert.equal(new Set(seen).size, seen.length); assert.equal(seen.length, 5);
+  assert.equal(C.next([R('solo', 2, [])], O(), [{ d: 1, m: 'dinner', id: 'solo' }], 0), 'solo');
+});
+t('복사 글: 집에 있는 것 제외, 선택 따로, 링크 없음', () => {
+  const rs = [R('솥뚜껑 삼겹살', 2, [ing('삼겹살', 600, 'g', '정육·해산'), ing('소금', null, null, '양념·기타'), ing('레몬', 1, '개', '', { opt: 1 })])];
+  const x = C.text(rs, O({ people: 4 }), [{ d: 1, m: 'dinner', id: '솥뚜껑 삼겹살' }, { d: 1, m: 'snack', id: null }], ['소금']);
+  assert.equal(x, '[캠핑 장보기] 1박2일 · 4명\n첫째 날 저녁: 솥뚜껑 삼겹살\n\n■ 정육·해산\n- 삼겹살 1.2kg\n\n■ 있으면 좋은 것\n- 레몬 2개\n\n캠핑놀이터 campnol.com');
+});
+t('저장값이 깨져도 처음 값으로 돌아온다', () => {
+  for (const bad of [null, 'x', '{}', '{"people":99,"trip":"z","gear":5,"slots":[{"d":9,"m":"q","id":"nope"}]}', '[1]', '{"slots":3}']) {
+    const s = C.restore(bad, pool); assert.equal(s.people >= 1 && s.people <= 6, true); assert([1, 2, 3].includes(s.trip)); assert(Array.isArray(s.gear)); assert(Array.isArray(s.have)); assert(s.slots === null || Array.isArray(s.slots));
+  }
+  const g = C.restore(JSON.stringify({ people: 4, trip: 3, gear: ['griddle'], kid: true, have: ['소금'], slots: [{ d: 1, m: 'dinner', id: 'dinner0' }] }), pool);
+  assert.equal(g.people, 4); assert.equal(g.slots[0].id, 'dinner0'); assert.deepEqual(g.have, ['소금']);
+});
+
+t('도구와 즉석밥은 나누지 않고 올린다', () => {
+  assert.equal(C.amount(ing('쇠꼬챙이', 2, '개', '', { w: 1 }), 2, 2.5), '2개');
+  assert.equal(C.amount(ing('나무판', 1, '장', '', { w: 1 }), 1, 2.5), '1장');
+  assert.equal(C.amount(ing('즉석밥', 2, '개', '', { w: 1 }), 3, 2), '3개');
+});
+t('숯·장작은 화로대로 할 때만 산다', () => {
+  const both = R('b', 2, [ing('감자', 1, '개'), ing('장작', null, null, '', { fuel: 1 })], { gear: ['burner', 'brazier'] });
+  const only = R('o', 2, [ing('숯')], { gear: ['brazier'] }), plan = id => [{ d: 1, m: 'dinner', id }];
+  const names = (r, gear) => C.basket([r], { people: 2, gear }, plan(r.id)).map(i => i.n);
+  assert.deepEqual(names(both, ['burner', 'brazier']), ['감자']); assert.deepEqual(names(both, ['burner']), ['감자']);
+  assert.deepEqual(names(both, ['brazier']), ['감자', '장작']); assert.deepEqual(names(only, ['burner']), ['숯']);
+});
+t('아이와 함께면 매운 선택 재료를 뺀다', () => {
+  const r = R('a', 2, [ing('면', 1, '봉'), ing('청양고추', null, null, '', { opt: 1, hot: 1 })]), pl = [{ d: 1, m: 'dinner', id: 'a' }];
+  assert.equal(C.basket([r], { people: 2, gear: [], kid: false }, pl).length, 2); assert.equal(C.basket([r], { people: 2, gear: [], kid: true }, pl).length, 1);
+  assert.equal(C.mild([r], { kid: true }, pl), true); assert.equal(C.mild([r], { kid: false }, pl), false);
+});
+t('먼저 만들 요리가 앞 끼니에 없으면 알린다', () => {
+  const rs = [R('suyuk', 2, []), R('ramen', 2, [], { need: 'suyuk' })], s = id => ({ d: 1, m: 'dinner', id });
+  assert.equal(C.first(rs, [s('ramen')], 0), 'suyuk'); assert.equal(C.first(rs, [s('suyuk'), s('ramen')], 1), ''); assert.equal(C.first(rs, [s('ramen'), s('suyuk')], 0), 'suyuk'); assert.equal(C.first(rs, [s(null)], 0), '');
+});
+t('짜 둔 식단의 일정을 기억한다', () => {
+  const rs = [R('a', 2, [])], sl = d => [{ d, m: 'dinner', id: 'a' }];
+  assert.equal(C.restore(JSON.stringify({ trip: 3, shown: 2, slots: sl(1) }), rs).shown, 2);
+  assert.equal(C.restore(JSON.stringify({ trip: 3, slots: sl(1) }), rs).shown, 1); assert.equal(C.restore(JSON.stringify({ trip: 2, slots: sl(3) }), rs).shown, 3);
+});

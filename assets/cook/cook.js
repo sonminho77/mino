@@ -1,0 +1,216 @@
+/* 요리 칸 화면: 식단 짜기, 장보기 복사, 요리 찾기, 상세 창. 계산은 plan.js(COOK) 가 한다. */
+(function () {
+  var C = window.COOK, grid = document.getElementById('cookGrid'), box = document.getElementById('cookPlan');
+  if (!C || !grid || !box) { return; }
+  var KEY = 'campnol.cook.v1', links = window.COOK_LINKS || {};
+  var $ = function (s, e) { return (e || document).querySelector(s); };
+  var all = function (s, e) { return Array.prototype.slice.call((e || document).querySelectorAll(s)); };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+  var LI = {}, RS = [], BY = {};
+  all('.cdish', grid).forEach(function (li, k) {
+    var r = JSON.parse(li.getAttribute('data-r'));
+    r.ings.forEach(function (i) { i.g = C.GROUPS[i.g]; if (i.q === undefined) { i.q = null; } });
+    /* 유행 표시는 확인한 지 60일이 지나면 저절로 뗀다 */
+    if (r.trend && Date.now() - Date.parse(r.trend) > 60 * 864e5) { r.c = r.c.filter(function (c) { return c !== 'trend'; }); var h = $('.cdhot', li); if (h) { h.remove(); } }
+    r.k = k; RS.push(r); BY[r.id] = r; LI[r.id] = li;
+  });
+
+  /* ── 상태: 이 브라우저에만 기억하고, 저장이 막혀도 그대로 동작한다 ── */
+  var raw = null; try { raw = localStorage.getItem(KEY); } catch (e) { }
+  var S = C.restore(raw, RS); S.month = new Date().getMonth() + 1;
+  var seed = Date.now() % 1e9;
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ people: S.people, trip: S.trip, gear: S.gear, kid: S.kid, have: S.have, slots: S.slots, shown: S.shown })); } catch (e) { } }
+  function make() { seed += 7919; S.slots = C.pick(RS, S, seed); S.shown = S.trip; }
+  if (!S.slots) { make(); }
+
+  var meals = $('#cookMeals'), shop = $('#cookShop'), ORDER = ['morning', 'lunch', 'dinner', 'snack', 'dessert'];
+  function pic(r) {
+    var i = $('.cdpic img', LI[r.id]);
+    return i ? '<img src="' + esc(i.getAttribute('src')) + '" alt="" loading="lazy"' + (i.getAttribute('style') ? ' style="' + esc(i.getAttribute('style')) + '"' : '') + '>' : '<span class="cplnp" aria-hidden="true"></span>';
+  }
+  function drawSet() {
+    $('[data-people]', box).textContent = S.people + '명';
+    all('[data-step]', box).forEach(function (b) { b.disabled = b.dataset.step < 0 ? S.people <= 1 : S.people >= 6; });
+    all('[data-trip]', box).forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.trip === S.trip)); });
+    all('[data-gear]', box).forEach(function (b) { b.setAttribute('aria-pressed', String(S.gear.indexOf(b.dataset.gear) > -1)); });
+    $('[data-kid]', box).setAttribute('aria-pressed', String(S.kid));
+  }
+  function drawMeals() {
+    var h = '', day = 0;
+    S.slots.forEach(function (s, k) {
+      if (s.d !== day) { day = s.d; h += '<p class="cplday">' + C.DAYS[day] + '</p>'; }
+      var r = BY[s.id], pre = C.first(RS, S.slots, k);
+      h += '<div class="cplmeal' + (r ? '' : ' empty') + '">' + (r ? '<button type="button" class="cplpic" data-open="' + r.id + '" tabindex="-1" aria-hidden="true">' + pic(r) + '</button>' : '') +
+        '<div><p class="cpls">' + C.MEALS[s.m] + '</p>' +
+        (r ? '<p class="cpln">' + esc(r.name) + '</p><p class="cplm">' + esc(r.sub) + '</p>' + (pre ? '<p class="cplpre">' + esc(pre) + ' 국물로 끓여요. 먼저 만들어 두세요.</p>' : '') : '<p class="cplm">이 장비로 할 수 있는 요리가 더 없어요.</p>') +
+        '<p class="cplact">' + (r ? '<button type="button" data-next="' + k + '" aria-label="' + esc(r.name) + ' 대신 다른 메뉴">다른 메뉴</button><button type="button" data-open="' + r.id + '" aria-label="' + esc(r.name) + ' 만드는 법">만드는 법</button>' : '') +
+        '<button type="button" data-del="' + k + '" aria-label="' + C.DAYS[s.d] + ' ' + C.MEALS[s.m] + ' 빼기">빼기</button></p></div></div>';
+    });
+    if (!S.slots.length) { h = '<p class="cplno">고른 끼니가 없어요. ‘식단 짜기’를 누르거나 끼니를 더해 보세요.</p>'; }
+    var last = Math.max(S.shown, S.slots.length ? S.slots[S.slots.length - 1].d : 1), d = '';
+    for (var i = 1; i <= last; i++) { d += '<option value="' + i + '"' + '>' + C.DAYS[i] + '</option>'; }
+    h += '<details class="cpladd"><summary>끼니 더하기</summary><div><select aria-label="날">' + d + '</select><select aria-label="끼니">' +
+      ORDER.map(function (m) { return '<option value="' + m + '">' + C.MEALS[m] + '</option>'; }).join('') + '</select><button type="button" data-add' + (S.slots.length >= C.MAX ? ' disabled' : '') + '>더하기</button></div>' + (S.slots.length >= C.MAX ? '<p class="cplhint">끼니는 ' + C.MAX + '개까지 담을 수 있어요.</p>' : '') + '</details>';
+    meals.innerHTML = h;
+  }
+  function drawShop() {
+    var list = C.basket(RS, S, S.slots), ad = false, h;
+    h = '<div class="cplsh"><h3>장보기 · ' + S.people + '명</h3><button type="button" class="cplcopy" data-copy' + (list.length ? '' : ' disabled') + '>재료 복사</button></div>' +
+      '<p class="cplhint">집에 있는 것은 눌러서 빼세요. 복사할 때도 빠집니다.' + (C.mild(RS, S, S.slots) ? ' 매운 선택 재료는 목록에서 뺐어요.' : '') + '</p>';
+    function rows(t, a) {
+      if (!a.length) { return; }
+      h += '<p class="cplcat">' + t + '</p><ul>' + a.map(function (i) {
+        var on = S.have.indexOf(i.n) > -1, u = links[i.n];
+        if (u) { ad = true; }
+        return '<li' + (on ? ' class="have"' : '') + '><label><input type="checkbox" data-have="' + esc(i.n) + '"' + (on ? ' checked' : '') + '><span>' + esc(i.n) + '</span><b>' + esc(i.text) + '</b></label>' +
+          (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer sponsored" aria-label="' + esc(i.n) + ' 쿠팡에서 보기">쿠팡</a>' : '') + '</li>';
+      }).join('') + '</ul>';
+    }
+    C.GROUPS.forEach(function (g) { rows(g, list.filter(function (i) { return i.g === g && !i.opt; })); });
+    rows('있으면 좋은 것', list.filter(function (i) { return i.opt; }));
+    if (!list.length) { h += '<p class="cplno">식단에 요리를 담으면 장볼 것이 여기에 모입니다.</p>'; }
+    if (ad) { h += '<p class="cplad"><b>광고</b> · 쿠팡 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>'; }
+    h += '<textarea class="cpltext" readonly hidden aria-label="장보기 목록 글"></textarea><p class="cplsay" role="status"></p>';
+    shop.innerHTML = h;
+  }
+  function draw() { drawSet(); drawMeals(); drawShop(); save(); }
+
+  function toggle(a, v) { var k = a.indexOf(v); if (k < 0) { a.push(v); } else { a.splice(k, 1); } }
+  function sorted() { S.slots.sort(function (a, b) { return a.d - b.d || ORDER.indexOf(a.m) - ORDER.indexOf(b.m); }); }
+  box.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) { return; }
+    var d = b.dataset;
+    if (d.step) { S.people = Math.min(6, Math.max(1, S.people + (+d.step))); drawSet(); drawShop(); save(); }
+    else if (d.trip) { S.trip = +d.trip; drawSet(); save(); hint(); }
+    else if (d.gear) { toggle(S.gear, d.gear); drawSet(); drawShop(); save(); hint(); }
+    else if (d.kid !== undefined) { S.kid = !S.kid; drawSet(); drawShop(); save(); hint(); }
+    else if (d.go !== undefined) {
+      /* 새로 짜면 양념 체크만 남긴다(지난 식단의 고기·채소까지 빠지지 않게) */
+      var keep = {}; RS.forEach(function (r) { r.ings.forEach(function (i) { if (i.g === C.GROUPS[3]) { keep[i.n] = 1; } }); });
+      S.have = S.have.filter(function (n) { return keep[n]; });
+      make(); box.classList.remove('stale'); draw();
+    }
+    else if (d.next) { var k = +d.next; S.slots[k].id = C.next(RS, S, S.slots, k); drawMeals(); drawShop(); save(); focus('[data-next="' + k + '"]'); }
+    else if (d.del) { S.slots.splice(+d.del, 1); drawMeals(); drawShop(); save(); focus('.cpladd summary'); }
+    else if (d.open) { open(d.open, true); }
+    else if (d.add !== undefined) {
+      var s = all('.cpladd select', box), n = { d: +s[0].value, m: s[1].value, id: null };
+      if (S.slots.length >= C.MAX) { return; }
+      S.slots.push(n); n.id = C.next(RS, S, S.slots, S.slots.length - 1) || null; sorted(); drawMeals(); drawShop(); save();
+    }
+    else if (d.copy !== undefined) { copy(b); }
+  });
+  function focus(q) { var x = $(q, meals); if (x) { x.focus({ preventScroll: true }); } }
+  function hint() { box.classList.add('stale'); }
+  box.addEventListener('change', function (e) {
+    var n = e.target.getAttribute('data-have'); if (!n) { return; }
+    toggle(S.have, n); e.target.closest('li').classList.toggle('have', e.target.checked); save();
+  });
+  function copy(b) {
+    var t = C.text(RS, { people: S.people, trip: S.shown, gear: S.gear, kid: S.kid }, S.slots, S.have), say = $('.cplsay', shop);
+    function ok() { b.textContent = '복사했어요'; say.textContent = '장보기 목록을 복사했습니다.'; setTimeout(function () { b.textContent = '재료 복사'; say.textContent = ''; }, 1800); }
+    function no() {                      /* 앱 안 브라우저처럼 클립보드가 막힌 곳: 예전 방식으로 한 번 더 */
+      var a = $('.cpltext', shop), done = false; a.hidden = false; a.value = t; a.focus({ preventScroll: true }); a.select();
+      try { a.setSelectionRange(0, t.length); done = document.execCommand('copy'); } catch (e) { }
+      if (done) { a.hidden = true; b.focus({ preventScroll: true }); ok(); } else { say.textContent = '복사가 막혀 있어요. 아래 글을 길게 눌러 복사해 주세요.'; }
+    }
+    try { navigator.clipboard.writeText(t).then(ok, no); } catch (e) { no(); }
+  }
+  draw(); if (S.trip !== S.shown) { hint(); }
+
+  /* ── 요리 찾기: 끼니·조건은 모두, 있는 재료는 하나라도 맞으면 ── */
+  var F = { meal: 'all', cond: [], have: [] }, find = $('#cookFind'), count = $('#cookCount'), empty = $('#cookEmpty'), q = $('#q');
+  function apply() {
+    RS.forEach(function (r) {
+      var hit = F.have.filter(function (k) { return r.h.indexOf(+k) > -1; }).length;
+      var on = (F.meal === 'all' || r.meals.indexOf(F.meal) > -1) && F.cond.every(function (c) { return r.c.indexOf(c) > -1; }) && (!F.have.length || hit > 0);
+      LI[r.id].classList.toggle('off', !on);
+      LI[r.id].style.order = F.have.length ? (F.have.length - hit) * 1000 + r.k : '';
+    });
+    tally();
+  }
+  function tally() {
+    var n = RS.filter(function (r) { var c = LI[r.id].classList; return !c.contains('off') && !c.contains('is-hidden'); }).length;
+    count.textContent = '요리 ' + n + '가지'; empty.hidden = n > 0;
+  }
+  find.addEventListener('click', function (e) {
+    var b = e.target.closest('.cdc'); if (!b) { return; }
+    var k = b.dataset.k, v = b.dataset.v;
+    if (k === 'meal') { F.meal = v; } else { toggle(F[k], v); }
+    all('.cdc', find).forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.k === 'meal' ? F.meal === x.dataset.v : F[x.dataset.k].indexOf(x.dataset.v) > -1)); });
+    apply();
+  });
+  $('button', empty).addEventListener('click', function () {
+    F = { meal: 'all', cond: [], have: [] };
+    all('.cdc', find).forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.k === 'meal' && x.dataset.v === 'all')); });
+    if (q && q.value) { q.value = ''; q.dispatchEvent(new Event('input')); }
+    apply();
+  });
+  /* 위쪽 검색이 무엇으로 바뀌든(입력·지우기·초기화·Esc) 보이는 요리를 다시 센다 */
+  if (window.MutationObserver) { new MutationObserver(tally).observe(grid, { subtree: true, attributes: true, attributeFilter: ['class'] }); }
+  tally();
+
+  /* ── 상세 창: 요리마다 주소(#cook-이름)가 있고 뒤로 가기로 닫힌다 ── */
+  var dlg = document.getElementById('cookBox'), cur = null, serv = 2, pushed = false, top = 0;
+  function fill() {
+    var r = BY[cur];
+    all('.cdings li', dlg).forEach(function (li, k) { $('b', li).textContent = C.amount(r.ings[k], serv, r.base); });
+    $('[data-serv]', dlg).textContent = serv + '명';
+    all('[data-s]', dlg).forEach(function (b) { b.disabled = b.dataset.s < 0 ? serv <= 1 : serv >= 6; });
+  }
+  function open(id, push) {
+    var r = BY[id]; if (!r || !dlg.showModal) { return; }
+    if (!cur) { top = window.pageYOffset; }
+    cur = id; serv = S.people;
+    if (push) {
+      history.replaceState(null, '', '#c-cook'); history.pushState(null, '', '#cook-' + id); pushed = true;
+    }
+    var p = $('.cdpic img', LI[id]);
+    dlg.innerHTML = '<div class="cdin"><button type="button" class="cdx" data-x aria-label="닫기">×</button>' + (p ? '<div class="cdhero">' + p.outerHTML.replace(' loading="lazy"', '') + '</div>' : '') +
+      '<div class="cdpad"><h2 id="cookBoxT" tabindex="-1">' + esc(r.name) + '</h2>' + $('.cdbody', LI[id]).innerHTML + '</div></div>' +
+      '<div class="cdbar"><select aria-label="담을 끼니">' + S.slots.map(function (s, k) { return '<option value="' + k + '"' + (r.meals.indexOf(s.m) > -1 ? ' data-fit' : '') + '>' + C.DAYS[s.d] + ' ' + C.MEALS[s.m] + (BY[s.id] ? ' (' + esc(BY[s.id].name) + ' 대신)' : '') + '</option>'; }).join('') +
+      (S.slots.length < C.MAX ? '<option value="new">새 끼니로 더하기</option>' : '') + '</select><button type="button" data-put>식단에 담기</button></div>';
+    $('.cdings .cdh small', dlg).outerHTML = '<span class="cpstep" role="group" aria-label="인원"><button type="button" data-s="-1" aria-label="한 명 줄이기">−</button><b data-serv aria-live="polite"></b><button type="button" data-s="1" aria-label="한 명 늘리기">+</button></span>';
+    var fit = $('option[data-fit]', dlg); $('select', dlg).value = fit ? fit.value : S.slots.length < C.MAX ? 'new' : '0';
+    fill();
+    if (!dlg.open) { dlg.showModal(); }
+    document.documentElement.classList.add('cdlock');
+    $('.cdin', dlg).scrollTop = 0; $('#cookBoxT', dlg).focus({ preventScroll: true });
+  }
+  function shut() {
+    if (!dlg.open) { return; }
+    dlg.close(); document.documentElement.classList.remove('cdlock'); cur = null;
+    var y = top;                                    /* 보던 자리로 */
+    setTimeout(function () { if (location.hash === '#c-cook') { window.scrollTo({ top: y, behavior: 'instant' }); } }, 0);
+  }
+  function leave() {                       /* 닫기 단추·바깥·Esc: 넣어 둔 주소도 함께 되돌린다 */
+    var back = pushed; pushed = false; shut();
+    if (back) { history.back(); } else if (/^#cook-/.test(location.hash)) { history.replaceState(null, '', '#c-cook'); }
+  }
+  dlg.addEventListener('cancel', function (e) { e.preventDefault(); leave(); });
+  dlg.addEventListener('click', function (e) {
+    if (e.target === dlg || e.target.closest('[data-x]')) { leave(); return; }
+    var b = e.target.closest('button'); if (!b) { return; }
+    if (b.dataset.s) { serv = Math.min(6, Math.max(1, serv + (+b.dataset.s))); fill(); }
+    if (b.dataset.put !== undefined) {
+      b.disabled = true;                   /* 두 번 눌러도 한 번만 담는다 */
+      var v = $('select', dlg).value, r = BY[cur], k = S.slots.map(function (s) { return s.id; }).indexOf(r.id);
+      if (v === 'new') {
+        if (S.slots.length < C.MAX) { S.slots.push({ d: S.slots.length ? S.slots[S.slots.length - 1].d : 1, m: r.meals[0], id: r.id }); sorted(); }
+      } else { if (k > -1 && k !== +v) { S.slots[k].id = S.slots[+v].id; } S.slots[+v].id = r.id; }
+      drawMeals(); drawShop(); save(); b.textContent = '담았어요'; setTimeout(leave, 550);
+    }
+  });
+  grid.addEventListener('click', function (e) {
+    var a = e.target.closest('.cdcard'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) { return; }
+    e.preventDefault(); if (!dlg.showModal) { var c = $('.cdbody', a.parentNode); c.hidden = !c.hidden; return; }   /* 창을 못 띄우는 브라우저는 그 자리에서 편다 */
+    open(a.getAttribute('href').slice(6), true);
+  });
+  function route(first) {
+    var id = (/^#cook-([a-z0-9-]+)$/.exec(location.hash) || [])[1];
+    if (BY[id]) { if (cur !== id) { open(id, first); } } else { pushed = false; if (dlg.open) { shut(); } }
+  }
+  window.addEventListener('popstate', function () { pushed = false; route(false); if (cur) { pushed = false; } });
+  window.addEventListener('hashchange', function () { route(false); });
+  route(true);
+})();
