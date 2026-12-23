@@ -8,6 +8,7 @@
 <link rel="canonical" href="https://campnol.com/">
 <meta name="naver-site-verification" content="28d9595f1c73c9c93a4c63e20b2687122ae050b6">
 <meta name="theme-color" content="#233D30">
+<script>(function(m){document.documentElement.setAttribute('data-season',m<2||m>10?'winter':m<5?'spring':m<8?'summer':'autumn')})(new Date().getMonth())</script>
 <meta property="og:title" content="캠핑놀이터">
 <meta property="og:description" content="텐트 배치는 미리 3D로 해보고, 캠핑장 예약일과 장비 할인은 여기서 챙기세요.">
 <meta property="og:type" content="website">
@@ -1223,6 +1224,17 @@ html.simfs-open,body.simfs-open{overflow:hidden}
 /* ===== 메인 배너 (2026-12-17) ===== */
 .hero{background:#fff;background-image:none;color:var(--ink);padding:60px 0 44px}
 .hero::before,.hero::after{display:none}
+/* 계절 배너: 3·6·9·12월 1일에 바뀐다. 그림은 tools/build_season.js 가 만든다 */
+:root{--season-h:150px}
+html[data-season=spring]{--accent:#47704A;--sky1:#FDFBF8;--sky2:#EEF3EA;--scene:url(assets/season/spring.svg)}
+html[data-season=summer]{--accent:#1F6650;--sky1:#F8FCFB;--sky2:#DDEFEE;--scene:url(assets/season/summer.svg)}
+html[data-season=autumn]{--accent:#94431A;--sky1:#FFFCF7;--sky2:#F8EBD9;--scene:url(assets/season/autumn.svg)}
+html[data-season=winter]{--accent:#2B4A63;--sky1:#FAFBFD;--sky2:#DFE7EE;--scene:url(assets/season/winter.svg)}
+html[data-season] .hero{background:linear-gradient(var(--sky1),var(--sky2));padding:46px 0 var(--season-h)}
+html[data-season] .hero::before{display:block;inset:auto 0 0;height:var(--season-h);opacity:1;background:var(--scene) center bottom/cover no-repeat}
+html[data-season] body{background-image:none}
+html[data-season] .tabs a.is-active{background:var(--accent);border-color:var(--accent)}
+html[data-season] #progress{background:var(--accent)}
 .brandrow{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.7rem}
 .hero h1{display:flex;align-items:center;justify-content:center;gap:.55rem;margin:0;color:var(--ink);font-size:2.6rem;line-height:1.15;letter-spacing:-.04em}
 .hero h1 img{width:52px;height:52px;flex:none}
@@ -1231,8 +1243,8 @@ html.simfs-open,body.simfs-open{overflow:hidden}
 .heroinfo .kicker,.heroinfo .herovisit{display:inline;padding:0;border:0;background:none;color:inherit;font-size:inherit;font-weight:400;letter-spacing:0;text-transform:none;line-height:1.4}
 .heroinfo .herovisit b{color:inherit;font-weight:600}
 .heroinfo .herovisit:empty{display:none}
-@media (max-width:640px){.hero{padding:40px 0 30px}.hero h1{font-size:2rem;gap:.45rem}.hero h1 img{width:42px;height:42px}.hero .lead{font-size:.92rem}.heroinfo{font-size:.78rem}}
-@media print{.hero{background:#fff !important;color:#111}}
+@media (max-width:640px){:root{--season-h:118px}html[data-season] .hero{padding-top:34px}.hero{padding:40px 0 30px}.hero h1{font-size:2rem;gap:.45rem}.hero h1 img{width:42px;height:42px}.hero .lead{font-size:.92rem}.heroinfo{font-size:.78rem}}
+@media print{.hero{background:#fff !important;color:#111}html[data-season] .hero{padding:0}html[data-season] .hero::before{display:none}}
 footer .biz{margin-top:1.4rem;color:#BDBDBD;font-size:.76rem;line-height:1.8}
 footer .biz span{display:inline-block;margin-right:1rem}
 
