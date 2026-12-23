@@ -5,14 +5,34 @@
   if (typeof module === 'object' && module.exports) { module.exports = api; } else { root.COOK = api; }
 })(this, function () {
   var GROUPS = ['정육·해산', '채소·과일', '가공·유제품·면', '양념·기타'];
-  var MEALS = { dinner: '저녁', snack: '안주·간식', morning: '아침', lunch: '점심', dessert: '디저트' };
+  var MEALS = { morning: '아침', lunch: '점심', dinner: '저녁', snack: '안주', dessert: '간식' };
+  var ORDER = ['morning', 'lunch', 'dinner', 'snack', 'dessert'];
   var DAYS = ['', '첫째 날', '둘째 날', '셋째 날'];
   var TRIPS = { 1: '당일', 2: '1박2일', 3: '2박3일' };
-  var SLOTS = {
-    1: [[1, 'lunch'], [1, 'snack']],
-    2: [[1, 'dinner'], [1, 'snack'], [2, 'morning']],
-    3: [[1, 'dinner'], [1, 'snack'], [2, 'morning'], [2, 'lunch'], [2, 'dinner'], [2, 'snack'], [3, 'morning']]
-  };
+  /* 고르지 않았을 때의 끼니 */
+  var USUAL = { 1: ['lunch', 'snack'], 2: ['morning', 'dinner', 'snack'], 3: ['morning', 'lunch', 'dinner', 'snack'] };
+  /* 첫날은 점심부터, 마지막 날은 아침만, 가운데 날은 고른 끼니 모두. 당일은 모두 하루에 */
+  function slots(trip, meals) {
+    var out = [];
+    for (var d = 1; d <= trip; d++) {
+      ORDER.forEach(function (m) {
+        if (meals.indexOf(m) < 0) { return; }
+        if (trip > 1 && ((d === 1 && m === 'morning') || (d === +trip && m !== 'morning'))) { return; }
+        out.push([d, m]);
+      });
+    }
+    return out;
+  }
+  /* 하루 안에서 아침·점심·저녁 순으로 놓고, 안주와 간식은 넣은 순서 그대로 뒤에 둔다 */
+  function order(list) {
+    var out = [];
+    [1, 2, 3].forEach(function (d) {
+      var day = list.filter(function (s) { return s.d === d; });
+      ORDER.slice(0, 3).forEach(function (m) { day.forEach(function (s) { if (s.m === m) { out.push(s); } }); });
+      day.forEach(function (s) { if (ORDER.indexOf(s.m) > 2) { out.push(s); } });
+    });
+    return out;
+  }
   var GEAR = ['burner', 'griddle', 'brazier'];
   var EPS = 1e-6, MAX = 14;
 
@@ -86,7 +106,7 @@
   }
   function pick(rs, o, seed) {
     var rand = rng(seed || 1), used = {}, mains = {};
-    return SLOTS[o.trip].map(function (s) {
+    return slots(o.trip, o.meals || USUAL[o.trip]).map(function (s) {
       var best = null, low = 1e9;
       rs.forEach(function (r) {
         var x = rand() * 10;
@@ -142,11 +162,12 @@
     if (typeof v !== 'object') { v = {}; }
     var ids = {}; rs.forEach(function (r) { ids[r.id] = 1; });
     var slots = Array.isArray(v.slots) ? v.slots.filter(function (s) { return s && s.d >= 1 && s.d <= 3 && MEALS[s.m] && (s.id === null || ids[s.id]); }).slice(0, MAX) : null;
-    var last = (slots || []).reduce(function (m, s) { return Math.max(m, s.d); }, 1), trip = SLOTS[v.trip] ? +v.trip : 2;
+    var last = (slots || []).reduce(function (m, s) { return Math.max(m, s.d); }, 1), trip = TRIPS[v.trip] ? +v.trip : 2;
     return {
-      shown: SLOTS[v.shown] ? +v.shown : (last === 1 ? 1 : Math.max(trip, last)),   /* 지금 보이는 식단을 짤 때의 일정 */
+      shown: TRIPS[v.shown] ? +v.shown : (last === 1 ? 1 : Math.max(trip, last)),   /* 지금 보이는 식단을 짤 때의 일정 */
       people: v.people >= 1 && v.people <= 6 ? Math.round(v.people) : 2,
       trip: trip,
+      meals: Array.isArray(v.meals) ? ORDER.filter(function (m) { return v.meals.indexOf(m) > -1; }) : null,   /* null 이면 일정에 맞는 끼니 */
       gear: Array.isArray(v.gear) ? v.gear.filter(function (g) { return GEAR.indexOf(g) > -1; }) : ['burner'],
       kid: v.kid === true,
       have: Array.isArray(v.have) ? v.have.filter(function (x) { return typeof x === 'string'; }) : [],
@@ -154,5 +175,5 @@
     };
   }
 
-  return { GROUPS: GROUPS, MEALS: MEALS, DAYS: DAYS, TRIPS: TRIPS, amount: amount, merge: merge, fits: fits, pick: pick, next: next, basket: basket, fire: fire, first: first, mild: mild, MAX: MAX, text: text, restore: restore };
+  return { GROUPS: GROUPS, MEALS: MEALS, ORDER: ORDER, USUAL: USUAL, slots: slots, order: order, DAYS: DAYS, TRIPS: TRIPS, amount: amount, merge: merge, fits: fits, pick: pick, next: next, basket: basket, fire: fire, first: first, mild: mild, MAX: MAX, text: text, restore: restore };
 });

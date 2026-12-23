@@ -7,11 +7,12 @@
   var all = function (s, e) { return Array.prototype.slice.call((e || document).querySelectorAll(s)); };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
   var LI = {}, RS = [], BY = {};
+  function old(day) { return Date.now() - Date.parse(day) > 60 * 864e5; }
   all('.cdish', grid).forEach(function (li, k) {
     var r = JSON.parse(li.getAttribute('data-r'));
     r.ings.forEach(function (i) { i.g = C.GROUPS[i.g]; if (i.q === undefined) { i.q = null; } });
     /* 유행 표시는 확인한 지 60일이 지나면 저절로 뗀다 */
-    if (r.trend && Date.now() - Date.parse(r.trend) > 60 * 864e5) { r.c = r.c.filter(function (c) { return c !== 'trend'; }); var h = $('.cdhot', li); if (h) { h.remove(); } }
+    if (r.trend && old(r.trend)) { r.c = r.c.filter(function (c) { return c !== 'trend'; }); var h = $('.cdhot', li); if (h) { h.remove(); } }
     r.k = k; RS.push(r); BY[r.id] = r; LI[r.id] = li;
   });
 
@@ -19,11 +20,12 @@
   var raw = null; try { raw = localStorage.getItem(KEY); } catch (e) { }
   var S = C.restore(raw, RS); S.month = new Date().getMonth() + 1;
   var seed = Date.now() % 1e9;
-  function save() { try { localStorage.setItem(KEY, JSON.stringify({ people: S.people, trip: S.trip, gear: S.gear, kid: S.kid, have: S.have, slots: S.slots, shown: S.shown })); } catch (e) { } }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ people: S.people, trip: S.trip, gear: S.gear, kid: S.kid, have: S.have, slots: S.slots, shown: S.shown, meals: S.meals })); } catch (e) { } }
   function make() { seed += 7919; S.slots = C.pick(RS, S, seed); S.shown = S.trip; }
   if (!S.slots) { make(); }
 
-  var meals = $('#cookMeals'), shop = $('#cookShop'), ORDER = ['morning', 'lunch', 'dinner', 'snack', 'dessert'];
+  var meals = $('#cookMeals'), shop = $('#cookShop'), ORDER = C.ORDER;
+  function want() { return S.meals || C.USUAL[S.trip]; }
   var AD = '<p class="cplad"><b>광고</b> · 쿠팡 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>';
   function pic(r) {
     var i = $('.cdpic img', LI[r.id]);
@@ -33,6 +35,7 @@
     $('[data-people]', box).textContent = S.people + '명';
     all('[data-step]', box).forEach(function (b) { b.disabled = b.dataset.step < 0 ? S.people <= 1 : S.people >= 6; });
     all('[data-trip]', box).forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.trip === S.trip)); });
+    all('[data-meal]', box).forEach(function (b) { b.setAttribute('aria-pressed', String(want().indexOf(b.dataset.meal) > -1)); });
     all('[data-gear]', box).forEach(function (b) { b.setAttribute('aria-pressed', String(S.gear.indexOf(b.dataset.gear) > -1)); });
     $('[data-kid]', box).setAttribute('aria-pressed', String(S.kid));
   }
@@ -42,7 +45,7 @@
       if (s.d !== day) { day = s.d; h += '<p class="cplday">' + C.DAYS[day] + '</p>'; }
       var r = BY[s.id], pre = C.first(RS, S.slots, k);
       h += '<div class="cplmeal' + (r ? '' : ' empty') + '">' + (r ? '<button type="button" class="cplpic" data-open="' + r.id + '" tabindex="-1" aria-hidden="true">' + pic(r) + '</button>' : '') +
-        '<div><p class="cpls">' + C.MEALS[s.m] + '</p>' +
+        '<div><select class="cpls" data-slot="' + k + '" aria-label="' + C.DAYS[s.d] + ' ' + C.MEALS[s.m] + ' 끼니 바꾸기">' + ORDER.map(function (m) { return '<option value="' + m + '"' + (m === s.m ? ' selected' : '') + '>' + C.MEALS[m] + '</option>'; }).join('') + '</select>' +
         (r ? '<p class="cpln">' + esc(r.name) + '</p><p class="cplm">' + esc(r.sub) + '</p>' + (pre ? '<p class="cplpre">' + esc(pre) + ' 국물로 끓여요. 먼저 만들어 두세요.</p>' : '') : '<p class="cplm">이 장비로 할 수 있는 요리가 더 없어요.</p>') +
         '<p class="cplact">' + (r ? '<button type="button" data-next="' + k + '" aria-label="' + esc(r.name) + ' 대신 다른 메뉴">다른 메뉴</button><button type="button" data-open="' + r.id + '" aria-label="' + esc(r.name) + ' 만드는 법">만드는 법</button>' : '') +
         '<button type="button" data-del="' + k + '" aria-label="' + C.DAYS[s.d] + ' ' + C.MEALS[s.m] + ' 빼기">빼기</button>' +
@@ -80,12 +83,24 @@
   function draw() { drawSet(); drawMeals(); drawShop(); save(); }
 
   function toggle(a, v) { var k = a.indexOf(v); if (k < 0) { a.push(v); } else { a.splice(k, 1); } }
-  function sorted() { S.slots.sort(function (a, b) { return a.d - b.d || ORDER.indexOf(a.m) - ORDER.indexOf(b.m); }); }
+  function sorted() { S.slots = C.order(S.slots); }
+  /* 끼니를 켜면 그 끼니만 더하고, 끄면 그 끼니만 뺀다. 나머지 메뉴는 그대로 둔다 */
+  function meal(m) {
+    var on = want().slice(), k = on.indexOf(m); if (k < 0) { on.push(m); } else { on.splice(k, 1); }
+    S.meals = ORDER.filter(function (x) { return on.indexOf(x) > -1; });
+    if (k > -1) { S.slots = S.slots.filter(function (s) { return s.m !== m; }); return; }
+    C.slots(S.shown, [m]).forEach(function (t) {
+      if (S.slots.length >= C.MAX || S.slots.some(function (s) { return s.d === t[0] && s.m === m; })) { return; }
+      var n = { d: t[0], m: m, id: null }; S.slots.push(n); n.id = C.next(RS, S, S.slots, S.slots.length - 1) || null;
+    });
+    sorted();
+  }
   box.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) { return; }
     var d = b.dataset;
     if (d.step) { S.people = Math.min(6, Math.max(1, S.people + (+d.step))); drawSet(); drawShop(); save(); }
     else if (d.trip) { S.trip = +d.trip; drawSet(); save(); hint(); }
+    else if (d.meal) { meal(d.meal); drawSet(); drawMeals(); drawShop(); save(); }
     else if (d.gear) { toggle(S.gear, d.gear); drawSet(); drawShop(); save(); hint(); }
     else if (d.kid !== undefined) { S.kid = !S.kid; drawSet(); drawShop(); save(); hint(); }
     else if (d.go !== undefined) {
@@ -107,6 +122,12 @@
   function focus(q) { var x = $(q, meals); if (x) { x.focus({ preventScroll: true }); } }
   function hint() { box.classList.add('stale'); }
   box.addEventListener('change', function (e) {
+    var at = e.target.getAttribute('data-slot');
+    if (at !== null) {                       /* 끼니를 바꾸면 메뉴는 두고, 그 끼니에 안 맞을 때만 새로 고른다 */
+      var s = S.slots[+at]; s.m = e.target.value;
+      if (!BY[s.id] || BY[s.id].meals.indexOf(s.m) < 0) { s.id = null; s.id = C.next(RS, S, S.slots, +at) || null; }
+      sorted(); drawMeals(); drawShop(); save(); focus('[data-slot="' + S.slots.indexOf(s) + '"]'); return;
+    }
     var n = e.target.getAttribute('data-have'); if (!n) { return; }
     toggle(S.have, n); e.target.closest('li').classList.toggle('have', e.target.checked); save();
   });
@@ -205,6 +226,18 @@
       drawMeals(); drawShop(); save(); b.textContent = '담았어요'; setTimeout(leave, 550);
     }
   });
+  /* 요즘 뜨는 음식: 확인한 지 60일이 지난 것은 빼고, 처음에는 아홉 가지만 보인다 */
+  var hot = document.getElementById('cookHot'), more = document.getElementById('cookHotMore');
+  if (hot && more) {
+    all('li', hot).forEach(function (li) { if (old(li.getAttribute('data-t'))) { li.remove(); } });
+    all('li', hot).forEach(function (li, k) { li.classList.toggle('more', k > 8); });
+    more.hidden = hot.children.length < 10; if (!hot.children.length) { hot.parentNode.hidden = true; }
+    more.addEventListener('click', function () { hot.classList.add('all'); more.hidden = true; var a = $('.more a', hot); if (a) { a.focus({ preventScroll: true }); } });
+    hot.addEventListener('click', function (e) {
+      var a = e.target.closest('a'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button || !dlg.showModal) { return; }
+      e.preventDefault(); open(a.getAttribute('href').slice(6), true);
+    });
+  }
   grid.addEventListener('click', function (e) {
     var a = e.target.closest('.cdcard'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) { return; }
     e.preventDefault(); if (!dlg.showModal) { var c = $('.cdbody', a.parentNode); c.hidden = !c.hidden; return; }   /* 창을 못 띄우는 브라우저는 그 자리에서 편다 */

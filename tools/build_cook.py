@@ -15,7 +15,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = lambda *a: os.path.join(ROOT, *a)
 E = lambda s: html.escape(str(s), quote=True)
 GROUPS = ['정육·해산', '채소·과일', '가공·유제품·면', '양념·기타']
-MEALS = {'dinner': '저녁', 'snack': '안주·간식', 'morning': '아침·해장', 'lunch': '점심', 'dessert': '디저트'}
+MEALS = {'morning': '아침·해장', 'lunch': '점심', 'dinner': '저녁', 'snack': '안주', 'dessert': '간식·디저트'}
 KEYS = 'id name alt intro time min level meals gear main base tools flags rank trend ings steps pair video refs img warn need'.split()
 GEAR = {'burner': '버너', 'griddle': '그리들', 'brazier': '화로대', 'none': '불 없이'}
 LEVELS = ['매우 쉬움', '쉬움', '보통']
@@ -24,8 +24,8 @@ ALIAS = {'참나무 장작': '장작'}
 FLAGS = {'home', 'summer', 'noauto', 'fire', 'soup', 'raw', 'kid', 'nokid', 'winter'}
 HOT = re.compile(r'고추장|고춧가루|불닭|짬뽕|똠양|스리라차|청양고추|홍고추|페페론치노|칠리|김치|묵은지|쫄면|와사비|떡볶이 소스')
 ALCOHOL = re.compile(r'소주|와인|청주|맥주|브랜디|럼$')
-HAVE = [('삼겹살', r'(?<!우)삼겹|오겹'), ('소고기', r'소고기|차돌|우삼겹|불고기용|소갈비|티본|스테이크용'), ('닭고기', r'^닭|닭다리|삼계탕용'),
-        ('김치', r'김치|묵은지'), ('두부', r'두부'), ('라면', r'라면'), ('계란', r'계란'),
+HAVE = [('삼겹살', r'(?<!우)삼겹|오겹'), ('소고기', r'소고기|차돌|우삼겹|불고기용|소갈비|티본|스테이크용'), ('닭고기', r'^닭|닭다리|닭고기|삼계탕용'),
+        ('김치', r'김치|묵은지'), ('두부', r'두부'), ('라면', r'라면|짜파게티|불닭볶음|너구리|안성탕면'), ('계란', r'계란'),
         ('해산물', r'새우(?!젓)|오징어|낙지|주꾸미|전복|조개|바지락|홍합|꽃게|장어|고등어|연어|골뱅이|문어|어묵|꽁치')]
 FUEL = re.compile(r'^(참?숯|장작)$')
 SPECIAL = ['타코야끼 팬', '쇠꼬챙이', '꼬챙이', '나무판', '오븐']          # 카드에 미리 알릴 도구
@@ -65,7 +65,7 @@ def check(rs):
         for k in ('id', 'name', 'intro', 'time', 'min', 'level', 'meals', 'gear', 'main', 'base', 'tools', 'ings', 'steps', 'pair', 'flags'):
             if k not in r:
                 stop('%s 에 %s 가 없습니다' % (w, k))
-        if not re.fullmatch(r'[a-z0-9-]+', r['id']) or r['id'] in ('all', 'plan', 'kits', 'tools') or r['id'] in seen:
+        if not re.fullmatch(r'[a-z0-9-]+', r['id']) or r['id'] in ('all', 'plan', 'kits', 'tools', 'hot') or r['id'] in seen:
             stop('%s 의 주소용 이름이 잘못됐거나 겹칩니다: %s' % (w, r['id']))
         if r['name'] in names:
             stop('이름이 겹칩니다: ' + r['name'])
@@ -99,7 +99,7 @@ def check(rs):
             stop('%s 가 먼저 만들라는 요리가 없습니다: %s' % (w, r['need']))
         if r.get('trend') and not (re.fullmatch(r'20\d\d-\d\d-\d\d', r['trend'].get('asof', '')) and r['trend'].get('why') and r['trend'].get('u')):
             stop('%s 의 유행 표시에 확인한 날짜·이유·출처가 없습니다' % w)
-        if r.get('video') and r['video']['kind'] not in ('recipe', 'ref', 'mood'):
+        if r.get('video') and r['video']['kind'] not in ('recipe', 'ref', 'mood', 'shop'):
             stop('%s 의 영상 구분이 잘못됐습니다' % w)
         if r.get('img'):
             if not os.path.exists(P(r['img']['src'])):
@@ -180,12 +180,14 @@ def card(r, kit=None):
     v = r.get('video')
     if v and v['kind'] == 'recipe':
         src.append('조리법은 %s 영상 기준입니다.' % E(v['who']))
-    if r.get('refs'):
+    if len(r.get('refs', [])) == 1:
+        src.append('만드는 방법은 공개 레시피를 참고했습니다: <a href="%s" target="_blank" rel="noopener noreferrer">%s</a>' % (E(r['refs'][0]['u']), E(r['refs'][0]['t'])))
+    elif r.get('refs'):
         src.append('%s 공개 레시피를 대조해 적었습니다: %s' % ('빈 양은' if v and v['kind'] == 'recipe' else '재료와 양은', ', '.join('<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>' % (E(x['u']), E(x['t'])) for x in r['refs'])))
     if v and v['kind'] != 'recipe':
-        src.append(('영상은 분위기 참고용이고' if v['kind'] == 'mood' else '영상은 같은 음식을 만드는 다른 영상이라') + ' 재료와 순서가 다를 수 있어요.')
+        src.append({'mood': '영상은 분위기 참고용이고 재료와 순서가 다를 수 있어요.', 'shop': '영상은 파는 제품을 먹어 보는 후기입니다.'}.get(v['kind'], '영상은 같은 음식을 만드는 다른 영상이라 재료와 순서가 다를 수 있어요.'))
     if r.get('trend'):
-        src.append('유행 근거 <a href="%s" target="_blank" rel="noopener noreferrer">%s</a> · %s (%s 확인).' % (E(r['trend']['u']), E(r['trend']['t']), E(r['trend']['why']), E(r['trend']['asof'])))
+        src.append('유행 근거 <a href="%s" target="_blank" rel="noopener noreferrer">%s</a> · %s (%s 기준).' % (E(r['trend']['u']), E(r['trend']['t']), E(r['trend']['why']), E(r['trend']['asof'])))
     if r.get('img'):
         cr = r['img']
         src.append('사진 ' + ('<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>' % (E(cr['url']), E(cr['credit'])) if cr.get('url') else E(cr['credit'])))
@@ -193,7 +195,7 @@ def card(r, kit=None):
     if kit:
         b.append('<p class="cdvid cdkit"><a href="%s" target="_blank" rel="noopener noreferrer sponsored">쿠팡 밀키트 보기</a><small><b>광고</b> · 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</small></p>' % E(kit))
     if v:
-        b.append('<p class="cdvid"><a href="https://www.youtube.com/watch?v=%s" target="_blank" rel="noopener noreferrer">%s</a></p>' % (E(v['id']), {'recipe': '영상 보기', 'ref': '참고 영상 보기', 'mood': '분위기 영상 보기'}[v['kind']]))
+        b.append('<p class="cdvid"><a href="https://www.youtube.com/watch?v=%s" target="_blank" rel="noopener noreferrer">%s</a></p>' % (E(v['id']), {'recipe': '영상 보기', 'ref': '참고 영상 보기', 'mood': '분위기 영상 보기', 'shop': '제품 후기 영상 보기'}[v['kind']]))
     return ('<li class="item cdish" id="cook-%s" data-region="kr" data-tag="cook" data-text="%s" data-r="%s">'
             '<a class="cdcard" href="#cook-%s">%s<b class="cdname">%s</b><span class="cdmeta">%s</span></a><div class="cdbody" hidden>%s</div></li>') % (
         r['id'], E(text), E(json.dumps(d, ensure_ascii=False, separators=(',', ':'))), r['id'], pic, E(r['name']), E(d['sub']), ''.join(b))
@@ -247,27 +249,41 @@ def chips(kind, items, first=None):
     return ''.join('<button type="button" class="cdc" data-k="%s" data-v="%s" aria-pressed="%s">%s</button>' % (kind, k, 'true' if on else 'false', t) for k, t, on in a)
 
 
+def hotlist(rs):
+    """요즘 뜨는 음식: 유행 표시가 있는 요리만. 60일이 지난 것은 cook.js 가 화면에서 뺀다."""
+    li = ''.join('<li data-t="%s"%s><a href="#cook-%s">%s<span><b>%s</b><small>%s · %s</small></span></a></li>' % (
+        r['trend']['asof'], ' class="more"' if k >= 9 else '', r['id'],
+        '<img src="%s" alt="" width="72" height="54" loading="lazy" decoding="async">' % E(r['img']['src']) if r.get('img') else '<i aria-hidden="true"></i>',
+        E(r['name']), E(r['trend']['why']), E(r['trend']['t'])) for k, r in enumerate(rs))
+    return f'''<div class="subsec" id="cook-hot"><h2>요즘 뜨는 음식</h2>
+<p class="secdesc">숏폼 재생수와 검색량, 기사에서 유행이 확인된 것만 모았습니다. 누르면 캠핑장에서 만드는 법이 나옵니다.</p>
+<ul class="hotl" id="cookHot">{li}</ul>
+<button type="button" class="hotmore" id="cookHotMore"{'' if len(rs) > 9 else ' hidden'}>모두 보기</button></div>'''
+
+
 def block(rs):
     n = len(rs)
     rs = sorted(rs, key=lambda r: (0 if r.get('img') else 1, r.get('rank', 50)))
     cp = links({i['n'] for r in rs for i in r['ings']})
     kt = kits({r['id'] for r in rs})
-    return f'''<!--COOK--><nav class="subtabs" aria-label="캠핑 요리 안의 목록"><a href="#cook-plan">식단 짜기</a><a href="#cook-all">요리 찾기</a><a href="#cook-kits">밀키트</a><a href="#cook-tools">도구·안전</a></nav>
+    return f'''<!--COOK--><nav class="subtabs" aria-label="캠핑 요리 안의 목록"><a href="#cook-plan">식단 짜기</a><a href="#cook-hot">요즘 뜨는</a><a href="#cook-all">요리 찾기</a><a href="#cook-kits">밀키트</a><a href="#cook-tools">도구·안전</a></nav>
 <div class="subsec" id="cook-plan"><h2>이번 캠핑 뭐 해 먹지</h2>
 <p class="secdesc">인원과 장비를 고르면 끼니를 채우고 장볼 것을 모아 드립니다.</p>
 <div class="cpl" id="cookPlan">
 <div class="cplset">
 <div><p class="cpll" id="cplP">인원</p><div class="cpstep" role="group" aria-labelledby="cplP"><button type="button" data-step="-1" aria-label="한 명 줄이기">−</button><b data-people aria-live="polite">2명</b><button type="button" data-step="1" aria-label="한 명 늘리기">+</button></div></div>
 <div><p class="cpll" id="cplT">일정</p><div class="cpseg" role="group" aria-labelledby="cplT"><button type="button" data-trip="1" aria-pressed="false">당일</button><button type="button" data-trip="2" aria-pressed="true">1박2일</button><button type="button" data-trip="3" aria-pressed="false">2박3일</button></div></div>
+<div><p class="cpll" id="cplM">끼니</p><div class="cpseg" role="group" aria-labelledby="cplM"><button type="button" data-meal="morning" aria-pressed="true">아침</button><button type="button" data-meal="lunch" aria-pressed="false">점심</button><button type="button" data-meal="dinner" aria-pressed="true">저녁</button><button type="button" data-meal="snack" aria-pressed="true">안주</button><button type="button" data-meal="dessert" aria-pressed="false">간식</button></div></div>
 <div><p class="cpll" id="cplG">가진 장비</p><div class="cpseg" role="group" aria-labelledby="cplG"><button type="button" data-gear="burner" aria-pressed="true">버너(냄비·팬)</button><button type="button" data-gear="griddle" aria-pressed="false">그리들</button><button type="button" data-gear="brazier" aria-pressed="false">화로대</button></div></div>
 <div><p class="cpll" id="cplK">함께 가는 사람</p><div class="cpseg" role="group" aria-labelledby="cplK"><button type="button" data-kid aria-pressed="false">아이와 함께</button></div></div>
 <button type="button" class="cpgo" data-go>식단 짜기</button>
 </div>
 <div class="cplbody"><div class="cplmeals" id="cookMeals"></div><div class="cplshop" id="cookShop"></div></div>
 </div></div>
+{hotlist([r for r in rs if r.get('trend')])}
 <div class="subsec" id="cook-all"><h2>요리 찾기</h2>
 <div class="cdf" id="cookFind">
-<div class="cdfr" role="group" aria-label="끼니"><span>끼니</span>{chips('meal', [(k, MEALS[k]) for k in ('dinner', 'snack', 'morning', 'lunch', 'dessert')], ('all', '전체'))}</div>
+<div class="cdfr" role="group" aria-label="끼니"><span>끼니</span>{chips('meal', [(k, MEALS[k]) for k in MEALS], ('all', '전체'))}</div>
 <div class="cdfr" role="group" aria-label="조건"><span>조건</span>{chips('cond', COND)}</div>
 <div class="cdfr" role="group" aria-label="있는 재료"><span>있는 재료</span>{chips('have', [(k, t) for k, (t, _) in enumerate(HAVE)])}</div>
 </div>
@@ -292,7 +308,7 @@ def main():
     t, c = re.subn(r'<!--COOK-->.*?<!--/COOK-->', lambda m: block(rs), s, flags=re.S)
     if c != 1:
         stop('index.html 에서 요리 구간 표시를 찾지 못했습니다')
-    t, c = re.subn(r'(<a class="homenav" href="#c-cook"><b>캠핑 요리</b><span>)[^<]*', lambda m: m.group(1) + '1박2일 식단 짜기와 장보기 복사, 요리 %d가지, 밀키트' % len(rs), t)
+    t, c = re.subn(r'(<a class="homenav" href="#c-cook"><b>캠핑 요리</b><span>)[^<]*', lambda m: m.group(1) + '1박2일 식단 짜기와 장보기 복사, 요즘 뜨는 음식, 요리 %d가지' % len(rs), t)
     if c != 1:
         stop('홈의 요리 안내를 찾지 못했습니다')
     if '--check' in sys.argv:

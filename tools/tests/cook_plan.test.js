@@ -66,7 +66,9 @@ const O = x => Object.assign({ people: 2, trip: 2, gear: ['burner'], kid: false,
 t('일정별 끼니 수', () => {
   assert.deepEqual(C.pick(pool, O({ trip: 1 }), 1).map(s => s.d + s.m), ['1lunch', '1snack']);
   assert.deepEqual(C.pick(pool, O(), 1).map(s => s.d + s.m), ['1dinner', '1snack', '2morning']);
-  assert.deepEqual(C.pick(pool, O({ trip: 3 }), 1).map(s => s.d + s.m), ['1dinner', '1snack', '2morning', '2lunch', '2dinner', '2snack', '3morning']);
+  assert.deepEqual(C.pick(pool, O({ trip: 3 }), 1).map(s => s.d + s.m), ['1lunch', '1dinner', '1snack', '2morning', '2lunch', '2dinner', '2snack', '3morning']);
+  assert.deepEqual(C.pick(pool, O({ meals: ['lunch', 'snack'] }), 1).map(s => s.d + s.m), ['1lunch', '1snack']); assert.deepEqual(C.pick(pool, O({ meals: [] }), 1), []);
+  assert.equal(C.slots(3, C.ORDER).length, 10); assert(C.slots(3, C.ORDER).length <= C.MAX);
 });
 t('장비에 맞고, 겹치지 않고, 저녁 주재료가 다르다', () => {
   for (let seed = 1; seed < 300; seed++) for (const gear of [['burner'], ['griddle'], ['brazier'], ['burner', 'brazier'], []]) {
@@ -136,4 +138,12 @@ t('짜 둔 식단의 일정을 기억한다', () => {
   const rs = [R('a', 2, [])], sl = d => [{ d, m: 'dinner', id: 'a' }];
   assert.equal(C.restore(JSON.stringify({ trip: 3, shown: 2, slots: sl(1) }), rs).shown, 2);
   assert.equal(C.restore(JSON.stringify({ trip: 3, slots: sl(1) }), rs).shown, 1); assert.equal(C.restore(JSON.stringify({ trip: 2, slots: sl(3) }), rs).shown, 3);
+});
+
+t('아침·점심·저녁 순으로 놓고 안주와 간식은 넣은 순서대로 뒤에 둔다', () => {
+  const x = (d, m) => ({ d, m }); const got = C.order([x(2, 'morning'), x(1, 'dessert'), x(1, 'dinner'), x(1, 'snack'), x(1, 'lunch'), x(2, 'dessert'), x(1, 'dessert')]).map(s => s.d + s.m);
+  assert.deepEqual(got, ['1lunch', '1dinner', '1dessert', '1snack', '1dessert', '2morning', '2dessert']);
+});
+t('고른 끼니를 기억하고, 없던 값은 버린다', () => {
+  assert.deepEqual(C.restore('{"meals":["snack","morning","x"]}', []).meals, ['morning', 'snack']); assert.equal(C.restore('{}', []).meals, null);
 });
