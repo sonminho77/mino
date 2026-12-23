@@ -169,10 +169,12 @@
     var by = byId(rs);
     return !!o.kid && plan.some(function (s) { return by[s.id] && by[s.id].ings.some(function (i) { return i.hot; }); });
   }
+  /* 하루뿐이면 ‘첫째 날’을 적지 않는다 */
+  function manyDays(trip, plan) { return trip > 1 || plan.some(function (s) { return s.d > 1; }); }
   function text(rs, o, plan, have) {
     var by = byId(rs);
-    var L = ['[캠핑 장보기] ' + TRIPS[o.trip] + ' · ' + o.people + '명'];
-    plan.forEach(function (s) { if (by[s.id]) { L.push(DAYS[s.d] + ' ' + MEALS[s.m] + ': ' + by[s.id].name); } });
+    var L = ['[캠핑 장보기] ' + (TRIPS[o.trip] ? TRIPS[o.trip] + ' · ' : '') + o.people + '명'], days = manyDays(o.trip, plan);
+    plan.forEach(function (s) { if (by[s.id]) { L.push((days ? DAYS[s.d] + ' ' : '') + MEALS[s.m] + ': ' + by[s.id].name); } });
     var list = basket(rs, o, plan).filter(function (i) { return have.indexOf(i.n) < 0; }), many = plan.filter(function (s) { return by[s.id]; }).length > 1;   /* 요리가 둘 이상이면 어디에 쓰는지 적는다 */
     groups(list, o.sort).forEach(function (x) {
       L.push('', '■ ' + (o.sort === 'kind' ? x[0] : short(x[0])));
@@ -185,17 +187,18 @@
     var v = {}; try { v = JSON.parse(raw) || {}; } catch (e) { }
     if (typeof v !== 'object') { v = {}; }
     var ids = {}; rs.forEach(function (r) { ids[r.id] = 1; });
+    var bare = Array.isArray(v.slots) && !v.slots.length;                /* 일부러 비운 식단은 비운 채로 둔다 */
     var slots = Array.isArray(v.slots) ? v.slots.filter(function (s) { return s && s.d >= 1 && s.d <= 3 && MEALS[s.m] && (s.id === null || ids[s.id]); }).slice(0, MAX) : null;
-    var last = (slots || []).reduce(function (m, s) { return Math.max(m, s.d); }, 1), trip = TRIPS[v.trip] ? +v.trip : 2;
+    var last = (slots || []).reduce(function (m, s) { return Math.max(m, s.d); }, 1), trip = v.trip === 0 ? 0 : TRIPS[v.trip] ? +v.trip : 2;   /* 0 은 아직 고르지 않음 */
     return {
-      shown: TRIPS[v.shown] ? +v.shown : (last === 1 ? 1 : Math.max(trip, last)),   /* 지금 보이는 식단을 짤 때의 일정 */
+      shown: v.shown === 0 && last === 1 ? 0 : TRIPS[v.shown] ? +v.shown : (last === 1 ? 1 : Math.max(trip, last)),   /* 지금 보이는 식단을 짤 때의 일정 */
       people: v.people >= 1 && v.people <= 6 ? Math.round(v.people) : 2,
       trip: trip,
       meals: Array.isArray(v.meals) ? ORDER.filter(function (m) { return v.meals.indexOf(m) > -1; }) : null,   /* null 이면 일정에 맞는 끼니 */
       kid: v.kid === true,
       sort: v.sort === 'kind' ? 'kind' : 'dish',
       have: Array.isArray(v.have) ? v.have.filter(function (x) { return typeof x === 'string'; }) : [],
-      slots: slots && slots.length ? slots : null
+      slots: slots && slots.length || bare ? slots : null
     };
   }
 
@@ -214,5 +217,5 @@
     return { name: name, at: at, people: o.people, trip: o.trip, meals: o.meals, kid: o.kid, have: o.have.slice(), shown: o.shown, slots: o.slots.map(function (s) { return { d: s.d, m: s.m, id: s.id }; }) };
   }
 
-  return { KEEP: KEEP, saves: saves, named: named, snap: snap, GROUPS: GROUPS, MEALS: MEALS, ORDER: ORDER, USUAL: USUAL, slots: slots, order: order, DAYS: DAYS, TRIPS: TRIPS, amount: amount, merge: merge, fits: fits, pick: pick, next: next, basket: basket, groups: groups, first: first, mild: mild, MAX: MAX, clash: clash, short: short, text: text, restore: restore };
+  return { KEEP: KEEP, saves: saves, named: named, snap: snap, GROUPS: GROUPS, MEALS: MEALS, ORDER: ORDER, USUAL: USUAL, slots: slots, order: order, DAYS: DAYS, TRIPS: TRIPS, amount: amount, merge: merge, fits: fits, pick: pick, next: next, manyDays: manyDays, basket: basket, groups: groups, first: first, mild: mild, MAX: MAX, clash: clash, short: short, text: text, restore: restore };
 });

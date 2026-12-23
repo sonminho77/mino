@@ -10,7 +10,7 @@ const BASE = process.argv[2] || 'http://localhost:8766';
     try { await f(p, c); assert.deepEqual(er, []); console.log('ok  ' + n); } catch (e) { bad++; console.log('NG  ' + n + '\n    ' + String(e.message).slice(0, 500)); }
     await c.close();
   };
-  const go = async (p, h) => { await p.goto(BASE + '/index.html' + h, { waitUntil: 'load' }); await p.waitForSelector('#cookMeals .cplday, #cookMeals .cplno', { state: 'attached' }); await p.waitForTimeout(300); };
+  const go = async (p, h) => { await p.goto(BASE + '/index.html' + h, { waitUntil: 'load' }); await p.waitForSelector('#cookMeals .cplmeal, #cookMeals .cplnew', { state: 'attached' }); await p.waitForTimeout(300); };
   const count = p => p.evaluate(() => [...document.querySelectorAll('.cdish')].filter(e => e.offsetParent).length);
   const slots = p => p.$$eval('.cplmeal', a => a.map(e => (e.querySelector('.cpln') || {}).textContent || null));
 
@@ -156,11 +156,18 @@ const BASE = process.argv[2] || 'http://localhost:8766';
     await p.click('.cpgo'); assert.deepEqual(await kinds(), ['점심', '저녁', '간식', '아침']);
   });
   await t('거르기 끼니는 아침·점심·저녁·안주·간식 순이다', {}, async p => { await go(p, '#c-cook'); assert.deepEqual(await p.$$eval('.cdc[data-k="meal"]', a => a.map(e => e.textContent)), ['전체', '아침·해장', '점심', '저녁', '안주', '간식·디저트']); });
-  await t('장보기마다 어느 요리에 쓰는지 나오고, 초기화하면 처음 상태로 돌아온다', {}, async p => {
-    await go(p, '#c-cook'); await p.click('[data-sort="kind"]'); const names = (await slots(p)).map(n => n.replace(/\s*\([^)]*\)/g, '')); const from = await p.$$eval('#cookShop li small', a => a.map(e => e.textContent)); assert.equal(from.length, await p.$$eval('#cookShop li', a => a.length)); assert(from.every(x => x.split(' · ').every(n => names.includes(n))));
-    await p.click('[data-step="1"]'); await p.click('[data-trip="3"]'); await p.click('[data-kid]'); await p.click('[data-meal="lunch"]'); await p.click('#cookShop label >> nth=0'); await p.click('[data-reset]');
-    assert.equal(await p.textContent('[data-people]'), '2명'); assert.deepEqual(await p.$$eval('#cookPlan [aria-pressed="true"]', a => a.map(e => e.textContent)).then(x => x.filter(y => !/ 순$/.test(y))), ['1박2일', '아침', '저녁', '안주']); assert.equal(await p.$$eval('#cookShop li.have', a => a.length), 0); assert.equal((await slots(p)).length, 3);
-    await p.reload(); await p.waitForSelector('.cplmeal', { state: 'attached' }); assert.equal(await p.textContent('[data-people]'), '2명');
+  await t('장보기마다 어느 요리에 쓰는지 나온다(종류 순)', {}, async p => {
+    await go(p, '#c-cook'); await p.click('[data-sort="kind"]'); const names = (await slots(p)).map(C.short), from = await p.$$eval('#cookShop li small', a => a.map(e => e.textContent)); assert.equal(from.length, await p.$$eval('#cookShop li', a => a.length)); assert(from.every(x => x.split(' · ').every(n => names.includes(n))));
+  });
+  await t('초기화하면 아무것도 고르지 않은 상태가 되고, 요리 하나만 골라 만드는 법을 볼 수 있다', {}, async p => {
+    const on = () => p.$$eval('#cookPlan .cplset [aria-pressed="true"]', a => a.map(e => e.textContent)), empty = async () => { assert.deepEqual(await on(), []); assert.equal((await slots(p)).length, 0); assert(await p.isVisible('#cplFind')); assert(await p.isDisabled('[data-sv="new"]')); };
+    await go(p, '#c-cook'); await p.click('[data-step="1"]'); await p.click('[data-kid]'); await p.click('#cookShop label >> nth=0'); await p.click('[data-reset]'); await empty(); await p.reload(); await p.waitForSelector('#cplFind', { state: 'attached' }); await empty();
+    await p.fill('#cplFind', '떡국'); await p.click('[data-one="tteokguk"]'); assert.deepEqual(await slots(p), ['떡국']); assert(await p.isVisible('.cplone .cdsteps li')); assert.equal(await p.$$eval('.cplday', a => a.length), 0); assert(!(await p.isDisabled('[data-sv="new"]')));
+    await p.click('[data-reset]'); await p.fill('#cplFind', '없는말'); assert(/맞는 요리가 없어요/.test(await p.textContent('.cplhits')));
+    await p.click('[data-meal="dinner"]'); assert.equal((await slots(p)).length, 1); assert.deepEqual(await on(), ['저녁']); assert(await p.isVisible('.cplone')); await p.click('[data-meal="snack"]'); assert.equal((await slots(p)).length, 2); assert.equal(await p.$$eval('.cplone', a => a.length), 0);
+    await p.click('[data-reset]'); await p.click('[data-trip="3"]'); assert.deepEqual(await on(), ['2박3일', '아침', '점심', '저녁', '안주']); await p.click('[data-meal="lunch"]'); assert.equal((await slots(p)).length, 0); await p.click('.cpgo'); assert.equal((await slots(p)).length, 6);
+    await p.click('[data-reset]'); await p.click('.cpgo'); assert.deepEqual(await on(), ['1박2일', '아침', '저녁', '안주']); assert.equal((await slots(p)).length, 3);
+    await p.click('[data-reset]'); await p.click('.cdcard[href="#cook-gambas"]'); await p.click('[data-put]'); await p.waitForTimeout(800); assert.deepEqual(await slots(p), ['감바스 알 아히요']); assert(await p.isVisible('.cplone'));
   });
   await t('주소 없이 들어오면 요리가 첫 화면이고, 메뉴는 요리·세팅 순이다', {}, async p => {
     let n = 0; p.on('response', r => { if (/assets\/cook\/d\//.test(r.url())) n++; }); await p.goto(BASE + '/index.html'); await p.waitForSelector('.cplmeal'); await p.waitForTimeout(800); assert(n < 60, '첫 화면에서 받은 요리 사진 ' + n);

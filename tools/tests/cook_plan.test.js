@@ -125,6 +125,10 @@ t('요리 순: 식단 차례로 묶고, 재료는 한 번만 나온다', () => {
   const h = C.groups(C.basket(rs, { people: 2 }, [{ id: 'a' }, { id: 'b' }]), 'dish'); assert.deepEqual(h.map(x => x[0]), ['a', 'b']); assert.deepEqual(h.map(x => x[1].map(i => i.n)), [['치즈', '소금'], ['고기']]);
   assert.equal(C.restore('{"sort":"kind"}', []).sort, 'kind'); assert.equal(C.restore('{"sort":"x"}', []).sort, 'dish');
 });
+t('비운 식단은 비운 채로 기억하고, 하루뿐이면 날을 적지 않는다', () => {
+  const s = C.restore('{"trip":0,"shown":0,"meals":[],"slots":[]}', pool); assert.deepEqual([s.trip, s.shown, s.meals, s.slots], [0, 0, [], []]); assert.equal(C.restore('{"slots":[{"d":1,"m":"dinner","id":"없음"}]}', pool).slots, null);
+  const rs = [R('떡국', 2, [ing('떡', 300, 'g')])], x = C.text(rs, { people: 2, trip: 0 }, [{ d: 1, m: 'morning', id: '떡국' }], []); assert(x.startsWith('[캠핑 장보기] 2명\n아침: 떡국\n'), x);
+});
 t('저장값이 깨져도 처음 값으로 돌아온다', () => {
   for (const bad of [null, 'x', '{}', '{"people":99,"trip":"z","gear":5,"slots":[{"d":9,"m":"q","id":"nope"}]}', '[1]', '{"slots":3}']) {
     const s = C.restore(bad, pool); assert.equal(s.people >= 1 && s.people <= 6, true); assert([1, 2, 3].includes(s.trip)); assert(Array.isArray(s.have)); assert(s.slots === null || Array.isArray(s.slots));
