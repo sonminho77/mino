@@ -47,8 +47,8 @@ const BASE = process.argv[2] || 'http://localhost:8766';
     await go(p, '#c-cook'); await p.click('[data-copy]'); await p.waitForTimeout(100); assert((await p.inputValue('.cpltext')).startsWith('[캠핑 장보기]')); assert(await p.isVisible('.cpltext'));
     assert(await p.evaluate(() => { const a = document.querySelector('.cpltext'); return a.selectionEnd - a.selectionStart === a.value.length; }));
   });
-  await t('쿠팡 링크가 있는 재료에만 버튼이 있고, 있을 때만 광고 문구가 있다', { init: () => localStorage.setItem('campnol.cook.v1', '{"gear":["brazier"],"slots":[{"d":1,"m":"dinner","id":"tomahawk"}]}') }, async p => {
-    await go(p, '#c-cook'); assert.equal(await p.$$eval('#cookShop li a', a => a.length && a.every(x => /^https:\/\/link\.coupang\.com\//.test(x.href) && /sponsored/.test(x.rel))), true); assert(await p.isVisible('.cplad'));
+  await t('파트너스 링크가 있을 때만 광고 문구가 목록 위에 있고, 일반 검색 링크에는 광고 표시가 없다', { init: () => localStorage.setItem('campnol.cook.v1', '{"gear":["brazier"],"slots":[{"d":1,"m":"dinner","id":"tomahawk"}]}') }, async p => {
+    await go(p, '#c-cook'); assert.equal(await p.$$eval('#cookShop li a', a => a.length && a.every(x => /^https:\/\/link\.coupang\.com\//.test(x.href) ? /sponsored/.test(x.rel) : /^https:\/\/www\.coupang\.com\/np\/search\?q=./.test(x.href) && !/sponsored/.test(x.rel))), true); assert.equal(await p.$$eval('#cookShop li', a => a.filter(x => !x.querySelector('a')).length), 0); assert(await p.isVisible('.cplshop .cplad')); assert(await p.evaluate(() => { const s = document.getElementById('cookShop'); return !!(s.querySelector('.cplad').compareDocumentPosition(s.querySelector('ul')) & 4); }));
     await p.click('[data-del="0"]'); assert.equal(await p.$$eval('#cookShop li a, .cplad', a => a.length), 0);
   });
   await t('다시 열어도 식단과 체크가 남는다', {}, async p => {
@@ -108,9 +108,9 @@ const BASE = process.argv[2] || 'http://localhost:8766';
   await t('창을 못 띄우는 브라우저에서는 만드는 법을 그 자리에서 편다', { init: () => { delete HTMLDialogElement.prototype.showModal; } }, async p => {
     await go(p, '#c-cook'); await p.click('.cdcard[href="#cook-gambas"]'); assert(await p.isVisible('#cook-gambas .cdsteps'));
   });
-  await t('밀키트 링크는 파트너스 링크가 있는 요리의 빼기 옆에만 있고, 광고 표시가 따라온다', { init: () => localStorage.setItem('campnol.cook.v1', '{"gear":["burner"],"slots":[{"d":1,"m":"dinner","id":"budae-jjigae"},{"d":2,"m":"morning","id":"nurungji"}]}') }, async p => {
+  await t('완제품 링크는 모든 요리의 빼기 옆에 있고, 파트너스 링크에만 광고 표시가 따라온다', { init: () => localStorage.setItem('campnol.cook.v1', '{"gear":["burner"],"slots":[{"d":1,"m":"dinner","id":"budae-jjigae"},{"d":2,"m":"morning","id":"nurungji"}]}') }, async p => {
     await go(p, '#c-cook'); const r = await p.$$eval('.cplmeal', a => a.map(e => { const k = e.querySelector('.cplkit'); return k && [k.previousElementSibling.textContent, k.href, k.rel, k.target]; }));
-    assert.equal(r[0][0], '빼기'); assert(/^https:\/\/link\.coupang\.com\/a\//.test(r[0][1]) && /sponsored/.test(r[0][2]) && r[0][3] === '_blank'); assert.equal(r[1], null); assert(await p.isVisible('.cplmeals .cplad'));
+    assert.equal(r[0][0], '빼기'); assert(/^https:\/\/link\.coupang\.com\/a\//.test(r[0][1]) && /sponsored/.test(r[0][2]) && r[0][3] === '_blank'); assert(/^https:\/\/www\.coupang\.com\/np\/search\?q=/.test(r[1][1]) && !/sponsored/.test(r[1][2])); assert(await p.isVisible('.cplmeals .cplad'));
     await p.click('[data-del="0"]'); assert.equal(await p.$$eval('.cplmeals .cplad', a => a.length), 0);
     await p.click('.cdcard[href="#cook-budae-jjigae"]'); assert(await p.isVisible('#cookBox .cdkit a')); assert(/광고/.test(await p.textContent('#cookBox .cdkit')));
   });

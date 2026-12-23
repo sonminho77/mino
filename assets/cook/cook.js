@@ -28,6 +28,9 @@
   var meals = $('#cookMeals'), shop = $('#cookShop'), ORDER = C.ORDER;
   function want() { return S.meals || C.USUAL[S.trip] || []; }
   var AD = '<p class="cplad"><b>광고</b> · 쿠팡 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>';
+  /* 쿠팡 주소: 파트너스 링크면 그대로, 검색어면 일반 검색으로. 수수료가 있는 것에만 광고 표시를 붙인다 */
+  function paid(v) { return /^https:\/\/link\.coupang\.com\//.test(v); }
+  function cpa(v) { return 'href="' + esc(paid(v) ? v : 'https://www.coupang.com/np/search?q=' + encodeURIComponent(v)) + '" target="_blank" rel="noopener noreferrer ' + (paid(v) ? 'sponsored' : 'nofollow') + '"'; }
   function pic(r) {
     var i = $('.cdpic img', LI[r.id]);
     return i ? '<img src="' + esc(i.getAttribute('src')) + '" alt="" loading="lazy"' + (i.getAttribute('style') ? ' style="' + esc(i.getAttribute('style')) + '"' : '') + '>' : '<span class="cplnp" aria-hidden="true"></span>';
@@ -49,12 +52,12 @@
         (r ? '<p class="cpln">' + esc(r.name) + '</p><p class="cplm">' + esc(r.sub) + '</p>' + (pre ? '<p class="cplpre">' + esc(pre) + ' 국물로 끓여요. 먼저 만들어 두세요.</p>' : '') : '<p class="cplm">맞는 요리가 더 없어요.</p>') +
         '<p class="cplact">' + (r ? '<button type="button" data-next="' + k + '" aria-label="' + esc(r.name) + ' 대신 다른 메뉴">다른 메뉴</button><button type="button" data-open="' + r.id + '" aria-label="' + esc(r.name) + ' 만드는 법">만드는 법</button>' : '') +
         '<button type="button" data-del="' + k + '" aria-label="' + C.DAYS[s.d] + ' ' + C.MEALS[s.m] + ' 빼기">빼기</button>' +
-        (r && kits[r.id] ? '<a class="cplkit" href="' + esc(kits[r.id][0]) + '" target="_blank" rel="noopener noreferrer sponsored" aria-label="' + esc(r.name) + ' 대신 쿠팡에서 ' + esc(kits[r.id][1]) + ' 보기">' + esc(kits[r.id][1]) + '</a>' : '') + '</p></div></div>';
-      if (r && kits[r.id]) { ad = true; }
+        (r && kits[r.id] ? '<a class="cplkit" ' + cpa(kits[r.id][0]) + ' aria-label="' + esc(r.name) + ' 대신 쿠팡에서 ' + esc(kits[r.id][1]) + ' 보기">' + esc(kits[r.id][1]) + '</a>' : '') + '</p></div></div>';
+      if (r && kits[r.id] && paid(kits[r.id][0])) { ad = true; }
     });
     /* 요리가 하나뿐이면 만드는 법까지 바로 편다 */
     if (solo) { h += '<div class="cplone">' + all('.cdsteps,.cdwarn,.cdvid:not(.cdkit)', $('.cdbody', LI[solo.id])).map(function (x) { return x.outerHTML; }).join('') + '</div>'; }
-    if (ad) { h += AD.replace('쿠팡 링크는', '밀키트·완제품 링크는'); }
+    if (ad) { h = AD.replace('쿠팡 링크는', '밀키트·완제품 링크는') + h; }
     if (!S.slots.length) {
       h = '<div class="cplnew"><p class="cpln">무엇을 해 먹을까요?</p><p class="cplm">일정과 끼니를 고르고 ‘식단 짜기’를 누르세요. 요리 하나만 보려면 아래에서 찾아 고르세요.</p>' +
         '<input type="search" id="cplFind" placeholder="요리나 재료 이름" aria-label="담을 요리 찾기" autocomplete="off"><ul class="cplhits"></ul></div>';
@@ -77,19 +80,19 @@
     var list = C.basket(RS, S, S.slots), ad = false, h, many = S.slots.filter(function (s) { return BY[s.id]; }).length > 1;   /* 요리가 둘 이상이면 어느 요리에 쓰는지 함께 적는다 */
     h = '<div class="cplsh"><h3>장보기 · ' + S.people + '명</h3><button type="button" class="cplcopy" data-copy' + (list.length ? '' : ' disabled') + '>재료 복사</button></div>' +
       (many ? '<div class="cplsort" role="group" aria-label="장보기 정렬"><button type="button" data-sort="dish" aria-pressed="' + (S.sort === 'dish') + '">요리 순</button><button type="button" data-sort="kind" aria-pressed="' + (S.sort === 'kind') + '">종류 순</button></div>' : '') +
-      '<p class="cplhint">집에 있는 것은 눌러서 빼세요. 복사할 때도 빠집니다.' + (C.mild(RS, S, S.slots) ? ' 매운 선택 재료는 목록에서 뺐어요.' : '') + '</p>';
+      '<!--ad--><p class="cplhint">집에 있는 것은 눌러서 빼세요. 복사할 때도 빠집니다.' + (C.mild(RS, S, S.slots) ? ' 매운 선택 재료는 목록에서 뺐어요.' : '') + '</p>';
     var kind = S.sort === 'kind';
     C.groups(list, S.sort).forEach(function (x) {
       var t = x[0], a = x[1];
       h += '<p class="cplcat' + (kind ? '' : ' dish') + '">' + esc(kind ? t : C.short(t)) + '</p><ul>' + a.map(function (i) {
         var on = S.have.indexOf(i.n) > -1, u = links[i.n];
-        if (u) { ad = true; }
+        if (u && paid(u)) { ad = true; }
         return '<li' + (on ? ' class="have"' : '') + '><label><input type="checkbox" data-have="' + esc(i.n) + '"' + (on ? ' checked' : '') + '><span>' + esc(i.n) + (!kind && i.opt ? ' <em>선택</em>' : '') + (kind ? (many ? '<small>' + esc(i.from.map(C.short).join(' · ')) + '</small>' : '') : i.from.length > 1 ? '<small>' + esc(i.from.slice(1).map(C.short).join(' · ')) + '에도 써요</small>' : '') + '</span><b>' + esc(i.text) + '</b></label>' +
-          (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer sponsored" aria-label="' + esc(i.n) + ' 쿠팡에서 보기">쿠팡</a>' : '') + '</li>';
+          (u ? '<a ' + cpa(u) + ' aria-label="' + esc(i.n) + ' 쿠팡에서 보기">쿠팡</a>' : '') + '</li>';
       }).join('') + '</ul>';
     });
     if (!list.length) { h += '<p class="cplno">식단에 요리를 담으면 장볼 것이 여기에 모입니다.</p>'; }
-    if (ad) { h += AD; }
+    h = h.replace('<!--ad-->', ad ? AD : '');
     h += '<textarea class="cpltext" readonly hidden aria-label="장보기 목록 글"></textarea><p class="cplsay" role="status"></p>';
     shop.innerHTML = h;
   }

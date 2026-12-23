@@ -3,11 +3,12 @@
 사용법: COUPANG_ACCESS_KEY=… COUPANG_SECRET_KEY=… python3 tools/coupang_api.py [종류 …]   예) … coupang_api.py dish food
   --list 를 붙이면 부르지 않고 채울 줄만 보여 준다. 채운 뒤에는 python3 tools/apply_coupang.py 로 사이트에 넣는다.
 키는 쿠팡 파트너스 → 추가기능 → 파트너스 API 에서 받는다. 환경 변수로만 읽고 어디에도 적지 않는다(저장소에 올리지 말 것).
-한 번 부를 때 주소 20개씩 보내고, 한 번 실행에 최대 20번만 부른다(호출이 잦으면 계정이 잠길 수 있다)."""
+한 번 부를 때 주소 20개씩 보내고, 한 번 실행에 최대 40번만 부른다(공식 안내: 딥링크는 1시간 100번까지, 넘기면 24시간 막힌다).
+API 키는 파트너스 최종 승인(누적 판매 15만 원 이상 뒤 심사)이 나야 발급된다. 그 전에는 파트너스 사이트의 ‘간편 링크 만들기’로 하나씩 만들어 CSV 에 넣는다."""
 import csv, hashlib, hmac, json, os, re, sys, time, urllib.error, urllib.request
 F = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'coupang_links.csv')
 HOST, PATH = 'https://api-gateway.coupang.com', '/v2/providers/affiliate_open_api/apis/openapi/v1/deeplink'
-SIZE, CALLS = 20, 20
+SIZE, CALLS = 20, 40
 
 
 def sign(method, path, access, secret, now=None):

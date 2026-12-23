@@ -12,7 +12,7 @@
 유행을 볼 곳(사장님 2026-12-23: 앞으로도 계속 참고): yzrecipe.com(인스타·유튜브·틱톡 숏폼 재생수, 음식별 페이지에 오늘 수치),
   recipe.omaru.kr(SNS 유행 음식), dessertradar.com(디저트 검색 순위), 만개의레시피(재료 양 대조), 최근 30일 기사.
 유행(trend): asof 확인한 날, why 이유, u·t 출처. 확인한 지 60일이 지나면 화면에서 저절로 빠진다."""
-import csv, hashlib, html, json, os, re, sys
+import csv, hashlib, html, json, os, re, sys, urllib.parse
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = lambda *a: os.path.join(ROOT, *a)
 E = lambda s: html.escape(str(s), quote=True)
@@ -213,7 +213,9 @@ def card(r, kit=None):
         src.append('사진 ' + ('<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>' % (E(cr['url']), E(cr['credit'])) if cr.get('url') else E(cr['credit'])))
     b.append('<p class="cdsrc">%s</p>' % '<br>'.join(src))
     if kit:
-        b.append('<p class="cdvid cdkit"><a href="%s" target="_blank" rel="noopener noreferrer sponsored">쿠팡에서 %s 보기</a><small><b>광고</b> · 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</small></p>' % (E(kit[0]), E(kit[1])))
+        ad = kit[0].startswith('https://link.coupang.com/')
+        b.append('<p class="cdvid cdkit">%s<a href="%s" target="_blank" rel="noopener noreferrer %s">쿠팡에서 %s 보기</a></p>' % (
+            '<small><b>광고</b> · 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</small>' if ad else '', E(cpurl(kit[0])), 'sponsored' if ad else 'nofollow', E(kit[1])))
     if v:
         b.append('<p class="cdvid"><a href="https://www.youtube.com/watch?v=%s" target="_blank" rel="noopener noreferrer">%s</a></p>' % (E(v['id']), {'recipe': '영상 보기', 'ref': '참고 영상 보기', 'mood': '분위기 영상 보기', 'shop': '제품 후기 영상 보기'}[v['kind']]))
     return ('<li class="item cdish" id="cook-%s" data-region="kr" data-tag="cook" data-text="%s" data-r="%s">'
@@ -233,30 +235,43 @@ def partner(x):
     return u
 
 
+def cp(x):
+    """파트너스 링크가 있으면 그 주소, 없으면 일반 쿠팡 검색어(화면에서 검색 주소로 바꾼다). 검색어 링크는 수수료가 없다."""
+    return partner(x) or urllib.parse.unquote(x['쿠팡주소'].split('/np/search?q=')[1])
+
+
+def cpurl(v):
+    return v if v.startswith('https://') else 'https://www.coupang.com/np/search?q=' + urllib.parse.quote(v)
+
+
 def kits(ids):
-    """요리 id → [밀키트·완제품 파트너스 링크, 보일 이름]. 링크가 빈 줄은 화면에 나오지 않는다."""
+    """요리 id → [밀키트·완제품 파트너스 링크나 쿠팡 검색어, 보일 이름]. 모든 요리에 한 줄씩 있어야 한다."""
     out = {}
     for x in rows():
         if x['종류'] != 'dish':
             continue
         if x['키'] not in ids or x['키'] in out:
             stop('%s번 쿠팡 줄의 요리 id 가 원본에 없거나 겹칩니다: %s' % (x['번호'], x['키']))
-        if partner(x):
-            m = re.search(r'비슷: (.+)$', x['메모'])
-            out[x['키']] = [partner(x), m.group(1).strip() if m else '밀키트' if '같은 요리' in x['메모'] else '밀키트·완제품']
+        m = re.search(r'(?:비슷|표시): (.+)$', x['메모'])
+        out[x['키']] = [cp(x), m.group(1).strip() if m else '밀키트']
+    if set(ids) - set(out):
+        stop('쿠팡 dish 줄이 없는 요리: %s' % ', '.join(sorted(set(ids) - set(out))))
     return out
 
 
 def links(names):
+    """재료 이름 → 파트너스 링크나 쿠팡 검색어"""
     out = {}
     for x in rows():
         if x['종류'] == 'food' and not set(x['키'].split('/')) <= names:
             stop('%s번 쿠팡 줄의 재료 이름이 요리 원본에 없습니다: %s' % (x['번호'], x['키']))
-        if x['종류'] not in ('food', 'need') or not partner(x):
+        if x['종류'] not in ('food', 'need') or (x['종류'] == 'need' and not partner(x)):
             continue
         for n in [ALIAS.get(k, k) for k in x['키'].split('/')]:
             if n in names and (x['종류'] == 'food' or n not in out):
-                out[n] = partner(x)
+                out[n] = cp(x)
+    if '참숯' in names and '숯' in out:
+        out['참숯'] = out['숯']
     return out
 
 
