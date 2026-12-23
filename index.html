@@ -1238,6 +1238,14 @@ html[data-season] #progress{background:var(--accent)}
 .heroinfo .herovisit b{color:inherit;font-weight:600}
 .heroinfo .herovisit:empty{display:none}
 @media (max-width:640px){:root{--season-h:118px}html[data-season] .hero{padding-top:34px}.hero{padding:40px 0 30px}.wordmark{width:min(290px,80vw)}.hero .lead{font-size:1.02rem}.heroinfo{font-size:.88rem}}
+/* 폰: 위 메뉴를 옆으로 밀지 않고 두 줄(4칸 + 3칸)로 한 번에 보인다 */
+@media (max-width:640px){
+  .tabs{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:.3rem;overflow:visible;padding:.5rem 0 .1rem}
+  .tabs a,.tabs a:first-child,.tabs a:last-child{grid-column:span 3;margin:0;display:flex;align-items:center;justify-content:center;min-height:34px;padding:.2rem .1rem;font-size:.8rem;letter-spacing:-.02em;background:#fff;border-color:var(--line)}
+  .tabs a:nth-child(n+5){grid-column:span 4}
+  html[data-season] .tabs a.is-active{background:var(--accent)}
+  section[data-sec],.subsec{scroll-margin-top:142px}
+}
 @media print{.hero{background:#fff !important;color:#111}html[data-season] .hero{padding:0}html[data-season] .hero::before{display:none}}
 footer .biz{margin-top:1.4rem;color:#BDBDBD;font-size:.76rem;line-height:1.8}
 footer .biz span{display:inline-block;margin-right:1rem}
