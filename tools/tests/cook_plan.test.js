@@ -30,10 +30,25 @@ t('단위가 다르면 나란히, 작은술은 큰술로 바꿔 합친다', () =
   assert.equal(one(l, '설탕').text, '2큰술');
   assert.equal(one(C.merge([{ r: R('c', 2, [ing('소금', 1, '작은술')]), serv: 2 }]), '소금').text, '1작은술');
 });
-t('양이 없는 재료는 적당히, 섞이면 숫자 + 조금', () => {
-  const a = R('a', 2, [ing('버터')]), b = R('b', 2, [ing('버터', 20, 'g')]);
-  assert.equal(one(C.merge([{ r: a, serv: 2 }]), '버터').text, '적당히');
-  assert.equal(one(C.merge([{ r: a, serv: 2 }, { r: b, serv: 2 }]), '버터').text, '50g + 조금');
+t('큰술과 ml 가 섞이면 ml 로 합친다', () => {
+  const a = R('a', 2, [ing('간장', 100, 'ml')]), b = R('b', 2, [ing('간장', 2, '큰술')]), c = R('c', 2, [ing('간장', 3, '작은술')]);
+  assert.equal(one(C.merge([{ r: a, serv: 2 }, { r: b, serv: 2 }]), '간장').text, '150ml');
+  assert.equal(one(C.merge([{ r: b, serv: 2 }, { r: c, serv: 2 }]), '간장').text, '3큰술');
+});
+t('모든 재료에 양이 있고 적당히·약간 같은 말이 없다', () => {
+  const rs = JSON.parse(require('fs').readFileSync(__dirname + '/../../assets/cook/recipes.json', 'utf8'));
+  rs.forEach(r => r.ings.forEach(i => { assert(i.q > 0 && i.u, r.name + ' ' + i.n); [1, 2, 3, 6].forEach(n => assert(/\d/.test(C.amount(i, n, r.base)) && !/NaN|undefined/.test(C.amount(i, n, r.base)), r.name + ' ' + i.n)); }));
+  assert(!/적당히/.test(JSON.stringify(rs)));
+  C.basket(rs, { people: 3 }, rs.map(r => ({ id: r.id }))).forEach(i => assert(/\d/.test(i.text) && !/NaN|undefined/.test(i.text), i.n));
+});
+t('저장한 식단: 이름이 겹치면 번호, 깨진 값은 버린다', () => {
+  const at = Date.parse('2026-12-23T12:00:00'), o = { people: 3, trip: 2, meals: null, kid: false, have: ['소금'], shown: 2, slots: [{ d: 1, m: 'dinner', id: 'x', extra: 1 }] };
+  assert.equal(C.named([], '', at), '내 식단 12/23'); assert.equal(C.named([{ name: '내 식단 12/23' }], ' ', at), '내 식단 12/23 (2)');
+  assert.equal(C.named([{ name: 'a' }, { name: 'a (2)' }], 'a', at), 'a (3)');
+  const v = C.snap(o, '겨울', at); o.slots[0].id = 'y'; o.have.push('물'); assert.equal(v.slots[0].id, 'x'); assert.deepEqual(v.have, ['소금']);
+  assert.deepEqual(C.saves('{'), []); assert.deepEqual(C.saves('{"a":1}'), []); assert.deepEqual(C.saves(null), []);
+  assert.equal(C.saves(JSON.stringify([v, null, { name: 1 }, { name: 'z' }])).length, 1);
+  assert.equal(C.saves(JSON.stringify(Array(50).fill(v))).length, C.KEEP);
 });
 t('물과 만들어 둔 국물은 장보기에서 빠진다', () => {
   assert.equal(C.merge([{ r: R('a', 2, [ing('물', 500, 'ml', '', { nb: 1 })]), serv: 2 }]).length, 0);
@@ -55,7 +70,6 @@ t('상세 표시는 분수', () => {
   assert.equal(f(ing('감자', 1, '개'), 3, 2), '1과 1/2개');
   assert.equal(f(ing('소시지', 4, '개', '', { q2: 5 }), 2, 2), '4~5개');
   assert.equal(f(ing('육수', 800, 'ml'), 4, 2), '1.6L');
-  assert.equal(f(ing('버터'), 4, 2), '적당히');
   assert.equal(f(ing('고춧가루', 2, '큰술'), 1, 2), '1큰술');
   assert.equal(f(ing('소금', 1, '작은술'), 1, 6), '1/4작은술');
 });

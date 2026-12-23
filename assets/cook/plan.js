@@ -49,7 +49,6 @@
 
   /* 상세 화면: 올리지 않고 분수로 */
   function amount(i, serv, base) {
-    if (i.q == null) { return '적당히'; }
     function one(q) {
       var x = q * serv / base;
       if (i.w) { return Math.max(1, Math.ceil(x - EPS)); }   /* 도구·즉석밥처럼 나눌 수 없는 것 */
@@ -73,10 +72,9 @@
       it.r.ings.forEach(function (i) {
         if (i.nb || i.fuel || (i.hot && it.kid)) { return; }   /* 물, 화로대에 할 때만 드는 숯, 아이와 갈 때의 매운 선택 재료 */
         var o = map[i.n];
-        if (!o) { o = map[i.n] = { n: i.n, g: i.g, opt: true, loose: false, sum: {}, order: [], from: [] }; out.push(o); }
+        if (!o) { o = map[i.n] = { n: i.n, g: i.g, opt: true, sum: {}, order: [], from: [] }; out.push(o); }
         if (!i.opt) { o.opt = false; }                 /* 한 요리라도 꼭 필요하면 필수 줄에 합친다 */
         if (o.from.indexOf(it.r.name) < 0) { o.from.push(it.r.name); }
-        if (i.q == null) { o.loose = true; return; }
         var u = i.u, x = (i.q2 || i.q) * it.serv / it.r.base;
         if (o.sum[u] == null) { o.sum[u] = 0; o.order.push(u); }
         o.sum[u] += x;
@@ -87,8 +85,12 @@
         o.sum['큰술'] += o.sum['작은술'] / 3; delete o.sum['작은술'];
         o.order = o.order.filter(function (u) { return u !== '작은술'; });
       }
+      if (o.sum.ml != null && o.sum['큰술'] != null) {     /* 간장 100ml + 2큰술 → 130ml */
+        o.sum.ml += o.sum['큰술'] * 15; delete o.sum['큰술'];
+        o.order = o.order.filter(function (u) { return u !== '큰술'; });
+      }
       var p = o.order.map(function (u) { return buy(o.sum[u], u); });
-      o.text = !p.length ? '적당히' : p.join(' + ') + (o.loose ? ' + 조금' : '');
+      o.text = p.join(' + ');
     });
     var at = {}; out.forEach(function (o, k) { at[o.n] = k; });
     return out.sort(function (a, b) { return (GROUPS.indexOf(a.g) - GROUPS.indexOf(b.g)) || (at[a.n] - at[b.n]); });
@@ -182,5 +184,20 @@
     };
   }
 
-  return { GROUPS: GROUPS, MEALS: MEALS, ORDER: ORDER, USUAL: USUAL, slots: slots, order: order, DAYS: DAYS, TRIPS: TRIPS, amount: amount, merge: merge, fits: fits, pick: pick, next: next, basket: basket, first: first, mild: mild, MAX: MAX, clash: clash, short: short, text: text, restore: restore };
+  /* ── 저장한 식단: 이름을 붙여 서른 개까지. 새것이 앞에 온다 ── */
+  var KEEP = 30;
+  function saves(raw) {
+    var a = null; try { a = JSON.parse(raw); } catch (e) { }
+    return Array.isArray(a) ? a.filter(function (v) { return v && typeof v.name === 'string' && Array.isArray(v.slots); }).slice(0, KEEP) : [];
+  }
+  function named(list, name, at) {                     /* 같은 이름이 있으면 뒤에 번호를 붙인다 */
+    var d = new Date(at), base = String(name || '').trim().slice(0, 30) || '내 식단 ' + (d.getMonth() + 1) + '/' + d.getDate(), n = base, k = 2;
+    while (list.some(function (v) { return v.name === n; })) { n = base + ' (' + k++ + ')'; }
+    return n;
+  }
+  function snap(o, name, at) {
+    return { name: name, at: at, people: o.people, trip: o.trip, meals: o.meals, kid: o.kid, have: o.have.slice(), shown: o.shown, slots: o.slots.map(function (s) { return { d: s.d, m: s.m, id: s.id }; }) };
+  }
+
+  return { KEEP: KEEP, saves: saves, named: named, snap: snap, GROUPS: GROUPS, MEALS: MEALS, ORDER: ORDER, USUAL: USUAL, slots: slots, order: order, DAYS: DAYS, TRIPS: TRIPS, amount: amount, merge: merge, fits: fits, pick: pick, next: next, basket: basket, first: first, mild: mild, MAX: MAX, clash: clash, short: short, text: text, restore: restore };
 });

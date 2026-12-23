@@ -7,8 +7,8 @@
 
 요리 한 개의 칸: id name alt(검색용 다른 이름) intro time min(분) level meals kind(음식 종류, KINDS 중 하나) gear main base(몇 인분 기준) tools flags rank trend
   ings steps pair video refs img warn(안전 안내) need(먼저 만들 요리)
-재료: n 이름, g 묶음, q~q2 양, u 단위, by 숫자의 근거(video 영상 · ref 공개 레시피 두 곳 이상 · tool 물·도구·1인 1개),
-  opt 선택, nb 사지 않는 것(물), fuel 화로대에 할 때만 드는 숯·장작, note 덧붙임. 근거가 없으면 q 를 비우고 ‘적당히’로 둔다.
+재료: n 이름, g 묶음, q~q2 양, u 단위, by 숫자의 근거(video 영상 · ref 공개 레시피 두 곳 이상 · tool 물·도구·1인 1개 · std 근거마다 다르거나 양이 없어 보통 쓰는 양으로 적은 것),
+  opt 선택, nb 사지 않는 것(물), fuel 화로대에 할 때만 드는 숯·장작, note 덧붙임. ‘적당히’는 쓰지 않는다(사장님 2026-12-23): 모든 재료에 양을 적고, 양념은 큰술·작은술·ml 로 적는다.
 유행을 볼 곳(사장님 2026-12-23: 앞으로도 계속 참고): yzrecipe.com(인스타·유튜브·틱톡 숏폼 재생수, 음식별 페이지에 오늘 수치),
   recipe.omaru.kr(SNS 유행 음식), dessertradar.com(디저트 검색 순위), 만개의레시피(재료 양 대조), 최근 30일 기사.
 유행(trend): asof 확인한 날, why 이유, u·t 출처. 확인한 지 60일이 지나면 화면에서 저절로 빠진다."""
@@ -50,8 +50,6 @@ def frac(x):
 
 
 def amount(i):
-    if i.get('q') is None:
-        return '적당히'
     f = (lambda x: ('%g' % x)) if i['u'] in ('g', 'ml') else frac
     if i['u'] in ('g', 'ml') and i.get('q2', i['q']) >= 1000:
         u = 'kg' if i['u'] == 'g' else 'L'
@@ -88,15 +86,20 @@ def check(rs):
                 stop('%s · %s 의 묶음이 잘못됐습니다' % (w, i['n']))
             if group_of.setdefault(i['n'], i['g']) != i['g']:
                 stop('%s 의 묶음이 요리마다 다릅니다' % i['n'])
-            if i.get('q') is not None:
+            if i.get('q') is None:
+                stop('%s · %s 의 양이 비었습니다' % (w, i['n']))
+            else:
                 if i.get('u') not in UNITS or i['q'] <= 0 or i.get('q2', i['q'] + 1) <= i['q']:
                     stop('%s · %s 의 양이나 단위가 잘못됐습니다' % (w, i['n']))
-                if i.get('by') not in ('video', 'ref', 'tool'):
+                if i.get('by') not in ('video', 'ref', 'tool', 'std'):
                     stop('%s · %s 의 숫자에 근거 표시(by)가 없습니다' % (w, i['n']))
                 if i['by'] == 'ref' and len(r.get('refs', [])) < 2:
                     stop('%s 의 참고 레시피가 두 곳보다 적습니다' % w)
                 if i['by'] == 'video' and not (r.get('video') and r['video']['kind'] == 'recipe'):
                     stop('%s · %s 는 영상 근거인데 조리 영상이 없습니다' % (w, i['n']))
+        vague = re.search(r'적당|약간|취향껏|넉넉', json.dumps([r['steps'], [i.get('note') for i in r['ings']]], ensure_ascii=False))
+        if vague:
+            stop('%s 에 ‘%s’ 같은 말이 있습니다. 큰술·ml·반 컵처럼 잴 수 있게 적으세요' % (w, vague.group()))
         fire = [i for i in r['ings'] if FUEL.match(i['n'])]
         if 'brazier' in r['gear'] and (len(fire) != 1 or bool(fire[0].get('fuel')) != (len(r['gear']) > 1)):
             stop('%s 는 화로대 요리라 숯이나 장작이 한 줄 있어야 합니다(다른 장비로도 되면 fuel 표시)' % w)
@@ -151,6 +154,18 @@ def tags(r):
     return c, [k for k, (_, rx) in enumerate(HAVE) if any(re.search(rx, n) and not re.search(r'소스|양갈비|떡갈비', n) for n in need)]
 
 
+def tip(r):
+    """재료 아래 한 줄: 근거에 양이 없던 것을 밝히고, 숟가락 크기를 알린다"""
+    std = [i['n'] for i in r['ings'] if i['by'] == 'std' and not FUEL.match(i['n'])]
+    us, out = {i['u'] for i in r['ings']}, []
+    if std:
+        c = ord(std[min(len(std), 4) - 1][-1]) - 0xAC00
+        out.append(('%s 등은' % '·'.join(std[:3]) if len(std) > 4 else '·'.join(std) + ('은' if 0 <= c < 11172 and c % 28 else '는')) + ' 보통 쓰는 양이에요.')
+    out.append('간은 맛을 보며 맞추세요.')
+    sp = [t for t, u in (('1큰술 15ml', '큰술'), ('1작은술 5ml', '작은술'), ('1컵 200ml', '컵')) if u in us]
+    return ' '.join(out + ([', '.join(sp) + ' 기준입니다.'] if sp else []))
+
+
 def card(r, kit=None):
     c, h = tags(r)
     d = {'id': r['id'], 'name': r['name'], 'base': r['base'], 'meals': r['meals'], 'kind': r['kind'], 'main': r['main'], 'img': 1 if r.get('img') else 0,
@@ -176,7 +191,7 @@ def card(r, kit=None):
         warn.append(r['warn'])
     b.append('<div class="cdings"><p class="cdh">재료 <small>%s인분</small></p><ul>%s</ul></div>' % ('%g' % r['base'], ''.join(
         '<li><span>%s%s%s</span><b>%s</b></li>' % (E(i['n']), ' <em>선택</em>' if i.get('opt') else ' <em>화로대에 할 때</em>' if i.get('fuel') else '', ' <small>%s</small>' % E(i['note']) if i.get('note') else '', E(amount(i))) for i in r['ings'])))
-    b.append('<p class="cdtip">양념과 물은 맛을 보며 맞추세요.</p>')
+    b.append('<p class="cdtip">%s</p>' % E(tip(r)))
     b.append('<div class="cdsteps"><p class="cdh">만드는 순서</p><ol>%s</ol></div>' % ''.join('<li>%s</li>' % E(s) for s in r['steps']))
     if warn:
         b.append('<p class="cdwarn">%s</p>' % E(' '.join(warn)))
@@ -198,7 +213,7 @@ def card(r, kit=None):
         src.append('사진 ' + ('<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>' % (E(cr['url']), E(cr['credit'])) if cr.get('url') else E(cr['credit'])))
     b.append('<p class="cdsrc">%s</p>' % '<br>'.join(src))
     if kit:
-        b.append('<p class="cdvid cdkit"><a href="%s" target="_blank" rel="noopener noreferrer sponsored">쿠팡 밀키트 보기</a><small><b>광고</b> · 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</small></p>' % E(kit))
+        b.append('<p class="cdvid cdkit"><a href="%s" target="_blank" rel="noopener noreferrer sponsored">쿠팡에서 %s 보기</a><small><b>광고</b> · 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</small></p>' % (E(kit[0]), E(kit[1])))
     if v:
         b.append('<p class="cdvid"><a href="https://www.youtube.com/watch?v=%s" target="_blank" rel="noopener noreferrer">%s</a></p>' % (E(v['id']), {'recipe': '영상 보기', 'ref': '참고 영상 보기', 'mood': '분위기 영상 보기', 'shop': '제품 후기 영상 보기'}[v['kind']]))
     return ('<li class="item cdish" id="cook-%s" data-region="kr" data-tag="cook" data-text="%s" data-r="%s">'
@@ -219,7 +234,7 @@ def partner(x):
 
 
 def kits(ids):
-    """요리 id → 밀키트 파트너스 링크. 링크가 빈 줄은 화면에 나오지 않는다."""
+    """요리 id → [밀키트·완제품 파트너스 링크, 보일 이름]. 링크가 빈 줄은 화면에 나오지 않는다."""
     out = {}
     for x in rows():
         if x['종류'] != 'dish':
@@ -227,7 +242,8 @@ def kits(ids):
         if x['키'] not in ids or x['키'] in out:
             stop('%s번 쿠팡 줄의 요리 id 가 원본에 없거나 겹칩니다: %s' % (x['번호'], x['키']))
         if partner(x):
-            out[x['키']] = partner(x)
+            m = re.search(r'비슷: (.+)$', x['메모'])
+            out[x['키']] = [partner(x), m.group(1).strip() if m else '밀키트' if '같은 요리' in x['메모'] else '밀키트·완제품']
     return out
 
 
@@ -282,6 +298,7 @@ def block(rs):
 <div><p class="cpll" id="cplK">함께 가는 사람</p><div class="cpseg" role="group" aria-labelledby="cplK"><button type="button" data-kid aria-pressed="false">아이와 함께</button></div></div>
 <div class="cpdo"><button type="button" class="cpreset" data-reset>초기화</button><button type="button" class="cpgo" data-go>식단 짜기</button></div>
 </div>
+<div class="cplsv" id="cookSaves"></div>
 <div class="cplbody"><div class="cplmeals" id="cookMeals"></div><div class="cplshop" id="cookShop"></div></div>
 </div></div>
 {hotlist([r for r in rs if r.get('trend')])}
@@ -296,9 +313,9 @@ def block(rs):
 {chr(10).join(card(r, kt.get(r['id'])) for r in rs)}
 </ul>
 <div class="cdempty" id="cookEmpty" hidden><p>조건에 맞는 요리가 없어요.</p><button type="button">조건 지우기</button></div>
-<p class="note-line">재료 양은 영상에서 확인했거나 공개 레시피 두 곳 이상을 대조한 것만 숫자로 적고, 확인하지 못한 것은 ‘적당히’로 두었습니다. 물과 도구, 한 사람에 하나씩 드는 즉석밥은 조리법에 맞춰 적었습니다. 사진은 유튜브 공개 이미지와 이용이 허락된 사진이고 출처는 요리마다 적었습니다. 불은 허용된 야영장에서 화로대로만 피우고, 텐트 안에서는 숯과 장작을 쓰지 마세요.</p></div>
+<p class="note-line">재료 양은 영상에서 확인했거나 공개 레시피 두 곳 이상을 대조했습니다. 소금·후추·기름처럼 레시피에 양이 없거나 저마다 다른 것은 보통 쓰는 양으로 적고 요리마다 밝혔습니다. 1큰술은 15ml, 1작은술은 5ml, 1컵은 200ml입니다. 사진은 유튜브 공개 이미지와 이용이 허락된 사진이고 출처는 요리마다 적었습니다. 불은 허용된 야영장에서 화로대로만 피우고, 텐트 안에서는 숯과 장작을 쓰지 마세요.</p></div>
 <dialog class="cdbox" id="cookBox" aria-labelledby="cookBoxT"></dialog>
-<script>window.COOK_LINKS={json.dumps(cp, ensure_ascii=False, sort_keys=True).replace('</', '<' + chr(92) + '/')};window.COOK_KITS={json.dumps(kt, sort_keys=True)};</script>
+<script>window.COOK_LINKS={json.dumps(cp, ensure_ascii=False, sort_keys=True).replace('</', '<' + chr(92) + '/')};window.COOK_KITS={json.dumps(kt, ensure_ascii=False, sort_keys=True)};</script>
 <script src="assets/cook/plan.js?v={ver('assets/cook/plan.js')}" defer></script>
 <script src="assets/cook/cook.js?v={ver('assets/cook/cook.js')}" defer></script>
 <!--/COOK-->'''

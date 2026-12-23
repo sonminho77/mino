@@ -114,6 +114,24 @@ const BASE = process.argv[2] || 'http://localhost:8766';
     await p.click('[data-del="0"]'); assert.equal(await p.$$eval('.cplmeals .cplad', a => a.length), 0);
     await p.click('.cdcard[href="#cook-budae-jjigae"]'); assert(await p.isVisible('#cookBox .cdkit a')); assert(/광고/.test(await p.textContent('#cookBox .cdkit')));
   });
+  await t('비슷한 완제품은 이름을 밝혀 잇는다', { init: () => localStorage.setItem('campnol.cook.v1', '{"slots":[{"d":1,"m":"dinner","id":"coal-steak"},{"d":1,"m":"snack","id":"gambas"}]}') }, async p => {
+    await go(p, '#c-cook'); assert.deepEqual(await p.$$eval('.cplkit', a => a.map(e => e.textContent)), ['찹스테이크 키트', '밀키트']);
+  });
+  await t('식단을 이름 붙여 저장하고 불러오고 덮어쓰고 지운다', {}, async p => {
+    await go(p, '#c-cook'); const bar = '#cookSaves', opts = () => p.$$eval(bar + ' option', a => a.map(e => e.textContent)), say = () => p.textContent(bar + ' [role=status]'); assert.equal((await opts()).length, 0);
+    await p.click('[data-step="1"]'); await p.click('#cookShop label >> nth=0'); const a = await slots(p), have = await p.$$eval('#cookShop li.have', x => x.length);
+    await p.click('[data-sv="new"]'); await p.fill(bar + ' input', '겨울 "가족" <캠핑>'); await p.keyboard.press('Enter'); assert.equal((await opts()).length, 1); assert(/^겨울 "가족" <캠핑> · /.test((await opts())[0])); assert(/저장했어요/.test(await say()));
+    await p.click('[data-step="1"]'); await p.click('[data-trip="3"]'); await p.click('.cpgo'); const c = await slots(p); assert.notDeepEqual(c, a);
+    await p.click('[data-sv="new"]'); await p.fill(bar + ' input', ''); await p.click(bar + ' button[type=submit]'); assert(/^내 식단 /.test((await opts())[0])); assert.equal((await opts()).length, 2);
+    await p.selectOption(bar + ' select', '1'); await p.click('[data-sv="load"]'); assert.deepEqual(await slots(p), a); assert.equal(await p.textContent('[data-people]'), '3명'); assert.equal(await p.$$eval('#cookShop li.have', x => x.length), have); assert.equal(await p.inputValue(bar + ' select'), '1');
+    await p.reload(); await p.waitForSelector('.cplmeal', { state: 'attached' }); assert.deepEqual(await slots(p), a); assert.equal((await opts()).length, 2);
+    await p.click('[data-next="0"]'); const d = await slots(p); await p.selectOption(bar + ' select', '1'); await p.click('[data-sv="over"]'); assert.equal((await opts()).length, 2); assert(!/덮어썼/.test(await say())); await p.click('[data-sv="over"]'); assert(/덮어썼어요/.test(await say())); assert(/^겨울/.test((await opts())[0]));
+    await p.click('[data-reset]'); await p.click('[data-sv="load"]'); assert.deepEqual(await slots(p), d);
+    await p.click('[data-sv="del"]'); assert.equal((await opts()).length, 2); await p.click('[data-sv="del"]'); assert.equal((await opts()).length, 1); await p.click('[data-sv="del"]'); await p.click('[data-sv="del"]'); assert.equal((await opts()).length, 0); assert.deepEqual(await slots(p), d);
+  });
+  await t('저장이 막힌 브라우저에서는 막혔다고 알린다', { init: () => { Storage.prototype.setItem = () => { throw new Error('막힘'); }; } }, async p => {
+    await go(p, '#c-cook'); await p.click('[data-sv="new"]'); await p.keyboard.press('Enter'); assert(/저장이 막혀/.test(await p.textContent('#cookSaves [role=status]'))); assert.equal(await p.$$eval('#cookSaves option', a => a.length), 1);
+  });
   await t('요즘 뜨는 음식: 아홉 가지만 먼저, 모두 보기, 누르면 상세가 열린다', {}, async p => {
     await go(p, '#cook-hot'); const vis = () => p.$$eval('#cookHot li', a => a.filter(e => e.offsetParent).length), all = await p.$$eval('#cookHot li', a => a.length); assert.equal(await vis(), Math.min(9, all));
     if (all > 9) { await p.click('#cookHotMore'); assert.equal(await vis(), all); }

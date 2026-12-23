@@ -4,7 +4,9 @@
 - need: 장비·브랜드 탭에 '캠핑 필수품' 목록을 만든다
 - gear: 장비 상세 창과 텐트 개별 페이지의 쿠팡 버튼에 쓴다
 - food: 요리 칸 장보기 목록의 '쿠팡' 버튼에 쓴다(키는 재료 이름, 여러 개면 / 로 나눔). tools/build_cook.py 가 넣는다
-- dish: 식단의 ‘빼기’ 옆과 요리 상세의 '쿠팡 밀키트' 링크(키는 요리 id). 밀키트 줄과 같은 링크를 써도 된다
+- dish: 식단의 ‘빼기’ 옆과 요리 상세의 '쿠팡 밀키트' 링크(키는 요리 id). 밀키트 줄과 같은 링크를 써도 된다.
+        메모에 ‘비슷: 이름’을 적으면 그 이름으로, ‘같은 요리’면 ‘밀키트’로, 나머지(검색 화면)는 ‘밀키트·완제품’으로 보인다
+빈칸을 공식 API 로 한꺼번에 채우려면 tools/coupang_api.py
 빈칸은 건너뛴다. 여러 번 실행해도 결과가 같다."""
 import csv, html, json, os, re, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -22,7 +24,7 @@ for r in rows:
     ok.append(r)
 dup = {}
 for r in ok:
-    if r['종류'] == 'dish':
+    if r['종류'] in ('dish', 'food'):                  # 밀키트 줄의 상품을 다시 써도 된다
         continue
     if r['u'] in dup:
         sys.exit('%s번과 %s번 링크가 같습니다' % (dup[r['u']], r['번호']))
