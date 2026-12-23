@@ -6,7 +6,7 @@ let h=fs.readFileSync('/home/claude/mino/index.html','utf8');const a=h.indexOf('
 h=h.slice(0,a)+`function sample(){st.w=${W};st.d=${W};wIn.value=${W};dIn.value=${W};st.seq=1;st.items=[];st.sel=[];(window.__items||[]).forEach(d=>{var def=CAT[d[0]];if(!def){console.log('no '+d[0]);return;}st.items.push({id:'i'+(st.seq++),key:d[0],x:d[1],y:d[2],rot:d[3]||0,tcol:d[5],h:d[4]!=null?d[4]:(def.legs?st.legH/10:null)})});render();}\n`+h.slice(z);
 h=h.replace('ENG.init(scene3d);','ENG.init(scene3d);window.__S={T3:T3,s:scene3d,c:cam3d,r:rend3d};');
 await p.route('**/index.html',r=>r.fulfill({body:h,contentType:'text/html; charset=utf-8'}));
-await p.goto('http://localhost:8767/index.html');await p.waitForTimeout(2500);
+await p.goto('http://localhost:8767/index.html#c-home');await p.waitForTimeout(2500);
 await p.selectOption('#simWxMode','clear');await p.selectOption('#simGround',C.ground||'deck');
 await p.addScriptTag({path:__dirname+'/winter.js'});
 await p.evaluate(()=>{window.__items=[['t93',10,10,0]];document.getElementById('simSample').click();document.getElementById('sim3d').click()});await p.waitForTimeout(5000);

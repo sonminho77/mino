@@ -116,7 +116,14 @@ t('다른 메뉴는 한 바퀴 돌아 제자리로 온다', () => {
 t('복사 글: 집에 있는 것 제외, 선택 따로, 링크 없음', () => {
   const rs = [R('솥뚜껑 삼겹살', 2, [ing('삼겹살', 600, 'g', '정육·해산'), ing('소금', null, null, '양념·기타'), ing('레몬', 1, '개', '', { opt: 1 })])];
   const x = C.text(rs, O({ people: 4 }), [{ d: 1, m: 'dinner', id: '솥뚜껑 삼겹살' }, { d: 1, m: 'snack', id: null }], ['소금']);
-  assert.equal(x, '[캠핑 장보기] 1박2일 · 4명\n첫째 날 저녁: 솥뚜껑 삼겹살\n\n■ 정육·해산\n- 삼겹살 1.2kg\n\n■ 있으면 좋은 것\n- 레몬 2개\n\n캠핑놀이터 campnol.com');
+  assert.equal(x, '[캠핑 장보기] 1박2일 · 4명\n첫째 날 저녁: 솥뚜껑 삼겹살\n\n■ 솥뚜껑 삼겹살\n- 삼겹살 1.2kg\n- 레몬 2개 (선택)\n\n캠핑놀이터 campnol.com');
+  assert.equal(C.text(rs, O({ people: 4, sort: 'kind' }), [{ d: 1, m: 'dinner', id: '솥뚜껑 삼겹살' }], ['소금']), '[캠핑 장보기] 1박2일 · 4명\n첫째 날 저녁: 솥뚜껑 삼겹살\n\n■ 정육·해산\n- 삼겹살 1.2kg\n\n■ 있으면 좋은 것\n- 레몬 2개\n\n캠핑놀이터 campnol.com');
+});
+t('요리 순: 식단 차례로 묶고, 재료는 한 번만 나온다', () => {
+  const rs = [R('a', 2, [ing('소금', 1, '작은술', '양념·기타'), ing('치즈', 1, '장', '가공·유제품·면', { opt: 1 })]), R('b', 2, [ing('고기', 100, 'g', '정육·해산'), ing('소금', 1, '작은술', '양념·기타'), ing('치즈', 1, '장', '가공·유제품·면')])];
+  const g = C.groups(C.basket(rs, { people: 2 }, [{ id: 'b' }, { id: 'a' }]), 'dish'); assert.deepEqual(g.map(x => [x[0], x[1].map(i => i.n + i.text)]), [['b', ['고기100g', '치즈2장', '소금2작은술']]]);
+  const h = C.groups(C.basket(rs, { people: 2 }, [{ id: 'a' }, { id: 'b' }]), 'dish'); assert.deepEqual(h.map(x => x[0]), ['a', 'b']); assert.deepEqual(h.map(x => x[1].map(i => i.n)), [['치즈', '소금'], ['고기']]);
+  assert.equal(C.restore('{"sort":"kind"}', []).sort, 'kind'); assert.equal(C.restore('{"sort":"x"}', []).sort, 'dish');
 });
 t('저장값이 깨져도 처음 값으로 돌아온다', () => {
   for (const bad of [null, 'x', '{}', '{"people":99,"trip":"z","gear":5,"slots":[{"d":9,"m":"q","id":"nope"}]}', '[1]', '{"slots":3}']) {
@@ -160,7 +167,8 @@ t('고른 끼니를 기억하고, 없던 값은 버린다', () => {
 
 t('요리가 둘 이상이면 복사 글에 어디에 쓰는지 적고, 하나면 적지 않는다', () => {
   const rs = [R('부대찌개', 2, [ing('양파', 1, '개')]), R('카레(매운맛)', 2, [ing('양파', 1, '개'), ing('감자', 2, '개')])], s = id => ({ d: 1, m: 'dinner', id });
-  const two = C.text(rs, { people: 2, trip: 1 }, [s('부대찌개'), s('카레(매운맛)')], []); assert(two.includes('- 양파 2개 (부대찌개, 카레)')); assert(two.includes('- 감자 2개 (카레)'));
+  const one = C.text(rs, { people: 2, trip: 1 }, [s('부대찌개'), s('카레(매운맛)')], []); assert(one.includes('■ 부대찌개\n- 양파 2개 (카레에도)\n\n■ 카레\n- 감자 2개\n'), one);
+  const two = C.text(rs, { people: 2, trip: 1, sort: 'kind' }, [s('부대찌개'), s('카레(매운맛)')], []); assert(two.includes('- 양파 2개 (부대찌개, 카레)')); assert(two.includes('- 감자 2개 (카레)'));
   assert(C.text(rs, { people: 2, trip: 1 }, [s('부대찌개')], []).includes('- 양파 1개\n'));
 });
 

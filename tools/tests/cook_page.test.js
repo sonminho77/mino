@@ -114,6 +114,11 @@ const BASE = process.argv[2] || 'http://localhost:8766';
     await p.click('[data-del="0"]'); assert.equal(await p.$$eval('.cplmeals .cplad', a => a.length), 0);
     await p.click('.cdcard[href="#cook-budae-jjigae"]'); assert(await p.isVisible('#cookBox .cdkit a')); assert(/광고/.test(await p.textContent('#cookBox .cdkit')));
   });
+  await t('장보기는 요리 순이 기본이고, 종류 순으로 바꿔도 재료 수가 같다', {}, async p => {
+    await go(p, '#c-cook'); const heads = () => p.$$eval('#cookShop .cplcat', a => a.map(e => e.textContent)), n = () => p.$$eval('#cookShop li', a => a.length), names = (await slots(p)).map(C.short), h = await heads(), c = await n();
+    assert.deepEqual(h, names.filter(x => h.includes(x))); assert(h.length > 1); await p.click('[data-sort="kind"]'); assert.equal(await n(), c); assert((await heads()).every(x => [...C.GROUPS, '있으면 좋은 것'].includes(x)));
+    await p.reload(); await p.waitForSelector('.cplmeal', { state: 'attached' }); assert.equal(await p.getAttribute('[data-sort="kind"]', 'aria-pressed'), 'true');
+  });
   await t('비슷한 완제품은 이름을 밝혀 잇는다', { init: () => localStorage.setItem('campnol.cook.v1', '{"slots":[{"d":1,"m":"dinner","id":"coal-steak"},{"d":1,"m":"snack","id":"gambas"}]}') }, async p => {
     await go(p, '#c-cook'); assert.deepEqual(await p.$$eval('.cplkit', a => a.map(e => e.textContent)), ['찹스테이크 키트', '밀키트']);
   });
@@ -152,9 +157,9 @@ const BASE = process.argv[2] || 'http://localhost:8766';
   });
   await t('거르기 끼니는 아침·점심·저녁·안주·간식 순이다', {}, async p => { await go(p, '#c-cook'); assert.deepEqual(await p.$$eval('.cdc[data-k="meal"]', a => a.map(e => e.textContent)), ['전체', '아침·해장', '점심', '저녁', '안주', '간식·디저트']); });
   await t('장보기마다 어느 요리에 쓰는지 나오고, 초기화하면 처음 상태로 돌아온다', {}, async p => {
-    await go(p, '#c-cook'); const names = (await slots(p)).map(n => n.replace(/\s*\([^)]*\)/g, '')); const from = await p.$$eval('#cookShop li small', a => a.map(e => e.textContent)); assert.equal(from.length, await p.$$eval('#cookShop li', a => a.length)); assert(from.every(x => x.split(' · ').every(n => names.includes(n))));
+    await go(p, '#c-cook'); await p.click('[data-sort="kind"]'); const names = (await slots(p)).map(n => n.replace(/\s*\([^)]*\)/g, '')); const from = await p.$$eval('#cookShop li small', a => a.map(e => e.textContent)); assert.equal(from.length, await p.$$eval('#cookShop li', a => a.length)); assert(from.every(x => x.split(' · ').every(n => names.includes(n))));
     await p.click('[data-step="1"]'); await p.click('[data-trip="3"]'); await p.click('[data-kid]'); await p.click('[data-meal="lunch"]'); await p.click('#cookShop label >> nth=0'); await p.click('[data-reset]');
-    assert.equal(await p.textContent('[data-people]'), '2명'); assert.deepEqual(await p.$$eval('#cookPlan [aria-pressed="true"]', a => a.map(e => e.textContent)), ['1박2일', '아침', '저녁', '안주']); assert.equal(await p.$$eval('#cookShop li.have', a => a.length), 0); assert.equal((await slots(p)).length, 3);
+    assert.equal(await p.textContent('[data-people]'), '2명'); assert.deepEqual(await p.$$eval('#cookPlan [aria-pressed="true"]', a => a.map(e => e.textContent)).then(x => x.filter(y => !/ 순$/.test(y))), ['1박2일', '아침', '저녁', '안주']); assert.equal(await p.$$eval('#cookShop li.have', a => a.length), 0); assert.equal((await slots(p)).length, 3);
     await p.reload(); await p.waitForSelector('.cplmeal', { state: 'attached' }); assert.equal(await p.textContent('[data-people]'), '2명');
   });
   await t('주소 없이 들어오면 요리가 첫 화면이고, 메뉴는 요리·세팅 순이다', {}, async p => {

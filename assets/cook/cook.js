@@ -20,7 +20,7 @@
   var raw = null; try { raw = localStorage.getItem(KEY); } catch (e) { }
   var S = C.restore(raw, RS); S.month = new Date().getMonth() + 1;
   var seed = Date.now() % 1e9;
-  function save() { try { localStorage.setItem(KEY, JSON.stringify({ people: S.people, trip: S.trip, kid: S.kid, have: S.have, slots: S.slots, shown: S.shown, meals: S.meals })); } catch (e) { } }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ people: S.people, trip: S.trip, kid: S.kid, have: S.have, slots: S.slots, shown: S.shown, meals: S.meals, sort: S.sort })); } catch (e) { } }
   function make() { seed += 7919; S.slots = C.pick(RS, S, seed); S.shown = S.trip; }
   if (!S.slots) { make(); }
 
@@ -62,18 +62,18 @@
   function drawShop() {
     var list = C.basket(RS, S, S.slots), ad = false, h, many = S.slots.filter(function (s) { return BY[s.id]; }).length > 1;   /* 요리가 둘 이상이면 어느 요리에 쓰는지 함께 적는다 */
     h = '<div class="cplsh"><h3>장보기 · ' + S.people + '명</h3><button type="button" class="cplcopy" data-copy' + (list.length ? '' : ' disabled') + '>재료 복사</button></div>' +
+      (many ? '<div class="cplsort" role="group" aria-label="장보기 정렬"><button type="button" data-sort="dish" aria-pressed="' + (S.sort === 'dish') + '">요리 순</button><button type="button" data-sort="kind" aria-pressed="' + (S.sort === 'kind') + '">종류 순</button></div>' : '') +
       '<p class="cplhint">집에 있는 것은 눌러서 빼세요. 복사할 때도 빠집니다.' + (C.mild(RS, S, S.slots) ? ' 매운 선택 재료는 목록에서 뺐어요.' : '') + '</p>';
-    function rows(t, a) {
-      if (!a.length) { return; }
-      h += '<p class="cplcat">' + t + '</p><ul>' + a.map(function (i) {
+    var kind = S.sort === 'kind';
+    C.groups(list, S.sort).forEach(function (x) {
+      var t = x[0], a = x[1];
+      h += '<p class="cplcat' + (kind ? '' : ' dish') + '">' + esc(kind ? t : C.short(t)) + '</p><ul>' + a.map(function (i) {
         var on = S.have.indexOf(i.n) > -1, u = links[i.n];
         if (u) { ad = true; }
-        return '<li' + (on ? ' class="have"' : '') + '><label><input type="checkbox" data-have="' + esc(i.n) + '"' + (on ? ' checked' : '') + '><span>' + esc(i.n) + (many ? '<small>' + esc(i.from.map(C.short).join(' · ')) + '</small>' : '') + '</span><b>' + esc(i.text) + '</b></label>' +
+        return '<li' + (on ? ' class="have"' : '') + '><label><input type="checkbox" data-have="' + esc(i.n) + '"' + (on ? ' checked' : '') + '><span>' + esc(i.n) + (!kind && i.opt ? ' <em>선택</em>' : '') + (kind ? (many ? '<small>' + esc(i.from.map(C.short).join(' · ')) + '</small>' : '') : i.from.length > 1 ? '<small>' + esc(i.from.slice(1).map(C.short).join(' · ')) + '에도 써요</small>' : '') + '</span><b>' + esc(i.text) + '</b></label>' +
           (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer sponsored" aria-label="' + esc(i.n) + ' 쿠팡에서 보기">쿠팡</a>' : '') + '</li>';
       }).join('') + '</ul>';
-    }
-    C.GROUPS.forEach(function (g) { rows(g, list.filter(function (i) { return i.g === g && !i.opt; })); });
-    rows('있으면 좋은 것', list.filter(function (i) { return i.opt; }));
+    });
     if (!list.length) { h += '<p class="cplno">식단에 요리를 담으면 장볼 것이 여기에 모입니다.</p>'; }
     if (ad) { h += AD; }
     h += '<textarea class="cpltext" readonly hidden aria-label="장보기 목록 글"></textarea><p class="cplsay" role="status"></p>';
@@ -168,6 +168,7 @@
       if (S.slots.length >= C.MAX) { return; }
       S.slots.push(n); n.id = C.next(RS, S, S.slots, S.slots.length - 1) || null; sorted(); drawMeals(); drawShop(); save();
     }
+    else if (d.sort) { S.sort = d.sort; drawShop(); save(); var f = $('[data-sort="' + d.sort + '"]', shop); if (f) { f.focus({ preventScroll: true }); } }
     else if (d.copy !== undefined) { copy(b); }
   });
   function focus(q) { var x = $(q, meals); if (x) { x.focus({ preventScroll: true }); } }
@@ -183,7 +184,7 @@
     toggle(S.have, n); e.target.closest('li').classList.toggle('have', e.target.checked); save();
   });
   function copy(b) {
-    var t = C.text(RS, { people: S.people, trip: S.shown, kid: S.kid }, S.slots, S.have), say = $('.cplsay', shop);
+    var t = C.text(RS, { people: S.people, trip: S.shown, kid: S.kid, sort: S.sort }, S.slots, S.have), say = $('.cplsay', shop);
     function ok() { b.textContent = '복사했어요'; say.textContent = '장보기 목록을 복사했습니다.'; setTimeout(function () { b.textContent = '재료 복사'; say.textContent = ''; }, 1800); }
     function no() {                      /* 앱 안 브라우저처럼 클립보드가 막힌 곳: 예전 방식으로 한 번 더 */
       var a = $('.cpltext', shop), done = false; a.hidden = false; a.value = t; a.focus({ preventScroll: true }); a.select();

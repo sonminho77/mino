@@ -68,11 +68,11 @@
   }
   function merge(items) {
     var map = {}, out = [];
-    items.forEach(function (it) {
+    items.forEach(function (it, k) {
       it.r.ings.forEach(function (i) {
         if (i.nb || i.fuel || (i.hot && it.kid)) { return; }   /* 물, 화로대에 할 때만 드는 숯, 아이와 갈 때의 매운 선택 재료 */
         var o = map[i.n];
-        if (!o) { o = map[i.n] = { n: i.n, g: i.g, opt: true, sum: {}, order: [], from: [] }; out.push(o); }
+        if (!o) { o = map[i.n] = { n: i.n, g: i.g, k: k, opt: true, sum: {}, order: [], from: [] }; out.push(o); }
         if (!i.opt) { o.opt = false; }                 /* 한 요리라도 꼭 필요하면 필수 줄에 합친다 */
         if (o.from.indexOf(it.r.name) < 0) { o.from.push(it.r.name); }
         var u = i.u, x = (i.q2 || i.q) * it.serv / it.r.base;
@@ -147,6 +147,19 @@
     var by = byId(rs);
     return merge(plan.filter(function (s) { return by[s.id]; }).map(function (s) { return { r: by[s.id], serv: o.people, kid: o.kid }; }));
   }
+  /* 장보기를 묶는 두 가지: 요리 순(식단에 놓인 차례, 기본)과 종류 순. [제목, 재료들] 로 돌려준다.
+     여러 요리에 쓰는 재료는 합친 양으로 처음 나오는 요리에 한 번만 적는다 */
+  function groups(list, sort) {
+    if (sort === 'kind') {
+      return GROUPS.map(function (g) { return [g, list.filter(function (i) { return i.g === g && !i.opt; })]; })
+        .concat([['있으면 좋은 것', list.filter(function (i) { return i.opt; })]]).filter(function (x) { return x[1].length; });
+    }
+    var out = [], at = {};
+    list.slice().sort(function (a, b) { return (a.k - b.k) || (a.opt - b.opt); }).forEach(function (i) {
+      var n = i.from[0]; if (at[n] == null) { at[n] = out.length; out.push([n, []]); } out[at[n]][1].push(i);
+    });
+    return out;
+  }
   /* 식단에서 미리 알릴 것: 먼저 만들 요리가 빠졌거나, 매운 선택 재료를 뺐을 때 */
   function first(rs, plan, k) {
     var by = byId(rs), r = by[plan[k].id], n = r && r.need;
@@ -161,9 +174,10 @@
     var L = ['[캠핑 장보기] ' + TRIPS[o.trip] + ' · ' + o.people + '명'];
     plan.forEach(function (s) { if (by[s.id]) { L.push(DAYS[s.d] + ' ' + MEALS[s.m] + ': ' + by[s.id].name); } });
     var list = basket(rs, o, plan).filter(function (i) { return have.indexOf(i.n) < 0; }), many = plan.filter(function (s) { return by[s.id]; }).length > 1;   /* 요리가 둘 이상이면 어디에 쓰는지 적는다 */
-    function block(t, a) { if (a.length) { L.push('', '■ ' + t); a.forEach(function (i) { L.push('- ' + i.n + ' ' + i.text + (many ? ' (' + i.from.map(short).join(', ') + ')' : '')); }); } }
-    GROUPS.forEach(function (g) { block(g, list.filter(function (i) { return i.g === g && !i.opt; })); });
-    block('있으면 좋은 것', list.filter(function (i) { return i.opt; }));
+    groups(list, o.sort).forEach(function (x) {
+      L.push('', '■ ' + (o.sort === 'kind' ? x[0] : short(x[0])));
+      x[1].forEach(function (i) { var f = o.sort === 'kind' ? i.from : i.from.slice(1); L.push('- ' + i.n + ' ' + i.text + (o.sort !== 'kind' && i.opt ? ' (선택)' : '') + (many && f.length ? ' (' + f.map(short).join(', ') + (o.sort === 'kind' ? '' : '에도') + ')' : '')); });
+    });
     return L.concat('', '캠핑놀이터 campnol.com').join('\n');
   }
 
@@ -179,6 +193,7 @@
       trip: trip,
       meals: Array.isArray(v.meals) ? ORDER.filter(function (m) { return v.meals.indexOf(m) > -1; }) : null,   /* null 이면 일정에 맞는 끼니 */
       kid: v.kid === true,
+      sort: v.sort === 'kind' ? 'kind' : 'dish',
       have: Array.isArray(v.have) ? v.have.filter(function (x) { return typeof x === 'string'; }) : [],
       slots: slots && slots.length ? slots : null
     };
@@ -199,5 +214,5 @@
     return { name: name, at: at, people: o.people, trip: o.trip, meals: o.meals, kid: o.kid, have: o.have.slice(), shown: o.shown, slots: o.slots.map(function (s) { return { d: s.d, m: s.m, id: s.id }; }) };
   }
 
-  return { KEEP: KEEP, saves: saves, named: named, snap: snap, GROUPS: GROUPS, MEALS: MEALS, ORDER: ORDER, USUAL: USUAL, slots: slots, order: order, DAYS: DAYS, TRIPS: TRIPS, amount: amount, merge: merge, fits: fits, pick: pick, next: next, basket: basket, first: first, mild: mild, MAX: MAX, clash: clash, short: short, text: text, restore: restore };
+  return { KEEP: KEEP, saves: saves, named: named, snap: snap, GROUPS: GROUPS, MEALS: MEALS, ORDER: ORDER, USUAL: USUAL, slots: slots, order: order, DAYS: DAYS, TRIPS: TRIPS, amount: amount, merge: merge, fits: fits, pick: pick, next: next, basket: basket, groups: groups, first: first, mild: mild, MAX: MAX, clash: clash, short: short, text: text, restore: restore };
 });

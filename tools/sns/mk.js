@@ -7,7 +7,7 @@ h=h.slice(0,a)+`function sample(){st.w=${W};st.d=${W};wIn.value=${W};dIn.value=$
 h=h.replace("DOOR = (st && st.door) || 'skin'","DOOR = window.__door||(st && st.door) || 'skin'");h=h.replace('ENG.init(scene3d);','ENG.init(scene3d);window.__S={T3:T3,s:scene3d,c:cam3d,r:rend3d};');
 await p.route('**/index.html',r=>r.fulfill({body:h,contentType:'text/html; charset=utf-8'}));
 if(C.door)await p.addInitScript(d=>{window.__door=d},C.door);
-await p.goto('http://localhost:8767/index.html');await p.waitForTimeout(2500);
+await p.goto('http://localhost:8767/index.html#c-home');await p.waitForTimeout(2500);
 await p.selectOption('#simWxMode','clear');await p.selectOption('#simGround',C.ground||'deck');
 await p.evaluate(()=>{document.getElementById('simSample').click();document.getElementById('sim3d').click()});await p.waitForTimeout(5000);
 await p.addScriptTag({path:__dirname+'/'+(C.env||'winter.js')});await p.addScriptTag({path:__dirname+'/props.js'});
