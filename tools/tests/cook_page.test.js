@@ -59,12 +59,12 @@ const BASE = process.argv[2] || 'http://localhost:8766';
   await t('저장값이 깨졌을 때', { init: () => localStorage.setItem('campnol.cook.v1', '{"people":99,"slots":[{"d":1,"m":"dinner","id":"없는요리"}],"gear":"x"}') }, async p => { await go(p, '#c-cook'); assert.equal((await slots(p)).length, 3); });
   await t('거르기: 끼니·조건·재료, 0개면 지우기', {}, async p => {
     await go(p, '#c-cook'); const all = await count(p); assert(all >= 90);
-    await p.click('.cdc[data-v="dessert"]'); const d = await count(p); assert(d > 3 && d < 45); assert.equal(await p.textContent('#cookCount'), `요리 ${d}가지`);
+    await p.click('.cdc[data-v="dessert"]'); const d = await count(p); assert.equal(d, await p.evaluate(() => [...document.querySelectorAll('.cdish')].filter(e => JSON.parse(e.dataset.r).meals.includes('dessert')).length)); assert(d > 3 && d < all / 2); assert.equal(await p.textContent('#cookCount'), `요리 ${d}가지`);
     await p.click('.cdc[data-v="trend"]'); assert((await count(p)) <= d); await p.click('.cdc[data-k="have"] >> nth=0'); assert.equal(await count(p), 0); await p.click('#cookEmpty button'); assert.equal(await count(p), all);
     await p.click('.cdc[data-k="have"] >> nth=3'); await p.click('.cdc[data-k="have"] >> nth=0'); const top = await p.evaluate(() => { const g = [...document.querySelectorAll('.cdish')].filter(e => e.offsetParent).sort((a, b) => a.style.order - b.style.order)[0]; return JSON.parse(g.dataset.r).h; }); assert(top.includes(0) && top.includes(3));
   });
   await t('전체 검색과 함께: 없는 말이어도 식단은 남고, 지우기로 돌아온다', {}, async p => {
-    await go(p, '#c-cook'); await p.fill('#q', '삼겹살'); await p.waitForTimeout(400); const n = await count(p); assert(n > 3 && n < 30); assert.equal(await p.textContent('#cookCount'), `요리 ${n}가지`);
+    await go(p, '#c-cook'); await p.fill('#q', '삼겹살'); await p.waitForTimeout(400); const n = await count(p); assert.equal(n, await p.evaluate(() => [...document.querySelectorAll('.cdish')].filter(e => e.dataset.text.includes('삼겹살')).length)); assert(n > 3); assert.equal(await p.textContent('#cookCount'), `요리 ${n}가지`);
     await p.fill('#q', '없는말없는말'); await p.waitForTimeout(400); assert.equal(await count(p), 0); assert(await p.isVisible('#cookPlan')); await p.click('#cookEmpty button'); await p.waitForTimeout(400); assert((await count(p)) >= 90);
   });
   await t('상세 창: 열기, 인원, 담기, 뒤로 가기', {}, async p => {
