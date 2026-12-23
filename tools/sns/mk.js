@@ -10,7 +10,9 @@ if(C.door)await p.addInitScript(d=>{window.__door=d},C.door);
 await p.goto('http://localhost:8767/index.html#c-home');await p.waitForTimeout(2500);
 await p.selectOption('#simWxMode','clear');await p.selectOption('#simGround',C.ground||'deck');
 await p.evaluate(()=>{document.getElementById('simSample').click();document.getElementById('sim3d').click()});await p.waitForTimeout(5000);
-await p.addScriptTag({path:__dirname+'/'+(C.env||'winter.js')});await p.addScriptTag({path:__dirname+'/props.js'});
+// 겨울 장면: 시뮬레이터의 풀밭·숲 배경(넓거나 멀리 있는 것)을 숨긴다
+if(C.winter!==false)await p.evaluate(()=>{const {T3:T,s:S}=__S;let n=0;const L=[];S.traverse(o=>{if(!(o.isMesh||o.isInstancedMesh||o.isSprite||o.isPoints||o.isLine)||!o.visible)return;const b=new T.Box3().setFromObject(o),z=b.getSize(new T.Vector3()),c=b.getCenter(new T.Vector3());if(Math.max(z.x,z.z)>7||Math.hypot(c.x,c.z)>5||o.isInstancedMesh){o.visible=false;n++;}});});
+await p.addScriptTag({path:__dirname+'/'+(C.env||'winter.js')});await p.addScriptTag({path:__dirname+'/props.js'});await p.addScriptTag({path:__dirname+'/food.js'});
 if(C.winter!==false){await p.evaluate(y=>{if(y!=null)window.__snowY=y;__winter()},C.snowY??null);console.log(JSON.stringify(await p.evaluate(o=>__glow(o),C.glow||{})));for(const s of C.bulbs||[])await p.evaluate(s=>__bulbs(...s),s);}
 for(const s of C.lamps||[])await p.evaluate(s=>__lamp(...s),s);
 if(C.pre)await p.evaluate(C.pre);

@@ -37,6 +37,7 @@
    - 배경: `winter.js` 저녁 호숫가 / `winter_n.js` 밤 / `ridge.js` 눈보라 능선과 풍력발전기
    - 예시: `scene_evening.json` `scene_night.json` `scene_ridge.json` `scene_sale.json`. items = ["t텐트번호", x, y, 회전, 높이, 색], 좌표는 cm(왼쪽 위 기준)
    - 소품: `props.js` 의 `__rug __mug __kettle __smoke __crate`. 문 열린 텐트 안은 `__inside`
+   - 요리 소품: `food.js` 의 `__pot`(버너 위 전골 냄비, 돌려주는 값은 국물 높이) `__steam`(김) `__bowl`. 예시 `scene_cook.json` (카카오톡 공유 이미지 `assets/og/cook.jpg` 를 만든 장면)
    - 시험은 pr:1, 최종은 pr:2
 3. 카드: `cards2~5.py` 가 예시(글씨 Pretendard, 남색 #0D1536, 호박색 #FFC978, 주황 #FF8A66). 새 파일로 만들고 `node shots.js 폴더`
 4. **한 장씩 원본 크기로 열어 검수**: 글자 겹침·잘림, 장비 앞뒤, 사실·숫자.
