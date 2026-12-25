@@ -4024,6 +4024,221 @@ window.SIM_T2 = {}; ("hub v.551 i lx0 n2.52 k.97 xh.481 bw.55 as.293:244|hub v.5
       })();
       return T;
     }
+    /* ===== 미니멀웍스 35종 — 공식 상세페이지 치수 그림·폴 구조·제품 사진 기준 ===== */
+    function mwSpecs(Z, T) {
+      var P = T.P, BK = T.BK, rect = T.rect, dk = T.dk, fam = T.fam, visor = T.visor, arc = T.arc, mh = T.mh;
+      function b2(k, L, o) { return ['front', 'back'].map(function (e) { return P(k, L, Object.assign({ on: e }, o || {})); }); }
+      function mx(L) { return L.map(function (p) { return p.length > 3 ? [-p[0], p[1], p[2], p[3]] : [-p[0], p[1], p[2]]; }); }
+      function lin(a, b, n) { var o = []; for (var i = 0; i <= n; i++) { var t = i / n; o.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]); } return o; }
+      function base(dim, o) { return Object.assign({ dim: dim, rot: 1, skw: 0, sag: 0.015, pr: 1, pole: 'dark', ribs: {}, strips: [], poles: [], paths: [], panels: [], seams: [], hoods: [], guys: null }, o); }
+
+      /* 쉘터 G 계열 "더블 크로스": 모서리에서 뒤로 넘는 메인 폴 2 + 옆 가운데에서 앞뒤로 눕는 아치 2.
+         C = 메인×아치 교차점, X = 메인×메인 교차점 */
+      function gsh(W, D, H, o) {
+        var b = W / 2, tip = D / 2, cx = o.cx, cz = o.cz, af = o.af || 0, ax = o.ax || cx * 0.72, ay = o.ay || 0.885, kx = o.kx || cx * 0.5, ky = o.ky || 0.46, xy = o.xy || 0.9, lx = o.lx || cx * 0.22;
+        var C = [kx, H * ky, (cz * 0.905 + b * 0.85) / 2], X = [0, H * xy, cz * 0.42], r = function (t) { return Math.sqrt(1 - t * t); };
+        var m1 = [cx, 0, cz], m2 = [(cx + kx) / 2 + 2, H * ky * 0.52, cz * 0.99], m4 = [kx * 0.46, H * (ky + (xy - ky) * 0.55), cz * 0.735], a1 = [af, 0, b], a2 = [af + (kx - af) * 0.5, H * ky * 0.52, b * 0.955];
+        var u = [0.68, 0.86, 0.965, 1].map(function (t, i) { return [kx + (ax - kx) * [0.5, 0.79, 0.95, 1][i], H * (ky + (ay - ky) * [0.46, 0.78, 0.96, 1][i]), i === 3 ? 0 : C[2] * [0.83, 0.56, 0.26][i]]; });
+        var l1 = [lx * 0.72, H * (xy + (1 - xy) * 0.72), X[2] * 0.52], l2 = [lx, H, 0], Q = [m1, m2, C].concat(u), F = Q.map(function (p, i) { var t = p[1] / (H * ay), cv = (o.fb || -0.025) * tip * Math.sin(Math.PI * t); return [i === 6 ? ax : tip + (ax - tip) * t + cv, p[1], 0]; });
+        var S = base([D, W, H], Object.assign({ col: o.col, col2: o.lens || '#232527', roofCol: o.roof || o.col, doorCol: o.door || o.col, trim: o.tr, trimR: o.tr2 || o.tr, seamC: o.sm || dk(o.col, 0.72), skirt: dk(o.col, 0.85), skw: o.sk || 0, hem: { c: o.hem || dk(o.col, 0.6), r: 0.8 }, sag: 0.018 }, o.x || {}));
+        var R = S.ribs, k = o.k || {}; Object.assign(R, { Q: Q, F: F, ml: [m1, m2, C], al: [a1, a2, C], dl: [a1, a2, C, m4, X], U: [C].concat(u), V: [C, m4, X, l1, l2], L: [X, l1, l2], M: [m1, m2, C, m4, X, [-l1[0], l1[1], l1[2]], [-lx, H, 0]], A: [a1, a2, C].concat(u) });
+        ['Q', 'F', 'ml', 'al', 'dl', 'U', 'V', 'L', 'M', 'A'].forEach(function (n) { R[n + '_'] = mx(R[n]); });
+        if (o.G) { R.G = Q.map(function (p, i) { return o.G[i]; }); R.G_ = mx(R.G); }
+        [['', 'front'], ['_', 'back']].forEach(function (e) { var s = e[0];
+          if (o.G) { S.strips.push(['Q' + s, 'G' + s, { tag: 'side', cx: 0, c: k.fs }], ['G' + s, 'F' + s, { tag: e[1], cx: 0, c: k.f }]); } else { S.strips.push(['Q' + s, 'F' + s, { tag: e[1], cx: 0, c: k.f, sag: 0.012 }]); }
+          S.strips.push(['ml' + s, 'al' + s, { tag: 'side', cx: 0, c: k.t }], ['U' + s, 'V' + s, { tag: 'fx', cx: 0, c: k.r || 'roof' }]); });
+        S.strips.push(['dl', 'dl_', { tag: 'side', cx: 0, c: k.d }], ['L', 'L_', { tag: 'fx', cx: 0, c: k.l || 'c2' }]);
+        S.gnd = [[tip, 0], [cx, cz], [af, b], [-af, b], [-cx, cz], [-tip, 0]];
+        if (o.pole !== 0) { var ot = o.out == null ? 5 : o.out; ['', '_'].forEach(function (s) { S.poles.push({ p: [['M' + s, 0, 6]], o: o.cap ? { out: 2.5, lift: 5, cap: X[2] * 0.92, cc: o.cap, cr: 2, r: 1.1 } : { out: 2.5, lift: 3, r: 1.1 } }, { p: [['A' + s, 0, 6]], o: { out: ot, lift: o.al || 0, r: 1.1 } }); }); }
+        /* 앞뒤 문: 아치 지퍼 + 가운데 지퍼 */
+        var dh = o.dh || 0.8, dw = o.dw || 0.92, d = [[cz * dw, 6], [-cz * dw, 6]], t; for (t = 1; t < 16; t++) { var ag = Math.PI * t / 16; d.push([-cz * dw * Math.sign(Math.cos(ag)) * Math.pow(Math.abs(Math.cos(ag)), 0.62), H * dh * Math.pow(Math.sin(ag), 0.86)]); }
+        if (o.cres) { S.panels = S.panels.concat(b2('win', [[-cz * 0.6, H * dh * 0.84], [-cz * 0.34, H * dh * 0.95], [0, H * dh * 0.985], [cz * 0.34, H * dh * 0.95], [cz * 0.6, H * dh * 0.84]], { noline: 1, dz: 1 })); }
+        if (o.nd !== 1) { S.panels = S.panels.concat(b2('door', d, { fr: o.df || o.tr, fw: o.dfw || 1.8, roll: [[cz * 0.42, H * dh * 1.02], [-cz * 0.42, H * dh * 1.02]] })); ['front', 'back'].forEach(function (e) { S.seams.push({ on: e, l: [[0, 5], [0, H * dh * 0.99]], r: 0.6, c: o.df || o.tr }); }); }
+        /* 옆 아래 삼각면 환기 차양 */
+        if (o.vent !== 0) { [1, -1].forEach(function (i) { var y = H * ky * 0.55; S.hoods.push({ a: [i * (af + (cx - af) * 0.3), y], b: [i * (af + (cx - af) * 0.66), y], t: [i * (af + (cx - af) * 0.47), y + H * 0.095], d: 10, c: dk(o.col, 0.6), cr: 0.9 }); S.seams.push({ l: [[i * (kx * 0.56 + af * 0.4), y * 0.98], [i * (cx * 0.47), y + 2], [i * (cx * 0.72), y * 0.98]], r: 0.5, c: dk(o.col, 0.6) }); }); }
+        if (o.tw) { S.panels.push(P(o.tw, [[-kx * 0.84, H * ky * 0.97], [-af - 3, 9], [af + 3, 9], [kx * 0.84, H * ky * 0.97]], { fr: o.tf || o.tr, fw: 1.6, roll: [[-kx * 0.8, H * ky], [kx * 0.8, H * ky]] })); }
+        S.guys = o.ng ? null : [[C[0], C[1], C[2] + 3, cx + 40, b + 90], [-C[0], C[1], C[2] + 3, -cx - 40, b + 90]]; return S;
+      }
+      var G0 = { cx: 143, cz: 150, tr: '#1c1d1f', cap: '#17181a' }, GE = { cx: 160, cz: 162.5, tr: '#1c1d1f', cap: '#17181a' };
+      Z[526] = gsh(350, 300, 170, Object.assign({}, G0, { col: '#2a2b2e' })); Z[527] = gsh(350, 300, 180, Object.assign({}, G0, { col: '#57583a', tr: '#26271c', tw: 'door' })); Z[529] = gsh(350, 300, 170, Object.assign({}, G0, { col: '#738c72', tr: '#1f2321' }));
+      Z[528] = gsh(380, 400, 185, Object.assign({}, GE, { col: '#29292b', tw: 'door', sk: 11 })); Z[530] = gsh(380, 400, 185, Object.assign({}, GE, { col: '#383b40' }));
+      Z[533] = gsh(465, 465, 220, { cx: 188, cz: 198, tr: '#20211a', cap: '#17181a', col: '#57583c', tw: 'win', cres: 1, dh: 0.82 }); Z[3290] = gsh(465, 465, 220, { cx: 188, cz: 198, tr: '#20211a', cap: '#17181a', col: '#57583c', tw: 'win', cres: 1, dh: 0.82 });
+      Z[525] = gsh(260, 288, 124, { cx: 100, cz: 110, tr: '#2b2f31', col: '#c3d5d2', lens: '#bfd2cf', sm: '#7f9391', hem: '#8da19f', df: '#25282a', dfw: 2.6, out: 3, sk: 7 });
+      Z[543] = (function () {
+        var S = gsh(400, 400, 210, { cx: 160, cz: 172, tr: '#2d3a44', col: '#566d7d', lens: '#4d6271', sm: '#33424d', tw: 'door', pole: 0, sk: 12, dh: 0.82 }), dn = function (L, q) { return L.map(function (p) { return [p[0] * 0.965, p[1] ? p[1] - 7 : 0, p[2] * 0.955]; }); };
+        ['M', 'A', 'M_', 'A_'].forEach(function (n) { S.paths.push({ np: 1, mir: 1, c: '#25292e', r: 6, p: dn(S.ribs[n]) }); }); return S;
+      })();
+      /* 구아바 3: 같은 뼈대에 두 색 플라이(폴은 안쪽) */
+      Z[521] = (function () {
+        var S = gsh(270, 400, 137, { cx: 115, cz: 124, kx: 40, ax: 84, ay: 0.82, xy: 0.86, lx: 28, tr: '#2a2422', col: '#d9822f', lens: '#d8cfc0', roof: '#d8cfc0', sm: '#c2752c', hem: '#a85f22', pole: 0, vent: 0, nd: 1, fb: -0.03, k: { t: 'c2', l: 'cloth' } });
+        S.rot = 0; S.doorCol = '#d9822f'; S.panels = [P('door', [[-32, 60], [32, 60], [2, 12]], { fr: '#2a2422', fw: 1.8 })].concat(b2('door', [[112, 4], [-112, 4], [-106, 48], [-84, 84], [-50, 104], [50, 104], [84, 84], [106, 48]], { noline: 1, roll: [[50, 107], [-50, 107]] }));
+        S.hoods = [{ a: [-30, 64], b: [30, 64], t: [0, 82], d: 9, c: '#b2661f', cr: 0.9 }]; S.guys = [[40, 63, 118, 110, 210], [-40, 63, 118, -110, 210], [200, 2, 0, 230, 0], [-200, 2, 0, -230, 0]]; S.guys.length = 2; return S;
+      })();
+      /* 랜드마크: 앞뒤 틀까지 흰 슬리브, 면마다 메쉬 */
+      Z[518] = (function () {
+        var H = 210, W = '#dfe3e8', S = gsh(420, 520, H, { cx: 128, cz: 204, kx: 78, ky: 0.43, af: 34, ax: 172, ay: 0.87, lx: 24, tr: '#c9ced5', cap: '#c3c9d1', col: W, lens: '#d5dae0', sm: '#b9c0c9', hem: '#aeb5be', vent: 0, nd: 1, sk: 12, out: 1, G: [[246, 0, 146], [234, H * 0.24, 143], [220, H * 0.43, 136], [206, H * 0.63, 118], [190, H * 0.78, 82], [177, H * 0.85, 38], [172, H * 0.87, 0]] });
+        S.rot = 0; S.gnd = [[260, 0], [246, 146], [128, 204], [-128, 204], [-246, 146], [-260, 0]]; S.poles.forEach(function (p) { p.o.pc = '#c5cbd3'; }); var Y = function (t) { return H * t; };
+        S.panels = [P('win', [[214, Y(0.17)], [134, Y(0.17)], [92, Y(0.43)], [150, Y(0.72)], [190, Y(0.55)]], { fr: '#eef1f4', fw: 4 }), P('win', [[-214, Y(0.17)], [-190, Y(0.55)], [-150, Y(0.72)], [-92, Y(0.43)], [-134, Y(0.17)]], { fr: '#eef1f4', fw: 4 }), P('win', [[6, Y(0.17)], [5, Y(0.76)], [30, Y(0.7)], [68, Y(0.44)], [42, Y(0.17)]], { fr: '#eef1f4', fw: 4 }), P('win', [[-6, Y(0.17)], [-42, Y(0.17)], [-68, Y(0.44)], [-30, Y(0.7)], [-5, Y(0.76)]], { fr: '#eef1f4', fw: 4 }), P('win', [[118, Y(0.17)], [52, Y(0.17)], [79, Y(0.36)]], { fr: '#eef1f4', fw: 4 }), P('win', [[-118, Y(0.17)], [-79, Y(0.36)], [-52, Y(0.17)]], { fr: '#eef1f4', fw: 4 }), P('win', [[92, Y(0.5)], [52, Y(0.72)], [66, Y(0.8)], [140, Y(0.79)], [138, Y(0.72)]], { on: 'fx', fr: '#eef1f4', fw: 4 }), P('win', [[-92, Y(0.5)], [-138, Y(0.72)], [-140, Y(0.79)], [-66, Y(0.8)], [-52, Y(0.72)]], { on: 'fx', fr: '#eef1f4', fw: 4 })].concat(b2('door', [[136, 8], [-136, 8], [-126, Y(0.42)], [-104, Y(0.65)], [-60, Y(0.79)], [60, Y(0.79)], [104, Y(0.65)], [126, Y(0.42)]], { fr: '#c9ced5', fw: 1.6, roll: [[60, Y(0.82)], [-60, Y(0.82)]] }));
+        return S;
+      })();
+      /* 빅볼 R: 둥근 돔, 앞문 양옆 폴, 색 나눔 */
+      Z[534] = (function () {
+        var H = 230, A = '#c9652a', N = '#262a40', S = gsh(550, 550, H, { cx: 168, cz: 226, kx: 84, ky: 0.42, ax: 178, ay: 0.83, xy: 0.88, lx: 52, tr: N, col: A, lens: '#a9a790', roof: '#a9a790', sm: '#54402f', hem: N, vent: 0, nd: 1, out: 2.5, fb: 0.16, k: { t: 'c2', f: 'c2', l: 'cloth' }, G: [[251, 0, 118], [248, H * 0.22, 116], [236, H * 0.42, 110], [219, H * 0.6, 94], [200, H * 0.74, 64], [184, H * 0.81, 30], [178, H * 0.83, 0]] }), Y = function (t) { return H * t; };
+        S.gnd = null; S.doorCol = '#b9b8a4'; S.col2 = '#a9a790';
+        var ov = function (x0) { var L = []; for (var i = 0; i < 12; i++) { var t = i / 12 * 6.2832; L.push([x0 + 40 * Math.cos(t), 0]); } return L; };
+        S.panels = [P('trim', rect(-300, 300, 0, 17)), P('trim2', [[212, Y(0.42)], [150, Y(0.3)], [150, Y(0.4)], [206, Y(0.52)]], { noline: 1 }), P('door', [[-68, Y(0.41)], [68, Y(0.41)], [3, 22]], { fr: '#3a332c', fw: 1.8 })].concat(b2('trim', rect(-300, 300, 0, 17)), b2('door', [[104, 18], [-104, 18], [-98, Y(0.4)], [-80, Y(0.6)], [-50, Y(0.7)], [50, Y(0.7)], [80, Y(0.6)], [98, Y(0.4)]], { fr: '#6d6c5c', fw: 2, roll: [[50, Y(0.73)], [-50, Y(0.73)]] })); S.trimR = '#d9dad8';
+        S.paths = [1, -1].map(function (i) { return { np: 1, mir: 1, pc: '#2b2c30', r: 1.2, p: [[i * 258, 0, 122], [i * 254, Y(0.22), 119], [i * 241, Y(0.43), 112], [i * 224, Y(0.61), 96], [i * 205, Y(0.755), 65]] }; });
+        S.hoods = [{ on: 'front', ctr: 1, a: [58, Y(0.735)], t: [0, Y(0.8)], d: 13, c: '#9c4d1f', cr: 1.4 }, { on: 'back', ctr: 1, a: [58, Y(0.735)], t: [0, Y(0.8)], d: 13, c: '#9c4d1f', cr: 1.4 }]; S.quads = [{ p: [[-30, H - 1.2, 54], [30, H - 1.2, 54], [36, H + 0.6, 14], [-36, H + 0.6, 14]], sag: 0, mir: 1, k: 'win' }]; return S;
+      })();
+
+      /* 뚜띠: 앞뒤는 더블 크로스, 가운데는 터널 */
+      Z[515] = (function () {
+        var L = 760, W = 400, H = 220, c = '#4b4735', D = '#1d1d18', m1 = [292, 0, 191], m2 = [258, 46, 190], C = [224, 92, 181], a1 = [156, 0, 200], a2 = [189, 46, 192], S = base([L, W, H], { rot: 0, col: c, roofCol: c, doorCol: c, col2: '#26261f', trim: D, seamC: '#2c2b20', skirt: dk(c, 0.85), skw: 9, hem: { c: '#2c2b20', r: 0.8 }, sag: 0.014 });
+        var u = [[266, 140, 150], [302, 172, 104], [328, 190, 50], [336, 194, 0]], v = [[196, 138, 158], [172, 178, 112], [156, 203, 56], [150, 210, 0]], R = S.ribs;
+        R.Q = [m1, m2, C].concat(u); R.F = [[380, 0, 0], [371, 46, 0], [361, 92, 0], [350, 140, 0], [342, 172, 0], [337, 190, 0], [336, 194, 0]]; R.G = [[343, 0, 179], [331, 46, 172], [320, 92, 160], [317, 140, 134], [322, 172, 94], [331, 190, 48], [336, 194, 0]]; R.ml = [m1, m2, C]; R.al = [a1, a2, C]; R.U = [C].concat(u); R.V = [C].concat(v); R.dl = [a1, a2, C].concat(v); R.h = [[0, 0, 200], [0, 48, 197], [0, 98, 184], [0, 148, 152], [0, 188, 108], [0, 213, 55], [0, 220, 0]]; R.M = [m1, m2, C].concat(v); R.A = [a1, a2, C].concat(u);
+        ['Q', 'F', 'G', 'ml', 'al', 'U', 'V', 'dl', 'M', 'A'].forEach(function (n) { R[n + '_'] = mx(R[n]); });
+        ['', '_'].forEach(function (s) { var e = s ? 'back' : 'front'; S.strips.push(['Q' + s, 'G' + s, { tag: 'side', cx: 0, sag: 0.01 }], ['G' + s, 'F' + s, { tag: e, cx: 0, sag: 0.008 }], ['ml' + s, 'al' + s, { tag: 'side', cx: 0 }], ['U' + s, 'V' + s, { tag: 'fx', c: 'roof', cx: 0 }], ['dl' + s, 'h', { tag: 'side', cx: 0 }]); S.poles.push({ p: [['M' + s, 0, 6]], o: { out: 2.5, lift: 3, r: 1.1 } }, { p: [['A' + s, 0, 6]], o: { out: 3, lift: 3, cap: 110, cc: '#3a3829', cr: 1.8, r: 1.1 } }); }); S.poles.push({ p: [['h', 0, 6]], o: { out: 2, lift: 2, r: 1.1 } });
+        S.gnd = [[380, 0], [343, 179], [292, 191], [156, 200], [-156, 200], [-292, 191], [-343, 179], [-380, 0]]; var d = [[168, 6], [-168, 6], [-160, 58], [-138, 112], [-104, 146], [-56, 165], [0, 170], [56, 165], [104, 146], [138, 112], [160, 58]];
+        S.panels = [P('door', [[84, 7], [-84, 7], [-82, 112], [-66, 142], [-44, 152], [44, 152], [66, 142], [82, 112]], { fr: '#2f2d22', fw: 1.8, roll: [[44, 157], [-44, 157]] })].concat(b2('win', [[-112, 146], [-60, 167], [0, 173], [60, 167], [112, 146]], { noline: 1, dz: 1 }), b2('door', d, { fr: D, fw: 1.8, roll: [[70, 172], [-70, 172]] }));
+        [1, -1].forEach(function (i) { S.hoods.push({ a: [i * 208, 42], b: [i * 246, 42], t: [i * 227, 58], d: 8, c: '#2f2d22', cr: 0.9 }); }); S.quads = [{ p: [[-34, 219, 26], [34, 219, 26], [26, 221.5, 4], [-26, 221.5, 4]], sag: 0, mir: 1, k: 'win' }]; S.guys = [[224, 92, 184, 300, 290], [-224, 92, 184, -300, 290], [0, 110, 184, 0, 300]]; return S;
+      })();
+
+      /* 파프리카 계열: 같은 쪽 바닥에서 올라가 반대쪽으로 넘는 폴 2개. 옆(긴 면)이 문 */
+      function pap(o) {
+        var a = o.a, H = o.H, zf = o.zf, zt = o.zt || zf, th = o.th || a, q = o.q, half = q.map(function (p) { return [a * p[0], H * p[1], p[2]]; }), n = half.length - 1, P1 = half.concat(mx(half.slice(0, -1)).reverse());
+        var gh = half.map(function (p, i) { if (!o.zt) { return [a * (1 - i / n), 0, zf]; } return i < 3 ? [a + (th - a) * i / 2, 0, zf + (zt - zf) * i / 2] : [th * (1 - (i - 2) / (n - 2)), 0, zt]; }); gh[0] = [a, o.y0 || 0, zf]; half[0] = P1[0] = gh[0].slice(); P1[P1.length - 1] = [-a, o.y0 || 0, zf]; var gg = gh.concat(mx(gh.slice(0, -1)).reverse());
+        var S = base(o.dim, { rot: o.rot || 0, col: o.col, col2: o.col2 || o.col, roofCol: o.roof || o.col, doorCol: o.door || o.col, trim: o.tr, trimR: o.tb || o.tr, seamC: o.sm || dk(o.col, 0.72), hem: { c: o.hem || dk(o.col, 0.6), r: 0.7 }, pr: 0.8, sag: o.sag || 0.02 }), R = S.ribs, j = o.x;
+        R.P = P1; R.B = gg; S.strips.push(['B', 'P', { tag: 'side', cx: 0 }]);
+        if (o.dome) { R.C = o.c.map(function (p) { return [a * p[0], H * p[1], 0]; }); R.C[0] = [a, 3, 0]; R.E = half; R.C_ = mx(R.C); R.E_ = mx(half); S.strips.push(['E', 'C', { tag: 'front', cx: 0 }], ['E_', 'C_', { tag: 'back', cx: 0 }]); }
+        else { R.E = half.slice(0, j + 1); R.C = lin([a - 1, 0, 0], half[j], j); R.E_ = mx(R.E); R.C_ = mx(R.C); S.strips.push(['E', 'C', { tag: 'front', cx: 0 }], ['E_', 'C_', { tag: 'back', cx: 0 }]); R.t = P1.slice(j, P1.length - j); R.r = R.t.map(function (p, i) { return [p[0], p[1] - (i && i < R.t.length - 1 ? 1.5 : 0), 0]; }); S.strips.push(['t', 'r', { tag: 'fx', c: 'roof', cx: 0 }]); }
+        S.guys = [[half[2][0], half[2][1], half[2][2], a + 60, zf + 50], [-half[2][0], half[2][1], half[2][2], -a - 60, zf + 50]]; return S;
+      }
+      function paprika(L, W, H, c) {
+        var a = L / 2, S = pap({ dim: [L, W, H], a: a, H: H, zf: W / 2, x: 3, q: [[1, 0, W / 2], [0.885, 0.3, W * 0.32], [0.76, 0.585, W * 0.14], [0.62, 0.8, 0], [0.45, 0.925, 13], [0.24, 0.985, 21], [0, 1, 24]], col: c, door: dk(c, 1.03), tr: dk(c, 0.55), tb: '#24282c', sm: dk(c, 0.7) });
+        S.panels = [P('trim2', rect(-a - 5, a + 5, 0, 9)), P('door', [[a * 0.6, 10], [-a * 0.85, 10], [-a * 0.74, H * 0.36], [-a * 0.6, H * 0.6], [-a * 0.42, H * 0.77], [-a * 0.18, H * 0.87], [a * 0.08, H * 0.89], [a * 0.3, H * 0.83], [a * 0.47, H * 0.68], [a * 0.56, H * 0.48], [a * 0.6, H * 0.26]], { fr: dk(c, 0.62), fw: 2, roll: [[-a * 0.7, 14], [a * 0.5, 14]] })].concat(b2('trim2', rect(-W, W, 0, 9)));
+        ['front', 'back'].forEach(function (e) { S.hoods.push({ on: e, ctr: 1, a: [W * 0.1, H * 0.47], t: [0, H * 0.58], d: 9, c: dk(c, 0.6), cr: 0.9 }); S.seams.push({ on: e, l: [[W * 0.24, H * 0.36], [W * 0.12, H * 0.47], [0, H * 0.5], [-W * 0.12, H * 0.47], [-W * 0.24, H * 0.36]], r: 0.5, c: dk(c, 0.6) }); });
+        S.poles = [{ p: [['P', 0, 4]], o: { half: 1, out: 1.5, r: 0.9 } }, { p: [['P', 12, 8]], o: { half: 1, out: 1.5, r: 0.9 } }]; S.paths.push({ mir: 1, c: dk(c, 0.92), r: 2.4, p: S.ribs.P.slice(4, 9).map(function (p) { return [p[0], p[1] + 1, p[2] + 2]; }) }); return S;
+      }
+      Z[509] = paprika(230, 140, 120, '#b3262b'); Z[510] = paprika(230, 180, 130, '#b3262b');
+      function dp(L, W, H, zf, th, c, rot) {
+        var a = L / 2, S = pap({ dim: [L, W, H], rot: rot, a: a, H: H, zf: zf, zt: W / 2, th: th, y0: 2, x: 3, q: [[1, 0, zf], [0.89, 0.3, zf * 0.66], [0.765, 0.585, zf * 0.3], [0.63, 0.81, 0], [0.46, 0.925, 13], [0.25, 0.985, 20], [0, 1, 22]], col: c, tr: dk(c, 0.6), sm: dk(c, 0.7) });
+        S.panels = [P('door', [[1, 4], [-th * 0.94, 4], [-a * 0.68, H * 0.58], [-a * 0.48, H * 0.8], [1, H * 0.87]], { noline: 1, roll: [[-th * 0.88, 12], [-a * 0.42, H * 0.76]] })]; S.seams.push({ l: [[0, 4], [0, H * 0.96]], r: 0.8, c: dk(c, 0.55) }, { l: [[a * 0.86, 4], [a * 0.7, H * 0.58], [a * 0.5, H * 0.84]], r: 0.5, c: dk(c, 0.7) }, { l: [[-a * 0.86, 4], [-a * 0.7, H * 0.58], [-a * 0.5, H * 0.84]], r: 0.5, c: dk(c, 0.7) });
+        ['front', 'back'].forEach(function (e) { S.hoods.push({ on: e, ctr: 1, a: [zf * 0.36, H * 0.34], t: [0, H * 0.46], d: 9, c: dk(c, 0.6), cr: 0.9 }); }); return S;
+      }
+      Z[511] = dp(225, 200, 105, 50, 92, '#c02429', 0); Z[512] = dp(225, 360, 117, 70, 88, '#c02429', 1);
+      /* 폼므: X폴 + 릿지, 앞뒤 대칭 전실 */
+      Z[520] = (function () {
+        var a = 115, H = 129, c = '#303032', D = '#1d1d1f', S = pap({ dome: 1, dim: [230, 307, H], rot: 0, a: a, H: H, zf: 73, zt: 153, th: 48, y0: 3, q: [[1, 0, 73], [0.9, 0.3, 64], [0.74, 0.57, 55], [0.54, 0.78, 50], [0.34, 0.9, 52], [0.15, 0.955, 57], [0, 0.965, 61]], c: [[1, 0], [0.95, 0.3], [0.83, 0.57], [0.64, 0.79], [0.41, 0.93], [0.18, 0.99], [0, 1]], col: c, tr: D, sm: D });
+        S.panels = [P('door', [[-1, 4], [-48, 4], [-88, 40], [-66, 92], [-36, 114], [-1, 118]], { noline: 1, roll: [[-3, 14], [-3, 108]] })]; S.seams.push({ l: [[0, 5], [0, H * 0.94]], r: 0.8, c: D }, { l: [[50, 5], [0, H * 0.94]], r: 0.6, c: D }, { l: [[-50, 5], [0, H * 0.94]], r: 0.6, c: D });
+        ['front', 'back'].forEach(function (e) { S.hoods.push({ on: e, ctr: 1, a: [44, H * 0.4], t: [0, H * 0.54], d: 9, c: D, cr: 0.9 }); }); return S;
+      })();
+      /* 로맨틱터틀: X폴 자립, 문 테두리 회색 띠 */
+      Z[524] = (function () {
+        var a = 110, H = 105, c = '#cdbb2f', G = '#b5b0a4', q = [[1, 0, 65], [0.86, 0.24, 60], [0.7, 0.46, 54], [0.52, 0.66, 49], [0.33, 0.825, 46], [0.15, 0.93, 45], [0, 0.96, 46]], S = pap({ dome: 1, dim: [220, 130, H], a: a, H: H, zf: 65, q: q, c: [[1, 0], [0.97, 0.28], [0.87, 0.56], [0.7, 0.78], [0.46, 0.925], [0.2, 0.985], [0, 1]], col: c, col2: G, tr: '#3b3d40', tb: '#3b3d40', sm: '#a89a22', hem: '#2e3033' });
+        S.panels = [P('trim2', rect(-120, 120, 0, 12)), P('door', [[-a * 0.88, 14], [-a * 0.62, H * 0.44], [-a * 0.34, H * 0.71], [-4, H * 0.87], [4, H * 0.87], [a * 0.34, H * 0.71], [a * 0.62, H * 0.44], [a * 0.88, 14]], { noline: 1, roll: [[-a * 0.8, 15], [a * 0.8, 15]] })].concat(b2('trim2', rect(-80, 80, 0, 12)), b2('c2', [[52, H * 0.44], [-52, H * 0.44], [-30, H * 0.68], [-9, H * 0.84], [9, H * 0.84], [30, H * 0.68]], { noline: 1 }));
+        S.seams.push({ l: [[-a * 0.9, 13], [-a * 0.74, H * 0.32], [-a * 0.54, H * 0.55], [-a * 0.33, H * 0.745], [-a * 0.12, H * 0.87], [-2, H * 0.905]], w: 11, c: G }, { l: [[a * 0.9, 13], [a * 0.74, H * 0.32], [a * 0.54, H * 0.55], [a * 0.33, H * 0.745], [a * 0.12, H * 0.87], [2, H * 0.905]], w: 11, c: G });
+        S.paths = [{ np: 1, mir: 1, pc: '#26272a', r: 0.9, p: [[a + 2, 0, 67], [a * 0.95, H * 0.3, 58], [a * 0.8, H * 0.62, 45], [a * 0.5, H * 0.91, 24], [0, H * 1.03, 0], [-a * 0.5, H * 0.91, -24], [-a * 0.8, H * 0.62, -45], [-a * 0.95, H * 0.3, -58], [-a - 2, 0, -67]] }, { np: 1, pc: '#26272a', r: 0.8, p: [[0, H * 0.96, 48], [0, H * 1.02, 24], [0, H * 1.035, 0], [0, H * 1.02, -24], [0, H * 0.96, -48]] }]; return S;
+      })();
+      /* EL 1.6: X폴 + 한쪽으로 치우친 전실 */
+      Z[2258] = (function () {
+        var c = '#b4c6c6', S = mh(185, 220, 112, { rot: 1, v: 65, zt: 0.285, zu: [1, 0.95, 0.85, 0.72, 0.56, 0.34, 0], col: c, trim: '#2f3538', tub: '#8fa3a3', lip: 0, sm: '#7d9191', bw: 2.4 }); S.seams = [{ on: 'front', l: [[-31, 6], [-31, 34], [-26, 62], [-15, 85], [-2, 98]], w: 2.4, c: '#2f3538' }]; S.panels = [P('door', [[105, 4], [-31, 4], [-31, 34], [-26, 62], [-15, 85], [-2, 96], [60, 84], [93, 48]], { on: 'front', noline: 1, roll: [[-27, 12], [-6, 92]] })]; S.poles.forEach(function (p) { p.o = { out: 1.5, lift: 2, r: 0.9 }; }); S.hoods = [{ on: 'back', a: [52, 80], b: [22, 86], t: [36, 96], d: 7, c: '#5f7272', cr: 0.8 }]; return S;
+      })();
+      /* 탠저린: 긴 폴 1 + 가운데 가로 폴 1에 매단 1인용 */
+      Z[522] = (function () {
+        var H = 95, c = '#a32530', D = '#5f141b', S = base([230, 96, H], { rot: 0, col: c, doorCol: c, trim: D, seamC: D, hem: { c: D, r: 0.7 }, pr: 0.8, sag: 0.03 }), s0 = [[0, 0, 46], [0, 29, 47], [0, 58, 37], [0, 80, 19], [0, 91.5, 0]], s1 = [[64, 0, 42], [64, 27, 42], [63, 54, 32], [61, 74, 15], [60, 83, 0]], s2 = [[108, 0, 33], [106, 18, 31], [102, 34, 23], [97, 47, 11], [94, 53, 0]];
+        S.ribs = { m: s0, a: s1, b: s2, a_: mx(s1), b_: mx(s2), e: s2.map(function (p, i) { return [p[0] + (i < 3 ? 2 : 0), p[1], 0]; }), e_: mx(s2).map(function (p, i) { return [p[0] - (i < 3 ? 2 : 0), p[1], 0]; }) }; S.strips = [['b', 'a', { cx: 0 }], ['a', 'm', { cx: 0 }], ['m', 'a_', { cx: 0 }], ['a_', 'b_', { cx: 0 }], ['b', 'e', { tag: 'front', cx: 0 }], ['b_', 'e_', { tag: 'back', cx: 0 }]];
+        S.panels = [P('door', [[2, 4], [96, 4], [78, 36], [44, 62], [2, 80]], { zs: 1, noline: 1, roll: [[4, 10], [4, 74]] })]; S.seams = [{ l: [[0, 3], [0, 82]], r: 0.9, c: '#26272a' }, { l: [[100, 4], [50, 46], [3, 80]], r: 0.5, c: D }, { l: [[-100, 4], [-50, 46], [-3, 80]], r: 0.5, c: D }];
+        S.paths = [{ np: 1, pc: '#232427', r: 0.9, p: [[115, 0, 0], [113, 28, 0], [103, 55, 0], [82, 77, 0], [46, 91, 0], [0, 96, 0], [-46, 91, 0], [-82, 77, 0], [-103, 55, 0], [-113, 28, 0], [-115, 0, 0]] }, { np: 1, mir: 1, pc: '#232427', r: 0.9, p: [[0, 0, 52], [0, 34, 53], [0, 66, 42], [0, 88, 22], [0, 97, 0]] }]; S.hoods = [{ zs: 1, a: [6, 62], b: [30, 56], t: [18, 72], d: 6, c: D, cr: 0.7 }]; S.guys = [[100, 15, 31, 160, 60], [-100, 15, 31, -160, 60]]; return S;
+      })();
+
+      /* 워터멜론: 팔각, 위쪽 후프 + 모자 지붕 */
+      Z[523] = (function () {
+        var c = '#b4b530', K = '#2b2c2b', H = 190, a = 187, s = a * 0.414, V = [[a, 0], [a, s], [s, a], [-s, a], [-a, s], [-a, 0]], S = base([375, 375, H], { col: c, col2: c, roofCol: c, doorCol: c, trim: '#7e7f1e', trimR: K, seamC: '#8d8e22', hem: { c: K, r: 0.8 }, sag: 0.02 });
+        V.forEach(function (v, i) { S.ribs['r' + i] = [[v[0], 0, v[1]], [v[0] * 0.93, H * 0.08, v[1] * 0.93], [v[0] * 0.66, H * 0.45, v[1] * 0.66], [v[0] * 0.355, H * 0.845, v[1] * 0.355, 1], [v[0] * 0.18, H * 0.925, v[1] * 0.18], [0, H, 0]]; if (i) { S.strips.push(['r' + (i - 1), 'r' + i, { tag: i === 1 ? 'front' : i === V.length - 1 ? 'back' : 'side', cx: 0 }]); } });
+        var dot = [], t; for (t = 0; t < 12; t++) { dot.push([11 * Math.cos(t / 12 * 6.2832), H * 0.64 + 11 * Math.sin(t / 12 * 6.2832)]); }
+        S.panels = [P('win', dot, { on: 'front', noline: 1 }), P('door', [[70, 30], [-70, 30], [-50, H * 0.52], [50, H * 0.52]], { on: 'front', noline: 1, roll: [[50, H * 0.54], [-50, H * 0.54]] })].concat(b2('trim2', rect(-90, 90, 0, 25)), [P('trim2', rect(-200, 200, 0, 25))]); S.seams = [{ on: 'front', l: [[74, 28], [56, H * 0.42], [38, H * 0.72], [30, H * 0.83]], r: 0.8, c: '#6e6f1c' }];
+        S.paths = [{ mir: 1, c: '#8d8e22', r: 1, p: V.map(function (v) { return [v[0] * 0.36, H * 0.842, v[1] * 0.36]; }) }, { np: 1, pc: '#8f9194', r: 1.4, p: [[0, 0, 0], [0, 95, 0], [0, H - 3, 0]] }]; S.hoods = ['front', 'back'].map(function (e) { return { on: e, ctr: 1, a: [20, H * 0.875], t: [0, H * 0.95], d: 9, c: '#7e7f1e', cr: 0.9 }; }).concat([{ a: [-20, H * 0.875], b: [20, H * 0.875], t: [0, H * 0.95], d: 9, c: '#7e7f1e', cr: 0.9 }]); S.guys = [[a * 0.68, H * 0.45, s * 0.68, a + 90, s + 40], [-a * 0.68, H * 0.45, s * 0.68, -a - 90, s + 40]]; return S;
+      })();
+      /* 망고스테이션 플러스: 육각 돔, 옆면 X폴 */
+      Z[539] = (function () {
+        var H = 220, A = '#d98e24', K = '#2c3442', n = [0, 0.26, 0.5, 0.71, 0.87, 0.97, 1], rr = [1, 0.975, 0.89, 0.735, 0.53, 0.27, 0], S = base([450, 450, H], { col: A, col2: '#d9d5bd', roofCol: A, doorCol: A, trim: '#d9d5bd', trimR: K, seamC: '#b8781c', hem: { c: K, r: 0.8 }, sag: 0.012 });
+        function me(x, z) { return n.map(function (y, i) { return [x * rr[i], H * y, z * rr[i]]; }); } S.ribs = { a: me(225, 0), m: me(112, 225), k: me(-112, 225), z: me(-225, 0) }; S.strips = [['m', 'a', { tag: 'front', cx: 0 }], ['m', 'k', { tag: 'side', cx: 0 }], ['k', 'z', { tag: 'back', cx: 0 }]]; S.rot = 0; var Y = function (t) { return H * t; };
+        S.panels = [P('trim2', rect(-130, 130, 0, 17)), P('c2', [[108, 17], [84, Y(0.7)], [3, Y(0.45)]]), P('c2', [[-108, 17], [-3, Y(0.45)], [-84, Y(0.7)]]), P('win', [[-20, Y(0.84)], [20, Y(0.84)], [8, Y(0.76)], [-8, Y(0.76)]].reverse(), { noline: 1 })].concat(b2('trim2', rect(-240, 240, 0, 17)), b2('door', [[196, 18], [20, 18], [20, Y(0.5)], [44, Y(0.66)], [84, Y(0.72)], [124, Y(0.66)], [168, Y(0.44)]], { fr: '#d9d5bd', fw: 5, roll: [[60, Y(0.74)], [120, Y(0.69)]] }));
+        var pb = { np: 1, pc: '#2b2c2f', r: 1.1 }, o = function (L) { return L.map(function (p) { return [p[0] * 1.02, p[1] + (p[1] > 100 ? 3 : 0), p[2] * 1.02]; }); }; S.paths = [Object.assign({ mir: 1, p: o(S.ribs.m) }, pb), Object.assign({ mir: 1, p: o(S.ribs.k) }, pb), Object.assign({ p: o(S.ribs.a) }, pb), Object.assign({ p: o(S.ribs.z) }, pb)]; [1, -1].forEach(function (i) { S.paths.push(Object.assign({ mir: 1, p: [[i * 114, 0, 229], [i * 62, Y(0.24), 224], [0, Y(0.45), 209], [-i * 48, Y(0.63), 182], [-i * 84, Y(0.74), 162]] }, pb)); });
+        S.hoods = [{ a: [-26, Y(0.3)], b: [26, Y(0.3)], t: [0, Y(0.38)], d: 9, c: '#9a6414', cr: 1 }]; S.guys = [[112 * 0.89, Y(0.5), 225 * 0.89, 180, 330], [-112 * 0.89, Y(0.5), 225 * 0.89, -180, 330]]; return S;
+      })();
+
+      /* 골드키위: 앞쪽으로 눕는 아치 1 + X폴 2 */
+      Z[519] = (function () {
+        var H = 130, c = '#b48a4a', B = '#7a5b28', S = base([380, 240, H], { rot: 0, col: c, col2: B, roofCol: c, doorCol: '#c39a5e', trim: '#8a6830', seamC: '#8a6830', hem: { c: '#5c4420', r: 0.8 }, sag: 0.018 }), f1 = [-33, 0, 120], f2 = [95, 0, 120], X = [20, H * 0.6, 97];
+        var q1 = [-8, H * 0.31, 113], q2 = [59, H * 0.31, 113], up = [[37, H * 0.79, 76], [50, H * 0.94, 42], [58, H, 0]], um = [[4, H * 0.78, 77], [-9, H * 0.925, 42], [-17, H * 0.98, 0]], L = [f1, [-57, H * 0.3, 113], [-82, H * 0.58, 97], [-101, H * 0.77, 74], [-114, H * 0.91, 40], [-119, H * 0.96, 0]];
+        S.ribs = { L: L, D: [f1, q1, X].concat(um), R: [f2, q2, X].concat(up), t1: [f1, q1, X], t2: [f2, q2, X], u1: [X].concat(up), u2: [X].concat(um), p2: [f1, q1, X].concat(up), p3: [f2, q2, X].concat(um), E: [[190, 0, 55], [168, H * 0.3, 50], [138, H * 0.58, 41], [110, H * 0.78, 30], [80, H * 0.94, 16], [58, H, 0]], E0: [[190, 0, 0], [168, H * 0.3, 0], [138, H * 0.58, 0], [110, H * 0.78, 0], [80, H * 0.94, 0], [58, H, 0]], W: [[-190, 0, 55], [-174, H * 0.3, 50], [-156, H * 0.58, 42], [-142, H * 0.77, 32], [-128, H * 0.91, 18], [-119, H * 0.96, 0]], W0: [[-190, 0, 0], [-174, H * 0.3, 0], [-156, H * 0.58, 0], [-142, H * 0.77, 0], [-128, H * 0.91, 0], [-119, H * 0.96, 0]] };
+        S.strips = [['R', 'E', { tag: 'front', cx: 30, c: 'door' }], ['E', 'E0', { tag: 'front', cx: 30, c: 'door' }], ['t2', 't1', { tag: 'side', cx: 30, c: 'c2' }], ['D', 'L', { tag: 'side', cx: -30 }], ['u1', 'u2', { tag: 'fx', c: 'roof', cx: 20 }], ['L', 'W', { tag: 'back', cx: -60 }], ['W', 'W0', { tag: 'back', cx: -60 }]]; S.strips[0][2].c = S.strips[1][2].c = undefined;
+        S.poles = [{ p: [['L', 0, 5]], o: { out: 1, lift: 2, cap: 86, cc: '#a87f42', cr: 2, r: 0.9 } }, { p: [['p2', 0, 5]], o: { out: 1, lift: 2, cap: 80, cc: '#a87f42', cr: 2, r: 0.9 } }, { p: [['p3', 0, 5]], o: { out: 1, lift: 2, r: 0.9 } }];
+        S.panels = [P('c2', [[-120, 0], [30, 0], [16, H * 0.36], [-100, H * 0.36]]), P('win', [[36, H * 0.38], [6, H * 0.38], [19, H * 0.54]], { noline: 1 })].concat([P('door', [[112, 6], [-112, 6], [-102, H * 0.4], [-80, H * 0.68], [-46, H * 0.88], [46, H * 0.88], [80, H * 0.68], [102, H * 0.4]], { on: 'front', fr: '#4c3a1c', fw: 1.6, roll: [[46, H * 0.91], [-46, H * 0.91]] }), P('door', [[110, 6], [-110, 6], [-98, H * 0.4], [-72, H * 0.68], [-40, H * 0.86], [40, H * 0.86], [72, H * 0.68], [98, H * 0.4]], { on: 'back', fr: '#4c3a1c', fw: 1.6, roll: [[40, H * 0.89], [-40, H * 0.89]] })]);
+        S.hoods = [{ a: [44, H * 0.33], b: [-6, H * 0.33], t: [19, H * 0.44], d: 9, c: '#4c3a1c', cr: 0.9 }]; S.guys = [[20, H * 0.6, 100, 20, 200], [-82, H * 0.58, 98, -140, 190]]; return S;
+      })();
+
+      /* 터널: 그로토 · 보니아또 · 알베르게 · 올어라운드 */
+      function sv(S, xs, y, c) { S.hoods = S.hoods || []; xs.forEach(function (q) { S.hoods.push({ on: q[2], a: [q[0], y], b: [q[1], y], t: [(q[0] + q[1]) / 2, y + 15], d: 9, c: c, cr: 1 }); }); return S; }
+      function sd(x0, x1, y0, y1, r) { return [[x1, y0], [x0, y0], [x0, y1 - r], [x0 + r * 0.35, y1 - r * 0.32], [x0 + r, y1], [x1 - r, y1], [x1 - r * 0.35, y1 - r * 0.32], [x1, y1 - r]]; }
+      function ed(b, y1, o) { return Object.assign({ L: [[b, 7], [-b, 7], [-b * 0.82, y1 * 0.62], [-b * 0.52, y1 * 0.92], [0, y1], [b * 0.52, y1 * 0.92], [b * 0.82, y1 * 0.62]] }, o); }
+      Z[513] = (function () {
+        var H = 183, c = '#4d4d38', D = '#25261b', S = fam(480, 300, H, [{ f: 106, t: 122, b: 147, h: H * 0.965, cc: '#3d3e2c', lf: 3 }, { f: -2, t: -2, b: 150, h: H, cc: '#3d3e2c', lf: 5 }, { f: -108, t: -108, b: 136, h: H * 0.83, cc: '#3d3e2c', lf: 3 }], { rot: 0, fz: 112, rz: 72, col: c, trim: D, trimR: D, seam: '#33331f', p: 0.7, q: 0.82, hem: '#2c2c1e', pn: [P('door', sd(8, 98, 7, H * 0.7, 40), { fr: '#33341f', fw: 1.8, roll: [[16, H * 0.73], [92, H * 0.73]] }), P('door', ed(100, H * 0.76).L, { on: 'front', fr: '#33341f', fw: 1.8, roll: [[52, H * 0.79], [-52, H * 0.79]] }), P('door', ed(66, H * 0.62).L, { on: 'back', fr: '#33341f', fw: 1.6, roll: [[34, H * 0.65], [-34, H * 0.65]] })] });
+        return sv(S, [[118, 88, 'front'], [104, 76, 'back']], H * 0.5, D);
+      })();
+      Z[514] = (function () {
+        var H = 160, c = '#262728', D = '#121313', S = fam(500, 300, H, [{ f: 132, t: 140, b: 143, h: H * 0.885, cc: '#1c1d1e', lf: 3 }, { f: 0, t: 0, b: 150, h: H, cc: '#1c1d1e', lf: 2 }, { f: -146, t: -152, b: 126, h: H * 0.675, cc: '#1c1d1e', lf: 3 }], { rot: 0, fz: 104, rz: 58, col: c, trim: D, trimR: D, seam: '#151616', p: 0.78, q: 0.88, hem: D, pn: [P('door', sd(9, 122, 7, H * 0.75, 40), { fr: D, fw: 2, roll: [[20, H * 0.78], [116, H * 0.78]] }), P('door', ed(94, H * 0.7).L, { on: 'front', fr: D, fw: 1.8, roll: [[48, H * 0.73], [-48, H * 0.73]] }), P('door', ed(52, H * 0.5).L, { on: 'back', fr: D, fw: 1.6, roll: [[28, H * 0.53], [-28, H * 0.53]] })], sm: [{ l: [[-4, H * 0.2], [-140, H * 0.2]], r: 0.5, c: D }] });
+        return sv(S, [[116, 88, 'front']], H * 0.52, D);
+      })();
+      function alb(c, r, o) {
+        var H = 210, L = 650, D = dk(c, 0.5), xs = [172, 57, -57, -172], S = fam(L, 340, H, xs.map(function (x, i) { var e = i === 0 || i === 3; return { f: x, t: x * (e ? 1.06 : 1), b: e ? 166 : 170, h: H * (e ? 0.925 : 1), cc: dk(c, 0.72), lf: 3 }; }), { rot: 0, fz: 139, rz: 139, col: c, roof: r, trim: D, trimR: D, seam: dk(c, 0.62), p: 0.68, q: 0.8, skw: 10, skirt: dk(c, 0.85), pn: [] });
+        var ds = o.all ? [[-48, 48], [66, 162], [-162, -66]] : [[66, 160], [-160, -66]]; S.panels = ds.map(function (q) { return P('door', o.all ? sd(q[0], q[1], 34, H * 0.7, 18) : sd(q[0], q[1], 7, H * 0.72, 22), { fr: dk(c, 0.6), fw: 1.8, roll: [[q[0] + 8, H * 0.75], [q[1] - 8, H * 0.75]] }); }).concat(['front', 'back'].map(function (e) { return P('door', ed(128, H * 0.72).L, { on: e, fr: dk(c, 0.6), fw: 1.8, roll: [[66, H * 0.75], [-66, H * 0.75]] }); }));
+        return sv(S, [[146, 112, 'front'], [146, 112, 'back']], H * 0.52, D);
+      }
+      Z[516] = alb('#737a48', '#55603c', {}); Z[517] = alb('#5b5239', '#5b5239', { all: 1 });
+
+      /* 브이하우스: 용마루 폴이 앞뒤로 튀어나온 터널 */
+      function vh(L, H, xf, c) {
+        var D = '#101112', tx = xf + L * 0.075, S = fam(L, 305, H, [{ f: xf, t: xf - 12, b: 150, h: H * 0.95, cc: D, lf: 2 }, { f: 0, t: 0, b: 152, h: H, cc: D, lf: 2 }, { f: -xf, t: 12 - xf, b: 150, h: H * 0.95, cc: D, lf: 2 }], { rot: 0, fz: 104, rz: 104, col: c, trim: D, trimR: D, seam: '#151617', p: 0.5, q: 0.74, hem: D, pn: [P('door', rect(9, xf - 8, 7, H * 0.8), { fr: '#17181a', fw: 1.8, roll: [[14, H * 0.83], [xf - 14, H * 0.83]] }), P('door', rect(8 - xf, -9, 7, H * 0.8), { fr: '#17181a', fw: 1.8, roll: [[-14, H * 0.83], [14 - xf, H * 0.83]] }), P('door', ed(92, H * 0.76).L, { on: 'front', fr: '#17181a', fw: 1.8, roll: [[48, H * 0.79], [-48, H * 0.79]] }), P('door', ed(92, H * 0.76).L, { on: 'back', fr: '#17181a', fw: 1.8, roll: [[48, H * 0.79], [-48, H * 0.79]] })] });
+        S.quads = [1, -1].map(function (i) { return { p: [[i * (xf - 10), H * 0.8, 116], [i * tx, H * 0.9, 1.5], [i * tx, H * 0.9, -1.5], [i * (xf - 10), H * 0.8, -116]], sag: -14, k: 'cloth' }; }); S.paths = (S.paths || []).concat([{ np: 1, pc: '#222325', r: 1.2, p: [[tx + 5, H * 0.9, 0], [xf - 10, H * 0.97, 0], [xf * 0.5, H * 1.012, 0], [0, H * 1.03, 0], [-xf * 0.5, H * 1.012, 0], [10 - xf, H * 0.97, 0], [-tx - 5, H * 0.9, 0]] }]); return S;
+      }
+      Z[535] = vh(540, 190, 168, '#242526'); Z[536] = vh(700, 205, 212, '#242526');
+
+      /* 글래머: 바깥 X폴에 매단 넓은 그늘막 + 문 */
+      function gla(L, W, H, c, d, o) {
+        var a = L / 2, w = W / 2, q = 0.345 * L, tp = 0.195 * L, S = base([L, W, H], { rot: 0, col: c, col2: d, roofCol: c, doorCol: c, trim: dk(c, 0.5), seamC: dk(c, 0.55), hem: { c: dk(c, 0.4), r: 0.8 }, sag: 0.02, pr: 0.9 }), z1 = w * 0.55, f = [[q, 0, w], [q - (q - tp) * 0.4, H * 0.3, w * 0.86], [q - (q - tp) * 0.74, H * 0.57, w * 0.7], [tp, H * 0.79, z1]], e = [[a, 0, w * 0.28], [a * 0.79, H * 0.3, w * 0.4], [a * 0.585, H * 0.57, w * 0.49], [tp, H * 0.79, z1]], k = [[a * 0.985, 0, 0], [a * 0.955, H * 0.3, 0], [a * 0.86, H * 0.57, 0], [a * 0.66, H * 0.79, 0]];
+        S.ribs = { f: f, f_: mx(f), e: e, e_: mx(e), k: k, k_: mx(k), r1: [[tp * 1.04, H * 0.76, z1 + 6], [tp * 0.5, H * 0.77, z1 + 7], [0, H * 0.772, z1 + 8], [-tp * 0.5, H * 0.77, z1 + 7], [-tp * 1.04, H * 0.76, z1 + 6]], r2: [[a * 0.67, H * 0.79, 0], [a * 0.37, H * 0.91, 0], [0, H * 0.955, 0], [-a * 0.37, H * 0.91, 0], [-a * 0.67, H * 0.79, 0]] };
+        S.strips = [['f', 'f_', { tag: 'side', cx: 0 }], ['e', 'f', { tag: 'side', cx: 0 }], ['f_', 'e_', { tag: 'side', cx: 0 }], ['e', 'k', { tag: 'front', c: 'c2', cx: 0 }], ['e_', 'k_', { tag: 'back', c: 'c2', cx: 0 }], ['r1', 'r2', { tag: 'fx', c: 'roof', cx: 0 }]];
+        S.panels = [P(o.w, [[tp * 0.98, H * 0.69], [tp * 1.16, H * 0.3], [0, H * 0.24], [-tp * 1.16, H * 0.3], [-tp * 0.98, H * 0.69]].reverse(), { zs: 1, fr: dk(c, 0.55), fw: 1.6 }), P('door', [[q * 0.97, 6], [-q * 0.97, 6], [-tp * 1.02, H * 0.74], [tp * 1.02, H * 0.74]], { zs: 1, noline: 1, roll: [[tp, H * 0.76], [-tp, H * 0.76]] })]; if (o.w !== 'door') { S.panels[0].dz = 1; }
+        S.seams = [{ zs: 1, l: [[q, 4], [tp * 1.02, H * 0.77]], w: 2.4, c: dk(c, 0.7) }, { zs: 1, l: [[-q, 4], [-tp * 1.02, H * 0.77]], w: 2.4, c: dk(c, 0.7) }]; S.paths = [{ np: 1, mir: 1, pc: '#2a2b2d', r: 1, p: [[a, 0, w * 0.3], [a * 0.92, H * 0.38, w * 0.3], [a * 0.73, H * 0.7, w * 0.26], [a * 0.42, H * 0.93, w * 0.15], [0, H * 1.0, 0], [-a * 0.42, H * 0.93, -w * 0.15], [-a * 0.73, H * 0.7, -w * 0.26], [-a * 0.92, H * 0.38, -w * 0.3], [-a, 0, -w * 0.3]] }]; [1, -1].forEach(function (i) { S.paths.push({ np: 1, pc: '#2a2b2d', r: 0.8, p: [[i * tp, H * 0.79, z1 + 2], [i * tp * 1.02, H * 0.93, w * 0.3], [i * tp * 1.02, H * 0.965, 0], [i * tp * 1.02, H * 0.93, -w * 0.3], [i * tp, H * 0.79, -z1 - 2]] }); });
+        S.guys = [[a * 0.62, H * 0.57, w * 0.46, a + 60, w + 40], [-a * 0.62, H * 0.57, w * 0.46, -a - 60, w + 40]]; return S;
+      }
+      Z[537] = gla(300, 230, 150, '#a98880', '#6d5650', { w: 'c2' }); Z[538] = gla(330, 255, 165, '#8f7f70', '#887868', { w: 'door' }); Z[537].seams.push({ zs: 1, l: [[58, 103], [68, 45], [0, 36], [-68, 45], [-58, 103], [58, 103]], r: 0.8, c: '#5d4a45' });
+
+      /* 잭 쉘터: 가운데 아치 폴 + 네 귀 기둥 */
+      function jack(W, H, c, t, o) {
+        var a = W / 2, n = a * 0.93, e = H * (o.e || 0.68), S = base([W, W, H], { rot: o.rot || 0, col: c, col2: o.vent, roofCol: c, doorCol: c, trim: t, seamC: dk(c, 0.75), hem: { c: dk(c, 0.7), r: 0.8 }, sag: 0.014 }), k = [[a, 0, n], [a, e * 0.5, n], [a, e, n, 1]], m = [[0, 0, a], [0, H * 0.36, a * 0.99], [0, H * 0.7, a * 0.86]];
+        S.ribs = { k: k, k_: mx(k), m: m, g: [[a, 0, 0], [a, e * 0.5, 0], [a, e - 2, 0]], g_: [[-a, 0, 0], [-a, e * 0.5, 0], [-a, e - 2, 0]], v: [[a, e, n], [a, e - 1.5, n * 0.5], [a, e - 2, 0]], v_: [[-a, e, n], [-a, e - 1.5, n * 0.5], [-a, e - 2, 0]], t: [m[2], [0, H * 0.93, a * 0.5], [0, H, 0]], A: m.concat([[0, H * 0.93, a * 0.5], [0, H, 0]]) };
+        S.strips = [['k', 'm', { tag: 'side', cx: 0 }], ['m', 'k_', { tag: 'side', cx: 0 }], ['k', 'g', { tag: 'front', cx: 0, sag: 0.006 }], ['k_', 'g_', { tag: 'back', cx: 0, sag: 0.006 }], ['v', 't', { tag: 'fx', c: 'roof', cx: 0 }], ['t', 'v_', { tag: 'fx', c: 'roof', cx: 0 }]]; S.poles = [{ p: [['A', 0, 4]], o: { out: 1.5, lift: 3, cap: a * 0.92, cc: '#1b1c1e', cr: 2 } }];
+        S.panels = [P('door', [[a * 0.93, 6], [6, 6], [6, H * 0.66], [a * 0.93, e * 0.95]], { noline: 1, roll: [[a * 0.9, e * 0.98], [8, H * 0.67]] }), P('door', [[-a * 0.93, 6], [-6, 6], [-6, H * 0.66], [-a * 0.93, e * 0.95]], { noline: 1, roll: [[-a * 0.9, e * 0.98], [-8, H * 0.67]] })]; S.seams = [{ l: [[7, 5], [7, H * 0.68]], r: 0.8, c: t }, { l: [[-7, 5], [-7, H * 0.68]], r: 0.8, c: t }];
+        [1, -1].forEach(function (i) { S.paths.push({ np: 1, mir: 1, pc: '#1f2022', r: 1.1, p: [[i * (a + 4), 0, n + 4], [i * (a + 4), e * 0.5, n + 4], [i * (a + 4), e + 14, n + 4]] }, { np: 1, mir: 1, c: '#1b1c1e', r: 3.6, p: [[i * (a + 4), e + 12, n + 4], [i * (a + 4), e + 18, n + 4], [i * (a + 4), e + 25, n + 4]] }, { np: 1, mir: 1, c: '#26272a', r: 2.4, p: [[i * (a + 0.5), e - 9, n], [i * (a + 1), e - 2, n], [i * (a - 6), e + 1, n - 2]] }, { np: 1, mir: 1, c: '#26272a', r: 2.4, p: [[i * (a - 8), 2, n + 0.5], [i * (a + 1), 2, n + 0.5], [i * (a + 0.5), 10, n]] }); });
+        S.hoods = [{ on: 'fx', a: [10, H * 0.9], b: [32, H * 0.86], t: [16, H * 0.955], d: 7, c: t, cr: 0.9 }]; S.guys = [[a + 4, e + 14, n + 4, a + 100, n + 60], [-a - 4, e + 14, n + 4, -a - 100, n + 60], [0, H * 0.7, a * 0.86, 0, a + 120]]; return S;
+      }
+      Z[540] = jack(300, 190, '#262729', '#0f1011', { vent: '#1b1c1d', e: 0.7, rot: 1 }); Z[541] = jack(220, 165, '#dfe2e6', '#232427', { vent: '#c9cdd2', e: 0.68, rot: 1 });
+
+      /* 슈퍼포지션 MGX-600: 에어 A프레임 + 옆구리 라운드 폴 */
+      Z[542] = (function () {
+        var H = 230, c = '#516979', K = '#25282c', S = base([430, 600, H], { col: c, col2: K, roofCol: c, doorCol: '#4a6070', trim: '#2c3a44', seamC: '#37495a', skirt: dk(c, 0.85), hem: { c: '#2c3a44', r: 0.9 }, sag: 0.02 }), Y = function (t) { return H * t; };
+        var g = [[158, H, 0], [170, Y(0.76), 47], [183, Y(0.5), 96], [198, Y(0.25), 145], [213, 0, 192]], i2 = [[120, Y(0.965), 0], [130, Y(0.63), 88], [134, Y(0.35), 165], [128, Y(0.13), 235], [114, 0, 298]], i1 = [[68, Y(0.925), 0], [74, Y(0.67), 88], [82, Y(0.48), 165], [90, Y(0.35), 235], [94, Y(0.24), 298]], m = [[0, Y(0.9), 0], [0, Y(0.69), 88], [0, Y(0.53), 165], [0, Y(0.43), 235], [0, Y(0.38), 298]];
+        S.ribs = { g: g, g_: mx(g), a: i2, a_: mx(i2), b: i1, b_: mx(i1), m: m, w: [[114, 0, 298], [106, Y(0.14), 298], [94, Y(0.24), 298], [52, Y(0.35), 298], [0, Y(0.38), 298], [-52, Y(0.35), 298], [-94, Y(0.24), 298], [-106, Y(0.14), 298], [-114, 0, 298]], w0: [[114, 0, 298], [106, 0, 299], [94, 0, 300], [52, 0, 300], [0, 0, 300], [-52, 0, 300], [-94, 0, 300], [-106, 0, 299], [-114, 0, 298]], c: g.map(function (p, i) { return [158 + (178 - 158) * i / 4, p[1], 0]; }) }; S.ribs.c_ = mx(S.ribs.c);
+        S.strips = [['g', 'a', { tag: 'fx', cx: 0, c: 'roof' }], ['a', 'b', { tag: 'fx', cx: 0, c: 'roof' }], ['b', 'm', { tag: 'fx', cx: 0, c: 'roof' }], ['m', 'b_', { tag: 'fx', cx: 0, c: 'roof' }], ['b_', 'a_', { tag: 'fx', cx: 0, c: 'roof' }], ['a_', 'g_', { tag: 'fx', cx: 0, c: 'roof' }], ['w0', 'w', { tag: 'side', cx: 0, sag: 0 }], ['g', 'c', { tag: 'front', cx: 0, sag: 0.006 }], ['g_', 'c_', { tag: 'back', cx: 0, sag: 0.006 }]];
+        S.panels = [P('win', [[88, 26], [-88, 26], [-82, Y(0.23)], [-46, Y(0.32)], [46, Y(0.32)], [82, Y(0.23)]], { noline: 1 }), P('c2', [[120, 0], [-120, 0], [-120, 26], [120, 26]])].concat(b2('door', [[176, 6], [-176, 6], [-14, Y(0.9)], [14, Y(0.9)]], { fr: '#2c3a44', fw: 1.8, roll: [[170, 9], [22, Y(0.86)]] }));
+        S.paths = [1, -1].map(function (i) { return { np: 1, mir: 1, c: '#2a3a46', r: 5.5, p: [[i * 157, H - 5, 0], [i * 169, Y(0.76) - 5, 44], [i * 182, Y(0.5) - 4, 92], [i * 197, Y(0.25) - 3, 141], [i * 211, 0, 187]] }; }).concat([{ np: 1, c: '#2a3a46', r: 5, p: [[156, H - 7, 0], [68, Y(0.925) - 7, 0], [0, Y(0.9) - 7, 0], [-68, Y(0.925) - 7, 0], [-156, H - 7, 0]] }], [1, -1].map(function (i) { return { np: 1, mir: 1, pc: '#232427', r: 1.1, p: [[i * 117, 0, 303], [i * 109, Y(0.15), 303], [i * 96, Y(0.255), 303]] }; }));
+        S.hoods = [{ on: 'fx', a: [96, Y(0.78)], b: [126, Y(0.78)], t: [111, Y(0.86)], d: 9, c: '#2c3a44', cr: 1 }, { on: 'fx', a: [-126, Y(0.78)], b: [-96, Y(0.78)], t: [-111, Y(0.86)], d: 9, c: '#2c3a44', cr: 1 }]; S.gnd = null; S.guys = [[60, Y(0.35), 300, 90, 400], [-60, Y(0.35), 300, -90, 400], [158, H, 0, 300, 90], [-158, H, 0, -300, 90]]; return S;
+      })();
+      return T;
+    }
     /* 문·창 좌표(cm): 사진 윤곽을 같은 카메라로 모델 면에 되쏘아 얻고 설명서 측면도로 확인. side=(x,y), front/back=(z,y) */
     function spkPanels(id) {
       function sx(P) { return P.map(function (p) { return [-p[0], p[1]]; }); }
@@ -4046,7 +4261,7 @@ window.SIM_T2 = {}; ("hub v.551 i lx0 n2.52 k.97 xh.481 bw.55 as.293:244|hub v.5
       return spkPanels2(id);
     }
     function spkSpec(id) {
-      if (!SPK.Z) { SPK.Z = spkSpecs(); spkSpecs2(SPK.Z); var TP = nhSpecs(SPK.Z); decSpecs(SPK.Z, TP); helSpecs(SPK.Z, TP); dodSpecs(SPK.Z, TP); } var S = SPK.Z[id]; if (S && !S.panels) {
+      if (!SPK.Z) { SPK.Z = spkSpecs(); spkSpecs2(SPK.Z); var TP = nhSpecs(SPK.Z); decSpecs(SPK.Z, TP); helSpecs(SPK.Z, TP); dodSpecs(SPK.Z, TP); mwSpecs(SPK.Z, TP); } var S = SPK.Z[id]; if (S && !S.panels) {
         S.panels = spkPanels(id);
         if (+id === 226) { S.trimR = '#b3222e'; S.panels.forEach(function (p) { if (p.c === 'r') { p.k = 'trim2'; } }); }
         if (+id === 228 || +id === 226) { S.seams = [{ on: 'back', l: [[98, 2], [76, 70], [46, 104], [0, 120]], r: 0.7 }]; }
