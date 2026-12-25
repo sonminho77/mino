@@ -4450,7 +4450,7 @@ window.SIM_T2 = {}; ("hub v.551 i lx0 n2.52 k.97 xh.481 bw.55 as.293:244|hub v.5
           link(S, t0, pt(u, 74, 118)); link(S, m1, pt(u + 36, 120, 74)); link(S, [b1[0], 5, b1[2]], pt(u + 18, 136, 6)); peg(S, u, 135, 26);
         }
         S.panels = [P('door', ell(0, 53, 45, 41, 30), { on: 'f0', fr: o.zip || '#5b6164', fw: 1.5, roll: [[-45, 48], [-40, 34], [-28, 20]] })];
-        S.seams.push({ on: 'f0', l: [[-28, 21], [-28, 13]], r: 0.8, c: BK });
+        S.seams.push({ on: 'f0', dz: 1, l: [[-28, 21], [-28, 13]], r: 0.8, c: BK });
         return S;
       }
       Z[787] = cave(1, { col: '#d6d7d6' });
@@ -4470,7 +4470,7 @@ window.SIM_T2 = {}; ("hub v.551 i lx0 n2.52 k.97 xh.481 bw.55 as.293:244|hub v.5
           link(S, tk(u), pt(u, 78, 113)); link(S, s0, pt(u - 40, 111, 67)); link(S, s1, pt(u + 40, 111, 67)); peg(S, u, 145, 15); peg(S, u + 60, 152, 14);
         }
         S.panels = [P('door', [[0, 103], [62, 61], [117, 3], [0, 3]], { on: 'd0', noline: 1, roll: [[8, 99], [63, 62]] }), P('door', [[0, 103], [0, 3], [-117, 3], [-62, 61]], { on: 'd0', noline: 1, roll: [[-8, 99], [-63, 62]] })];
-        S.seams = [{ on: 'd0', l: [[0, 102], [0, 3]], w: 3.4, c: o.zip }]; S.tub = { p: [0, 60, 120, 180, 240, 300].map(function (a) { var q = pt(a, 138, 0); return [q[0], q[2]]; }), h: 4, c: o.tub }; return S;
+        S.seams = [{ on: 'd0', dz: 1, l: [[0, 102], [0, 3]], w: 3.4, c: o.zip }]; S.tub = { p: [0, 60, 120, 180, 240, 300].map(function (a) { var q = pt(a, 138, 0); return [q[0], q[2]]; }), h: 4, c: o.tub }; return S;
       }
       Z[782] = kira({ col: '#d3d3d0', zip: '#b4b6b5', uc: '#8d908f', tub: '#2a6a68' }); Z[789] = kira({ col: '#7b4640', zip: '#5d2b29', tub: '#3a1c1c' });
 
@@ -4512,7 +4512,7 @@ window.SIM_T2 = {}; ("hub v.551 i lx0 n2.52 k.97 xh.481 bw.55 as.293:244|hub v.5
             link(S, So, [134 * e, 84, 59 * s]); link(S, ss(e), [59.5 * e, 61, 109 * s]); S.tubes.push({ p: [[165 * e, 1, 121 * s], [178 * e, 0.6, 140 * s]], r: 0.5, c: BK });
           });
         });
-        [1, -1].forEach(function (e) { var n = e > 0 ? 'n' : 's'; S.seams.push({ on: n, l: [[0, 128], [0, 3]], w: o.zw || 3.4, c: o.zip }); S.seams.push({ on: n, l: [[-47, 84], [-30, 98], [-14, 105], [0, 107], [14, 105], [30, 98], [47, 84]], r: 0.8, c: o.sm }); link(S, [80 * e, 132, 0], [82 * e, 139, 0]); S.tubes.push({ p: [[215 * e, 1.5, 0], [228 * e, 0.6, 0]], r: 0.5, c: BK }); });
+        [1, -1].forEach(function (e) { var n = e > 0 ? 'n' : 's'; S.seams.push({ on: n, dz: 1, l: [[0, 128], [0, 3]], w: o.zw || 3.4, c: o.zip }); S.seams.push({ on: n, l: [[-47, 84], [-30, 98], [-14, 105], [0, 107], [14, 105], [30, 98], [47, 84]], r: 0.8, c: o.sm }); link(S, [80 * e, 132, 0], [82 * e, 139, 0]); S.tubes.push({ p: [[215 * e, 1.5, 0], [228 * e, 0.6, 0]], r: 0.5, c: BK }); });
         S.facets.push({ p: [[80, 132, 0], [0, 103, 60], [-80, 132, 0]], tag: 'rl' }, { p: [[80, 132, 0], [-80, 132, 0], [0, 103, -60]], tag: 'rr' });
         S.tub = { p: [[205, 0], [146, 94], [99, 121], [0, 134], [-99, 121], [-146, 94], [-205, 0], [-146, -94], [-99, -121], [0, -134], [99, -121], [146, -94]], h: 4, c: o.tub }; return S;
       }
@@ -4575,6 +4575,63 @@ window.SIM_T2 = {}; ("hub v.551 i lx0 n2.52 k.97 xh.481 bw.55 as.293:244|hub v.5
       })();
       return T;
     }
+    /* ===== 텐티피 35종 — 공식 사진(위에서 찍은 8각 평면·정면·플렉스 차양) 기준. 가운데 폴 하나에 선 여러 모 뿔, 위는 따로 떨어진 환기 덮개 ===== */
+    function ttSpecs(Z, T) {
+      var P = T.P, dk = T.dk, BK = '#1c1d1c', AL = '#b9bdc0';
+      function pt(a, R, y) { a *= Math.PI / 180; return [R * Math.sin(a), y, R * Math.cos(a)]; }
+      function rad(a) { return a * Math.PI / 180; }
+      function mix(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+      /* n: 면 수, D: 꼭짓점 지름, H: 높이, hem: 밑단 색, door: 문이 있는 면, ya: 문 꼭대기 높이(비율), flex: 앞면이 차양으로 열림 */
+      function tipi(o) {
+        var n = o.n || 8, D = o.D, H = o.H, R = D / 2, h = 180 / n, sn = Math.sin(rad(h)), S, k, yh = Math.min(30, H * 0.105), yv = H * 0.75, yb = H * 0.782, dr = o.door || [0], ro = o.flex ? h : 0, up2 = function (k) { return o.flex && (k === 0 || k === n - 1); }, sa = o.sa == null ? 0.02 : o.sa;
+        function r(y) { return R * (1 - y / H); }
+        S = { full: 1, dim: [D, D, H], ribs: {}, strips: [], poles: [], panels: [], seams: [], hoods: [], paths: [], facets: [], tubes: [], col: o.col, doorCol: o.col, trim: o.hem || dk(o.col, 0.12), sag: sa, es: o.es || 0.01 };
+        for (k = 0; k < n; k++) {
+          var c = 360 / n * k + ro, a = c - h, b = c + h, t = 's' + k, fx = o.flex && (k < 2 || k > n - 3), az = rad(c), add = function (p, q) { S.facets.push(Object.assign({ p: p, tag: t, az: az }, q || {})); };
+          var cp = fx ? { cp: 1 } : {}; add([pt(a, r(yh), yh), pt(b, r(yh), yh), pt(b, r(yv), yv), pt(a, r(yv), yv)], cp); add([pt(a, R, 1), pt(b, R, 1), pt(b, r(yh), yh), pt(a, r(yh), yh)], Object.assign({ c: o.hem ? 'trim' : undefined, sag: 0.01 }, cp));
+          add([pt(a, r(yv), yv), pt(b, r(yv), yv), pt(b, r(yb), yb), pt(a, r(yb), yb)], { c: 'trim', sag: 0, tag: 'v' + k });
+          add([pt(a, r(yb - 3) + 1.5, yb - 3), pt(b, r(yb - 3) + 1.5, yb - 3), pt(b, 1.2, H), pt(a, 1.2, H)], { tag: 'cap' + k, sag: 0.01 });
+          /* 솔기 끈: 덮개 밑에서 벽 중간까지, 매듭 두 개 */
+          var e = function (y, d) { return pt(b, r(y) + d, y); }, lift = o.flex && (k === 0 || k > n - 3); S.tubes.push({ p: [e(yv, 0.8), e(H * (lift ? 0.64 : 0.4), 0.8)], r: 0.45, c: o.rope });
+          if (!lift) { [0.4, 0.56].forEach(function (f) { S.tubes.push({ p: [e(H * f, 2), e(H * f - 6, 2)], r: 1.5, c: o.knot || '#8a7434' }); }); S.tubes.push({ p: [pt(b, R - 1, 1.5), pt(b, R + 12, 0.6)], r: 0.6, c: BK }); }
+          S.paths.push({ hid: 1, p: [[0, H, 0], pt(b, R, 0)] });
+        }
+        function cut(A, B, C) { function g(p) { var u = (A[1] - yh) / (A[1] - p[1]); return [A[0] + (p[0] - A[0]) * u, yh]; } return [g(B), B, C, g(C)]; } S.door2Col = o.hem || o.col;
+        dr.forEach(function (d) {
+          var t = 's' + d, ya = H * (o.ya || 0.6), xa = r(ya) * sn, bx = R * sn, hc = o.hem ? 'trim' : 'trim2', zc = o.zip || dk(o.hem || o.col, 0.2);
+          if (o.mid) {                                                            // 올리빈: 문이 면 한가운데에서 갈라진다
+            S.panels.push(P('trim2', [[0, ya + 3], [6, ya - 13], [-6, ya - 13]], { on: t }), P('door', [[0, ya], [-bx * 0.86, 2], [bx * 0.86, 2]], { on: t, noline: 1, roll: [[2, ya - 4], [bx * 0.8, 8]] })); S.seams.push({ on: t, dz: 1, l: [[0, ya], [0, 2]], w: 1.5, c: zc });
+          } else {                                                                 // 문 꼭대기는 오른쪽 솔기 위, 지퍼 두 줄이 왼쪽 아래로 비스듬히 내려온다
+            S.panels.push(P(hc, [[xa - 0.5, ya + 9], [xa - 0.5 + 9 * sn, ya - 16], [xa - 11, ya - 13]], { on: t }), P('door2', cut([xa - 0.3, ya], [bx * 0.985, 1], [-bx * 0.8, 1]), { on: t }), P('door', [[xa - 0.3, ya], [bx * 0.985, 1], [-bx * 0.8, 1]], { on: t, noline: 1, roll: [[xa - 3, ya - 4], [-bx * 0.76, 10]] }));
+            S.seams.push({ on: t, dz: 1, l: [[xa - 2, ya - 4], [bx * 0.1, 2]], w: 2.2, c: zc }, { on: t, dz: 1, l: [[xa - 9, ya - 14], [-bx * 0.1, 2]], w: 2.2, c: zc });
+          }
+          [H * 0.69, H * 0.655].forEach(function (y) { S.seams.push({ on: t, l: [[-r(y) * sn * 0.97, y], [r(y) * sn * 0.97, y]], r: 0.35, c: dk(o.col, 0.35) }); });
+        });
+        if (o.flex) {                                                              // 앞 두 면을 기둥 세 개로 들어 올린 차양 + 양옆 날개
+          var y1 = H * 0.63, ty = o.flex[0], Rt = R * 1.26, bw = 34, hg = function (a) { return pt(a, r(y1), y1); }, vt = function (a) { return pt(a, r(yv), yv); }, tp = function (a) { return pt(a, a ? Rt : Rt * 0.98, ty); }, ti = function (a) { var u = tp(a), v = hg(a); return mix(u, v, bw / Math.hypot(u[0] - v[0], u[1] - v[1], u[2] - v[2])); };
+          [1, -1].forEach(function (s) {
+            var A = 45 * s, B = 90 * s, m = hg(B), g = pt(B, R, 1), gi = pt(B, r(yh), yh);
+            S.facets.push({ op: 1, tag: 'u' + s, p: [hg(0), hg(A), vt(A), vt(0)] }, { op: 1, tag: 'c' + s, p: [hg(0), hg(A), ti(A), ti(0)], sag: 0.05, es: 0.02 }, { op: 1, tag: 'h' + s, c: 'trim', p: [ti(0), ti(A), tp(A), tp(0)], sag: 0.01, es: 0.02 });
+            S.facets.push({ op: 1, tag: 'n' + s, p: [hg(A), m, vt(B), vt(A)] }, { op: 1, tag: 'w' + s, p: [hg(A), ti(A), gi, m], sag: 0.05, es: 0.02 }, { op: 1, tag: 'x' + s, c: 'trim', p: [ti(A), tp(A), g, gi], sag: 0.01, es: 0.04 });
+          });
+          [0, 45, -45].concat(o.flex[1] ? [22.5, -22.5] : []).forEach(function (a) { var q = Math.abs(a) === 22.5 ? mix(tp(0), tp(a * 2), 0.5) : tp(a); S.tubes.push({ op: 1, p: [q, [q[0], 0, q[2]]], r: 1.3, c: AL }); if (Math.abs(a) !== 22.5) { S.tubes.push({ op: 1, p: [q, pt(a * 1.12, Rt + 120, 0.5)], r: 0.4, c: BK }); } });
+        }
+        S.tubes.push({ p: [[0, 0, 0], [0, H - 6, 0]], r: 1.9, c: AL }); S.trimR = o.patch || dk(o.col, 0.3); return S;
+      }
+      var CP = '#cba479', K = { 5: [410, 230, 0.6], 7: [460, 270, 0.61], 9: [550, 310, 0.62], 15: [600, 360, 0.52] };
+      function mk(sz, o) { var q = K[sz]; return tipi(Object.assign({ D: q[0], H: q[1], ya: q[2] }, o)); }
+      var SC = { col: CP, hem: '#5b5444', rope: '#a88c5e', knot: '#4b4636' }, SL = { col: '#527665', hem: '#5c4a3b', rope: '#c2a64f', knot: '#b99a3a' }, SE = { col: '#e2e0d8', hem: '#4b4a37', rope: '#b9ac7c', knot: '#8f8138' };
+      var OC = { col: '#c9a673', rope: '#a88c5e', knot: '#4b4636', zip: '#2b2a26' }, OL = { col: '#514c58', rope: '#b7a655', knot: '#26252a', zip: '#222126' }, ZC = { col: CP, hem: '#1f4639', rope: '#a88c5e', knot: '#3d3a2c' }, ZL = { col: '#a34a57', hem: '#24493d', rope: '#c08c4e', knot: '#8f7a3c' };
+      [[5110, 5, SC], [5111, 5, SL], [5112, 5, SE], [5113, 7, SL], [5114, 7, SC], [5115, 7, SE], [5116, 9, SC], [5117, 9, SL], [5118, 9, SE], [5119, 15, SC], [5120, 15, SE], [5121, 5, OC], [5122, 5, OL], [5123, 7, OC], [5124, 7, OL], [5125, 9, OC], [5126, 9, OL], [5127, 15, OL], [5132, 5, ZC], [5133, 5, ZL], [5134, 7, ZC], [5135, 7, ZL], [5136, 9, ZC], [5137, 9, ZL], [5138, 15, ZC]].forEach(function (q) { Z[q[0]] = mk(q[1], q[2]); });
+      /* 플렉스: 문은 뒤쪽, 앞면은 기둥에 들려 차양이 된다 */
+      var FC = Object.assign({}, SC, { hem: '#4a5138', door: [4] }), FE = Object.assign({}, SE, { hem: '#4b4d33', door: [4] }), FZ = Object.assign({}, ZC, { door: [4] });
+      Z[5128] = mk(7, Object.assign({}, FC, { flex: [168] })); Z[5129] = mk(9, Object.assign({}, FC, { flex: [180] })); Z[5130] = mk(15, Object.assign({}, FC, { flex: [205, 1] })); Z[5131] = mk(15, Object.assign({}, FE, { flex: [205, 1] })); Z[5141] = mk(15, Object.assign({}, FZ, { flex: [205, 1] }));
+      Z[5139] = mk(9, Object.assign({}, ZC, { door: [0, 4] })); Z[5140] = mk(9, Object.assign({}, ZL, { door: [0, 4] }));
+      /* 올리빈: 6각뿔, 문은 앞면 가운데, 밑단 색 구분 없음 */
+      var OV = { n: 6, D: 300, H: 170, ya: 0.7, mid: 1, sa: 0.05, es: 0.03, patch: '#1e4a43' };
+      Z[5142] = tipi(Object.assign({ col: '#c2a27c', rope: '#a88c5e', knot: '#33302a', zip: '#1e4a43' }, OV)); Z[5143] = tipi(Object.assign({ col: '#8a4746', rope: '#b99a55', knot: '#3a2a26', zip: '#4a2324' }, OV)); Z[5144] = tipi(Object.assign({ col: '#6c4142', rope: '#b99a55', knot: '#6a5b2c', zip: '#3a2123' }, OV));
+      return T;
+    }
     /* 문·창 좌표(cm): 사진 윤곽을 같은 카메라로 모델 면에 되쏘아 얻고 설명서 측면도로 확인. side=(x,y), front/back=(z,y) */
     function spkPanels(id) {
       function sx(P) { return P.map(function (p) { return [-p[0], p[1]]; }); }
@@ -4597,7 +4654,7 @@ window.SIM_T2 = {}; ("hub v.551 i lx0 n2.52 k.97 xh.481 bw.55 as.293:244|hub v.5
       return spkPanels2(id);
     }
     function spkSpec(id) {
-      if (!SPK.Z) { SPK.Z = spkSpecs(); spkSpecs2(SPK.Z); var TP = nhSpecs(SPK.Z); decSpecs(SPK.Z, TP); helSpecs(SPK.Z, TP); dodSpecs(SPK.Z, TP); mwSpecs(SPK.Z, TP); cvSpecs(SPK.Z, TP); hpSpecs(SPK.Z, TP); } var S = SPK.Z[id]; if (S && !S.panels) {
+      if (!SPK.Z) { SPK.Z = spkSpecs(); spkSpecs2(SPK.Z); var TP = nhSpecs(SPK.Z); decSpecs(SPK.Z, TP); helSpecs(SPK.Z, TP); dodSpecs(SPK.Z, TP); mwSpecs(SPK.Z, TP); cvSpecs(SPK.Z, TP); hpSpecs(SPK.Z, TP); ttSpecs(SPK.Z, TP); } var S = SPK.Z[id]; if (S && !S.panels) {
         S.panels = spkPanels(id);
         if (+id === 226) { S.trimR = '#b3222e'; S.panels.forEach(function (p) { if (p.c === 'r') { p.k = 'trim2'; } }); }
         if (+id === 228 || +id === 226) { S.seams = [{ on: 'back', l: [[98, 2], [76, 70], [46, 104], [0, 120]], r: 0.7 }]; }
@@ -4659,12 +4716,13 @@ window.SIM_T2 = {}; ("hub v.551 i lx0 n2.52 k.97 xh.481 bw.55 as.293:244|hub v.5
       S.strips.forEach(function (q) { var A = R[q[0]], B = R[q[1]], o = q[2] || {}, tg = o.tag || 'side', j0 = o.j ? o.j[0] * 4 : 0, j1 = o.j ? o.j[1] * 4 : A.length - 1, sm = o.end ? o.seam * 4 : 1e9, s2 = S.full && o.end ? (o.seam2 == null ? A.length - 1 - sm : o.seam2 * 4) : 1e9; for (var j = j0; j < j1; j++) { T[j < sm || j >= s2 ? tg : o.end].push([A[j], B[j], B[j + 1]], [A[j], B[j + 1], A[j + 1]]); } });
       function at(tag, a, b, zs) { var L = T[tag], k = tag === 'side' || tag === 'fx' ? 0 : 2; for (var i = 0; i < L.length; i++) { var A = L[i][0], B = L[i][1], D = L[i][2]; if (zs && S.full && (A[2] + B[2] + D[2]) * zs < 0) { continue; } var dt = (B[k] - A[k]) * (D[1] - A[1]) - (D[k] - A[k]) * (B[1] - A[1]); if (Math.abs(dt) < 1e-6) { continue; } var u = ((a - A[k]) * (D[1] - A[1]) - (D[k] - A[k]) * (b - A[1])) / dt, v = ((B[k] - A[k]) * (b - A[1]) - (a - A[k]) * (B[1] - A[1])) / dt; if (u >= -0.02 && v >= -0.02 && u + v <= 1.02) { return [A[0] + (B[0] - A[0]) * u + (D[0] - A[0]) * v, A[2] + (B[2] - A[2]) * u + (D[2] - A[2]) * v]; } } return null; }
       var FT = {}; (S.facets || []).forEach(function (q) {   // 각진 면: 3D와 같은 투영
+        if (q.op) { return; }
         var K = q.p, C = [0, 1, 2].map(function (k) { return K.reduce(function (a, v) { return a + v[k]; }, 0) / K.length; }), n = [0, 0, 0], ct = [0, S.dim[2] * 0.3, 0]; K.forEach(function (a, i) { var b = K[(i + 1) % K.length]; n[0] += (a[1] - b[1]) * (a[2] + b[2]); n[1] += (a[2] - b[2]) * (a[0] + b[0]); n[2] += (a[0] - b[0]) * (a[1] + b[1]); if (a[1] < 26) { G.push([a[0], a[2]]); } });
         var l = Math.hypot(n[0], n[1], n[2]), sg = (n[0] * (C[0] - ct[0]) + n[1] * (C[1] - ct[1]) + n[2] * C[2]) < 0 ? -1 : 1; n = n.map(function (v) { return v * sg / l; }); var az = q.az == null ? Math.atan2(n[0], n[2]) : q.az, r = [Math.cos(az), 0, -Math.sin(az)], u = [n[1] * r[2] - n[2] * r[1], n[2] * r[0] - n[0] * r[2], n[0] * r[1] - n[1] * r[0]], o = q.o || C;
         function s(p) { if (!q.pl) { return [p[0] * r[0] + p[2] * r[2], p[1]]; } var d = [p[0] - o[0], p[1] - o[1], p[2] - o[2]]; return [d[0] * r[0] + d[2] * r[2], d[0] * u[0] + d[1] * u[1] + d[2] * u[2]]; }
         var t = q.tag || 'f'; FT[t] = FT[t] || []; K.forEach(function (a, i) { FT[t].push([C, a, K[(i + 1) % K.length]].map(function (v) { return { p: v, s: s(v) }; })); });
       });
-      (S.tubes || []).forEach(function (q) { if (q.r > 2) { q.p.forEach(function (v) { if (v[1] < 26) { G.push([v[0], v[2]]); } }); } });
+      (S.tubes || []).forEach(function (q) { if (q.r > 2 && !q.op) { q.p.forEach(function (v) { if (v[1] < 26) { G.push([v[0], v[2]]); } }); } });
       function atF(tag, a, b) { var L = FT[tag] || [], i; for (i = 0; i < L.length; i++) { var A = L[i][0].s, B = L[i][1].s, D = L[i][2].s, dt = (B[0] - A[0]) * (D[1] - A[1]) - (D[0] - A[0]) * (B[1] - A[1]); if (Math.abs(dt) < 1e-6) { continue; } var u = ((a - A[0]) * (D[1] - A[1]) - (D[0] - A[0]) * (b - A[1])) / dt, v = ((B[0] - A[0]) * (b - A[1]) - (a - A[0]) * (B[1] - A[1])) / dt; if (u >= -0.03 && v >= -0.03 && u + v <= 1.03) { return [0, 2].map(function (k) { return L[i][0].p[k] + (L[i][1].p[k] - L[i][0].p[k]) * u + (L[i][2].p[k] - L[i][0].p[k]) * v; }); } } return null; }
       var P = { out: spkHull(G), dim: S.dim, col: S.col, pole: [], seam: [], door: [], win: [], panel: [], tube: [] };
       if (G.length < 3) { var gx = S.dim[0] / 2, gz = S.dim[1] / 2; P.out = [[gx, gz], [-gx, gz], [-gx, -gz], [gx, -gz]]; }   // 벽 없는 캐노피
@@ -9628,6 +9686,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       });
       /* 걸이점에 매달린 각진 면: [x,y,z] 다각형. 가운데로 갈수록 안으로 당겨지고, 두 걸이점 사이 모서리도 살짝 처진다 */
       (S.facets || []).forEach(function (q) {
+        if ((q.op && DOOR !== 'open') || (q.cp && DOOR === 'open')) { return; }
         var K = q.p.map(function (v) { return new T3.Vector3(v[0], v[1], v[2]); }), m = K.length, ne = q.ne || 7, nr = q.nr || 5, ctr = new T3.Vector3(0, S.dim[2] * 0.3, 0), C = new T3.Vector3(), n = new T3.Vector3(), E = [], G = [], Q = [], i, j, k, R0 = 0, T = [];
         for (i = 0; i < m; i++) { var a = K[i], b = K[(i + 1) % m]; n.x += (a.y - b.y) * (a.z + b.z); n.y += (a.z - b.z) * (a.x + b.x); n.z += (a.x - b.x) * (a.y + b.y); C.add(a); }
         C.divideScalar(m); n.normalize(); if (n.dot(C.clone().sub(ctr)) < 0) { n.negate(); } K.forEach(function (p) { R0 += p.distanceTo(C) / m; });
@@ -9716,7 +9775,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       (S.panels || []).forEach(function (p) { if (p.k === 'hole' || p.k === 'trim' || p.k === 'trim2' || p.k === 'c2' || p.k === 'roof' || p.k === 'cloth' || p.k === 'flap' || p.k === 'door2' || p.noline) { return; } if ((p.k === 'door' || p.dz) && DOOR === 'open') { return; } var fm = p.fr ? spkCloth(cs ? trc : (typeof p.fr === 'string' ? p.fr : trc)) : zipM, ln = p.line || (!Array.isArray(p.poly[0][0]) ? p.poly : null); if (ln) { line(p.on || 'side', ln, 0.5, fm, true, p.zs, p.fr ? (p.fw || 5) : 0); } });
       seamL.forEach(function (L) { var ge = new T3.TubeGeometry(new T3.CatmullRomCurve3(L, false, 'centripetal'), 24, S.seamR || 0.7, 5, false), m = spkCloth(cs ? trc : (S.seamC || mixCol(col, '#000000', 0.35))); (FU ? [1] : [1, -1]).forEach(function (z) { var o = new T3.Mesh(ge, m); o.scale.z = z; g.add(o); }); });
       hemL.forEach(function (L) { var ge = new T3.TubeGeometry(new T3.CatmullRomCurve3(L, false, 'centripetal'), L.length * 2, S.hem.r || 0.9, 5, false), m = spkCloth(cs ? trc : S.hem.c); (FU ? [1] : [1, -1]).forEach(function (z) { var o = new T3.Mesh(ge, m); o.scale.z = z; g.add(o); }); });
-      (S.seams || []).forEach(function (q) { line(q.on || 'side', q.l, q.r || 0.7, q.c ? spkCloth(cs ? trc : q.c) : zipM, false, q.zs, q.w); });
+      (S.seams || []).forEach(function (q) { if (q.dz && DOOR === 'open') { return; } line(q.on || 'side', q.l, q.r || 0.7, q.c ? spkCloth(cs ? trc : q.c) : zipM, false, q.zs, q.w); });
       /* 스커트: 바깥으로 펼쳐진 밑단 */
       if (S.gnd && S.skw !== 0) {
         var G2 = S.gfull ? S.gnd : S.gnd.concat(S.gnd.slice().reverse().map(function (p) { return [p[0], -p[1]]; })), SP = [], sw = S.skw || 13, len = 0, ex = [], i, k, seq = [];
