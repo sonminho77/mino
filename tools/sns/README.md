@@ -46,7 +46,7 @@
   - 글 본문에도 요리 이름과 한 줄 소개를 넣는다.
 
 ## 만드는 순서
-1. 작업 폴더를 새로 만들고 `tools/sns/*` 를 복사, 거기서 `npm i pretendard@1.3.9`. 저장소 폴더에서 `python3 -m http.server 8767` 을 띄운다. (`mk.js` 는 /home/claude/mino/index.html 을 읽는다. 저장소 위치가 다르면 경로를 고친다.)
+1. 작업 폴더를 새로 만들고 `tools/sns/*` 를 복사, 거기서 `npm i pretendard@1.3.9`. 저장소 폴더에서 `python3 -m http.server 8767` 을 띄운다. 텐트 정밀 모델은 `assets/vendor/cn3d.dat` 에서 따로 불러오므로(campnol.com·localhost 에서만 열림) 서버는 꼭 저장소 폴더에서 띄우고, 텐트를 놓기 전에 `window.spkOK` 가 1인지 기다린다. (`mk.js` 는 /home/claude/mino/index.html 을 읽는다. 저장소 위치가 다르면 경로를 고친다.)
 2. 장면: `node mk.js 장면.json` → `python3 post.py 입력.png 출력.png 0.9`
    - 배경: `winter.js` 저녁 호숫가 / `winter_n.js` 밤 / `ridge.js` 눈보라 능선과 풍력발전기
    - 예시: `scene_evening.json` `scene_night.json` `scene_ridge.json` `scene_sale.json`. items = ["t텐트번호", x, y, 회전, 높이, 색], 좌표는 cm(왼쪽 위 기준)

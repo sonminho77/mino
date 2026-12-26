@@ -1,0 +1,19 @@
+캠핑놀이터 (campnol.com)
+Copyright (c) 2026 캠핑놀이터(마이노샵). All rights reserved.
+
+이 저장소의 글, 화면 디자인, 프로그램 코드, 텐트·장비 3D 모델과 평면도 데이터, 이미지, 영상은 캠핑놀이터(마이노샵)의
+저작물입니다. 저장소가 공개되어 있어도 사용 허락을 뜻하지 않습니다. 사전 서면 허락 없이 복제, 수정, 재배포, 다른 서비스에의
+이용, 데이터 추출, AI 모델 학습에 이용하는 것을 금지합니다.
+
+This repository is publicly visible but is NOT open source. No license is granted. Copying, modifying,
+redistributing, extracting data from, or using any part of it to train AI models without prior written
+permission is prohibited.
+
+아래는 각 권리자의 것이며 해당 조건을 따릅니다 / Third-party material, under its own terms:
+- three.js (assets/vendor/three.module.js): MIT License
+- tiny-inflate: MIT License, Copyright (c) 2015-present Devon Govett
+- 글꼴 (assets/font): SIL Open Font License 1.1 (assets/font/OFL.txt)
+- 제품 이름, 상표, 제품 사진: 각 브랜드와 촬영자
+- 출처·라이선스가 따로 적힌 사진: 표시된 조건
+
+문의: https://campnol.com/contact/

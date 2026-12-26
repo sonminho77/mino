@@ -58,6 +58,8 @@ def page(path, title, desc, body, crumbs, image=None, extra_ld=None):
 <title>%s</title>
 <meta name="description" content="%s">
 <link rel="canonical" href="%s">
+<meta name="copyright" content="캠핑놀이터(마이노샵)">
+<meta name="tdm-reservation" content="1">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="캠핑놀이터">
 <meta property="og:title" content="%s">
@@ -77,7 +79,8 @@ def page(path, title, desc, body, crumbs, image=None, extra_ld=None):
 %s
 </main>
 <footer><p class="flinks"><a href="/about/">사이트 소개</a><a href="/contact/">문의</a><a href="/privacy/">개인정보처리방침</a><a href="/sources/">출처·읽는 법</a><a href="https://www.instagram.com/camp_noliter/" target="_blank" rel="noopener noreferrer">인스타그램</a></p>%s
-<p>가격·일정·운영 정보는 바뀔 수 있으니 구매·예약 전에 공식 페이지를 확인하세요.</p></footer>
+<p>가격·일정·운영 정보는 바뀔 수 있으니 구매·예약 전에 공식 페이지를 확인하세요.</p>
+<p>© 2026 캠핑놀이터 · 글·코드·3D 모델 무단 복제와 AI 학습 이용 금지 · <a href="/sources/#copyright">이용 조건</a></p></footer>
 <script src="/assets/page.js?v=1" defer></script>
 </body>
 </html>
@@ -321,7 +324,13 @@ page('/sources/', '출처와 읽는 법 | 캠핑놀이터', '캠핑놀이터 소
 <p>공식 채널과 보도, 판매 페이지에서 직접 확인한 곳입니다. 개별 항목에는 가능한 한 원문 링크를 함께 달았습니다.</p>
 <ul class="plain src-list" style="columns:13rem;column-gap:1.5rem;font-size:.92em"><li>res.knps.or.kr</li><li>gocaf.kr</li><li>campingfair.co.kr</li><li>thecampingshow.co.kr</li><li>musinsa.com</li><li>kolonmall.com</li><li>snowpeak.co.kr</li><li>snowpeak.co.jp</li><li>gooutcamp.jp</li><li>hinata.me</li><li>kolonfnc.com</li><li>koreacamping.tv</li><li>rootinnews.com</li><li>mt.co.kr</li><li>newspim.com</li><li>slist.kr</li><li>newsflix.co.kr</li><li>etnews.com</li><li>wowtoday.co.kr</li><li>hypebeast.kr</li><li>campoutdoor.jp</li><li>prtimes.jp</li><li>uuc.or.kr</li><li>dcb.or.kr</li><li>popply.co.kr</li><li>gopamir.com</li><li>groundcover.kr</li><li>38explore.com</li><li>nerudesignworks.com</li><li>asimocrafts.store</li><li>oldmountain.jp</li><li>dwcamp.com</li><li>sanzokumountain-takibi.com</li><li>zulu-gear.jp</li><li>nmmonkeys.com</li><li>ballistics.jp</li><li>shimcraft.base.ec</li><li>store.maagz.jp</li><li>thearth.design</li><li>inavance.jp</li><li>5050workshop.com</li><li>woodandburn.com</li><li>brennholzmall.com</li><li>abenaki.co.kr</li><li>ccolore.com</li><li>minimalworks.co.kr</li><li>campingkan.com</li><li>hellos-factory.co.kr</li><li>ikamperground.com</li><li>jhoutdoor.co.kr</li><li>onceweeklife.com</li><li>youtube.com (RYUCAMP·리랑온에어·조조캠핑·캠핑한끼·반반한캠핑·은하캠핑·무카캠핑·티니위미)</li><li>kurve.gg</li><li>allsnsrank.com</li><li>ranktube.co.kr</li><li>vidiq.com</li><li>creatorafterwork.com</li><li>instagram.com</li></ul>
 <h2>3. 틀린 정보를 발견했다면</h2>
-<p><a href="/contact/">문의</a> 페이지의 방법으로 알려 주시면 확인 후 고칩니다.</p>""",
+<p><a href="/contact/">문의</a> 페이지의 방법으로 알려 주시면 확인 후 고칩니다.</p>
+<h2 id="copyright">4. 저작권과 이용 조건</h2>
+<p>캠핑놀이터가 직접 만든 글, 화면 디자인, 프로그램 코드, 텐트·장비 3D 모델과 평면도, 영상의 저작권은 캠핑놀이터(마이노샵)에 있습니다.</p>
+<ul class="plain"><li><b>해도 되는 것</b>: 사이트를 자유롭게 이용하기, 세팅 화면을 캡처해 개인 SNS·카페·블로그에 올리기(출처 표시), 링크 걸기, 출처를 밝힌 짧은 인용</li>
+<li><b>허락이 필요한 것</b>: 코드·3D 모델·평면도 데이터를 복제·추출·변형해 다른 서비스에 쓰기, 화면이나 글을 통째로 옮기기, 프로그램으로 대량 수집하기, AI 모델 학습에 쓰기</li>
+<li><b>우리 것이 아닌 것</b>: 제품 이름·상표·제품 사진의 권리는 각 브랜드와 촬영자에게 있습니다. 게시판 글과 사진은 올린 분의 것입니다. 3D 모델은 공개된 치수와 사진을 보고 직접 만든 것으로 제조사의 3D 파일이 아닙니다.</li></ul>
+<p>제휴나 이용 허락, 권리 침해 신고는 <a href="/contact/">문의</a> 페이지로 알려 주세요.</p>""",
      [('캠핑놀이터', '/'), ('출처와 읽는 법', '/sources/')])
 
 # ---------------------------------------------------------------- 사이트맵
@@ -331,7 +340,10 @@ if state.get('/', {}).get('h') != hh:
 with open(P('sitemap.xml'), 'w', encoding='utf8') as f:
     f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(
         '<url><loc>%s%s</loc><lastmod>%s</lastmod></url>\n' % (SITE, u, state[u]['mod']) for u in ['/'] + sorted(urls)) + '</urlset>\n')
-with open(P('robots.txt'), 'w') as f:
-    f.write('User-agent: *\nAllow: /\n\nSitemap: %s/sitemap.xml\n' % SITE)
+# AI 학습용 수집 로봇은 막고 검색 로봇은 그대로 둔다(사장님 2026-12-26 승인). 검색용(OAI-SearchBot·PerplexityBot·Claude-SearchBot 등)은 막지 않는다
+AI_BOTS = ['GPTBot', 'ClaudeBot', 'anthropic-ai', 'Google-Extended', 'Applebot-Extended', 'CCBot', 'Bytespider', 'meta-externalagent', 'Amazonbot', 'cohere-ai', 'cohere-training-data-crawler', 'AI2Bot', 'Diffbot', 'omgili', 'omgilibot', 'ImagesiftBot', 'img2dataset', 'PanguBot', 'Timpibot', 'webzio-extended']
+with open(P('robots.txt'), 'w', encoding='utf8') as f:
+    f.write('# 캠핑놀이터 · 검색은 환영, AI 학습용 수집은 거절합니다 (이용 조건: %s/sources/#copyright)\n# AI 학습용 수집 로봇\n' % SITE + ''.join('User-agent: %s\n' % b for b in AI_BOTS)
+            + 'Disallow: /\n\n# 검색 로봇과 그 밖의 방문자\nUser-agent: *\nAllow: /\nDisallow: /assets/vendor/cn3d.dat\n\nSitemap: %s/sitemap.xml\n' % SITE)
 json.dump(state, open(STATE_F, 'w', encoding='utf8'), ensure_ascii=False, indent=0, sort_keys=True)
 print('텐트 %d · 캠핑장 %d · 사이트맵 %d' % (len(TL), len(keep), len(urls) + 1))
