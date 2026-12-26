@@ -7133,26 +7133,30 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
       im.src = url;
     }
 
-    function setGhost(on) {
-      if (GHOST === on && !on) { return; }
-      GHOST = on;
-      var k;
-      if (MAT.cloth) {
-        for (k in MAT.cloth) {
-          var m = MAT.cloth[k];
-          if (!m) { continue; }
-          m.transparent = on;
-          m.opacity = on ? 0.34 : 1;
-          m.depthWrite = !on;
-          m.needsUpdate = true;
-        }
+    /* 텐트 반투명: 공용 재질표를 바꾸지 않고, 텐트에 붙은 원단만 비치는 복제 재질로 갈아 끼운다.
+       (예전 방식은 옛 원단 재질 몇 개만 바꿔 새 모델·사진 원단 텐트에는 듣지 않았다) 폴대·로프·클립은 그대로 남겨 뼈대가 보이게 한다 */
+    var GHM = {}, GKEEP = /^(guyl|guy|spkGuy|black$|spkT|spkP|spkClip|spkDark|t2p|rope|web|peg|steel|alu|metal)/i;
+    function setGhost(on) { GHOST = on; }
+    function ghostMat(m) {
+      var c = GHM[m.uuid];
+      if (!c) {
+        c = GHM[m.uuid] = m.clone(); c.onBeforeCompile = m.onBeforeCompile; c.customProgramCacheKey = m.customProgramCacheKey;
+        c.transparent = true; c.depthWrite = false; c.opacity = m.transparent ? Math.min(0.24, m.opacity * 0.4) : 0.32;
       }
-      [MAT.inner, MAT.mesh].forEach(function (mm) {
-        if (!mm) { return; }
-        mm.transparent = on;
-        mm.opacity = on ? 0.28 : 1;
-        mm.depthWrite = !on;
-        mm.needsUpdate = true;
+      if (c.map !== m.map) { c.map = m.map; c.needsUpdate = true; }
+      return c;
+    }
+    function ghostTent(g, on) {
+      if (!!g.userData.gh === !!on) { return; }
+      g.userData.gh = !!on;
+      var nm = null;
+      if (on) { nm = {}; Object.keys(MAT).forEach(function (k) { if (MAT[k] && MAT[k].isMaterial) { nm[MAT[k].uuid] = k; } }); }
+      g.traverse(function (o) {
+        if (!o.isMesh) { return; }
+        if (!on) { if (o.userData.gm0) { o.material = o.userData.gm0; o.castShadow = o.userData.gs0; delete o.userData.gm0; } return; }
+        var m = o.material;
+        if (!m || !m.isMaterial || m.isMeshBasicMaterial || m.metalness > 0.3 || GKEEP.test(nm[m.uuid] || '')) { return; }
+        o.userData.gm0 = m; o.userData.gs0 = o.castShadow; o.material = ghostMat(m); o.castShadow = false;
       });
     }
 
@@ -16867,7 +16871,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
     function signature(it, st) {
       var d = defOf(it);
       return d.key + '|' + ((it.rot || 0) % 360) + '|' + hOf(it) + '|' + ((d.cat === 'unit' || d.cat === 'tta') ? liftOf(it, st) : 0) +
-        '|' + (d.cat === 'tent' ? TONE_VER : 0) + '|' + (d.cat === 'tent' && st.ghost ? 'g' : '') +
+        '|' + (d.cat === 'tent' ? TONE_VER : 0) +
         '|' + (it.legH || 0) + '|' + (d.cat === 'tent' ? DOOR : '') + '|' + (it.stand || '') + '|' + (it.shade || '') + '|' + (it.tcol || '') + '|' + (it.tpuSide || '') + '|' + (it.hang || []).join(',') + '|' + (it.sl || []).join('') + '|' + (it.un || []).join(',');
     }
 
@@ -17215,6 +17219,7 @@ if (def.brand === '텐티피') { return true; }   // 지퍼로 여는 입구를 
           scene.add(ng);
           ITEMS[it.id] = { sig: sig, g: ng };
         }
+        if (dfl.cat === 'tent' || dfl.cat === 'dock') { ghostTent(ITEMS[it.id].g, GHOST); }
         seen[it.id] = 1;
       });
       Object.keys(ITEMS).forEach(function (id) {
@@ -17250,7 +17255,9 @@ if (def.brand === '텐티피') { return true; }   // 지퍼로 여는 입구를 
       for (var i = 0; i < ids.length; i++) {
         var g = ITEMS[ids[i]].g;
         var hit = rc.intersectObject(g, true);
-        if (hit && hit.length && hit[0].distance < bestD) { bestD = hit[0].distance; best = ids[i]; }
+        if (!hit || !hit.length) { continue; }
+        var hd = hit[0].distance + (g.userData.gh ? 1e4 : 0);   // 반투명일 때는 비쳐 보이는 안쪽 장비가 먼저 집힌다
+        if (hd < bestD) { bestD = hd; best = ids[i]; }
       }
       return best;
     }
