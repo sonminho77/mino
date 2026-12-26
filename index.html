@@ -4424,154 +4424,214 @@ window.SIM_T2 = {}; ("hub v.551 i lx0 n2.52 k.97 xh.481 bw.55 as.293:244|hub v.5
       Z[572] = box(300, 240, 160, 85); Z[574] = box(230, 175, 125, 80);
       return T;
     }
-    /* ===== 하임플래닛 11종 — 공식 정면·평면 도면의 치수와 위에서 찍은 사진으로 에어빔 꼭짓점을 하나씩 잡았다(제조사 3D 파일·로고 사용 안 함) =====
+    /* ===== 하임플래닛 11종 — 공식 스튜디오 사진(정면·측면·위·사선)에서 에어빔 윤곽을 뽑아 카메라 위치와 꺾임점 좌표를 함께 푼 값(중앙 오차 0.3~1cm),
+       크기는 공식 도면 치수로 고정. 제조사 3D 파일·로고는 쓰지 않는다 =====
        a = 정면(+z)에서 잰 방위각(도), 오른쪽(+x)이 +. 빔은 만나는 점마다 바깥/안쪽으로 번갈아 엮인다. */
     function hpSpecs(Z, T) {
-      var P = T.P, dk = T.dk, BM = '#272e30', BK = '#1d1e20', RG = '#646b6e';
+      var P = T.P, dk = T.dk, BM = '#272e30', BK = '#1d1e20', RG = '#646b6e', SL = '#4b5356';
       function pt(a, R, y) { a *= Math.PI / 180; return [R * Math.sin(a), y, R * Math.cos(a)]; }
       function rad(a) { return a * Math.PI / 180; }
-      function off(p, d, h) { var c = [p[0], p[1] - h * 0.3, p[2]], l = Math.hypot(c[0], c[1], c[2]); return [p[0] + c[0] / l * d, p[1] + c[1] / l * d, p[2] + c[2] / l * d]; }
       function mix(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+      function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+      function add(a, b, k) { k = k == null ? 1 : k; return [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k]; }
+      function uni(v) { var l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }
+      function nrm(a, b, c) { var u = sub(b, a), v = sub(c, a), n = uni([u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]); return n[0] * a[0] + n[1] * (a[1] - 40) + n[2] * a[2] < 0 ? [-n[0], -n[1], -n[2]] : n; }
       function ell(cx, cy, rx, ry, n) { var L = [], i; n = n || 26; for (i = 0; i < n; i++) { L.push([cx + rx * Math.cos(2 * Math.PI * i / n), cy + ry * Math.sin(2 * Math.PI * i / n)]); } return L; }
-      function base(o) { return Object.assign({ full: 1, ribs: {}, strips: [], poles: [], panels: [], seams: [], hoods: [], paths: [], facets: [], tubes: [], trim: BK, sag: 0.05 }, o); }
-      function link(S, a, b) { S.tubes.push({ p: [a, b], r: 0.55, c: BK }); }                       // 원단을 매다는 끈
-      function peg(S, a, R, L, c) { S.tubes.push({ p: [pt(a, R, 1), pt(a, R + L, 0.6)], r: 0.5, c: c || BK }); }
+      function rnd(L, k) { for (; k > 0; k--) { var o = [], n = L.length, i; for (i = 0; i < n; i++) { var a = L[i], b = L[(i + 1) % n]; o.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25], [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]); } L = o; } return L; }            // 모서리 둥글리기
+      function arc(cx, cy, rx, ry, a, b, n) { var L = [], i, t; for (i = 0; i <= n; i++) { t = rad(a + (b - a) * i / n); L.push([cx + rx * Math.cos(t), cy + ry * Math.sin(t)]); } return L; }
+      function base(o) { return Object.assign({ full: 1, ribs: {}, strips: [], poles: [], panels: [], seams: [], hoods: [], paths: [], facets: [], tubes: [], quads: [], trim: BK, sag: 0.03, es: 0.022 }, o); }
+      function tb(S, p, r, c, x) { S.tubes.push(Object.assign({ p: p, r: r, c: c || BK }, x || {})); }
+      function link(S, a, b) { tb(S, [a, b], 0.5, BK); }                                            // 원단을 빔에 매다는 끈
+      function peg(S, a, R, L, c) { tb(S, [pt(a, R, 1.4), pt(a, R + L, 0.6)], 0.45, c); }
+      /* 모자챙: 위 꼭짓점 t, 양 끝 a·b, 가운데 끝 m. k=1 아치형 / 0 삼각 지붕형(가장자리는 bow만큼 휨) */
+      function hood(S, t, a, b, m, k, bow, uc, c) {
+        var n = nrm(t, a, b), L = [], i, N = k ? 8 : 6, md = mix(a, b, 0.5), w = 0.7;
+        for (i = 0; i <= N; i++) { var s = i / N, q = Math.abs(2 * s - 1); if (k) { L.push(add(mix(a, b, s), sub(m, md), 1 - q * q)); } else { var e = s < 0.5 ? mix(a, m, 2 * s) : mix(m, b, 2 * s - 1); e[1] -= bow * 4 * q * (1 - q); L.push(e); } }
+        for (i = 0; i < N; i++) { S.facets.push({ p: [t, L[i], L[i + 1]], tag: 'hd', ne: 1, nr: 1, sag: 0, c: c }); }
+        S.facets.push({ p: [add(t, n, w), add(a, n, w), add(b, n, w)], tag: 'hu', ne: 2, nr: 1, sag: 0, es: 0, c: uc });
+      }
+      /* 공기 밸브 2개와 굵은 호스: f=바닥 꺾임점, k=위쪽 점, g=맞은편 바닥점 */
+      function valve(S, f, k, g, r, z) {
+        z = z || 1; var u = uni(sub(k, f)), h = uni(sub(g, f)), n = uni(add(h, u, -(h[0] * u[0] + h[1] * u[1] + h[2] * u[2]))), a = add(f, u, 34 * z), b = add(f, u, 23 * z);
+        [a, b].forEach(function (q) { tb(S, [add(q, n, r * 0.7), add(q, n, r + 2.1 * z)], 1.5 * z, '#141516', { nr: 8 }); });
+        tb(S, [add(b, n, r + 1.6 * z), add(add(f, u, 14 * z), n, r + 3 * z), add(add(f, u, 5 * z), h, 10 * z), add(add(f, h, 19 * z), u, r + 0.8)], 0.75 * z, '#141516'); tb(S, [add(f, u, 14 * z), add(f, u, 18.5 * z)], r + 0.22, '#3d4649', { np: 1 });
+      }
+      function sole(S, L, r, c) { tb(S, L.map(function (q) { var o = uni([q[0], 0, q[2]]); return [q[0] + o[0] * 0.45, q[1] - 0.5, q[2] + o[2] * 0.45]; }), r, c || SL, { np: 1 }); }     // 바닥에 닿는 쪽의 벌집무늬 보호천
+      function patch(S, a, b, c, d, n, x) { S.facets.push({ p: [add(a, n, 0.9), add(b, n, 0.9), add(c, n, 0.9), add(d, n, 0.9)], tag: 'lb', ne: 1, nr: 1, sag: 0, es: 0, cp: x, c: '#8a9194' }); }           // 글자 없는 라벨
+
+      /* 문을 열었을 때만 보이는 안쪽 텐트의 벽과 바닥(색을 직접 준다) */
+      function inW(S, tag, p, az, c, x) { S.facets.push(Object.assign({ p: p, tag: tag, az: az, op: 1, c: c, sag: 0, es: 0 }, x || {})); }
 
       /* 케이브: 바닥 10각형, 어깨 5점, 꼭대기 5각형. 빔 5줄이 반 바퀴씩 돌며 엮이고 바닥 빔 5개와 이어져 한 바퀴를 이룬다 */
-      function cave(k, o) {
-        var r = 3.4, H = 127, L = [], S, i, j, B = 138.5, u;
-        for (i = 0; i < 5; i++) { j = (i * 3) % 5; u = 72 * j; L.push(pt(u + 18, B, r), off(pt(u + 36, 123, 76), -r, H), off(pt(u + 72, 75.5, 121), r, H), off(pt(u + 144, 75.5, 121), -r, H), off(pt(u + 180, 123, 76), r, H), pt(u + 198, B, r)); }
-        S = base({ dim: [284, 270, 127], col: o.col, pat: o.pat, doorCol: o.col, tub: { p: [], h: 6, c: o.tub || '#1f5a58' } });
-        S.tubes.push({ p: L, r: r, c: BM, cl: 1, rg: RG });
+      function cave(o) {
+        var q = o.xl ? { B: 144.4, h: 18, dim: [294, 280, 131], su: [120.8, 78.4], so: [126.8, 81.4], po: [77.7, 128.4], pu: [74.6, 124.0], t: [71, 118], m: [116.1, 74.7], b: [135, 5], g: [94, 105.5], w: [88.2, 93.6, 20.6], ring: [0, 53.9, 42.8, 36.9] } : { B: 139.3, h: 18.2, dim: [284, 270, 127], su: [117, 76.6], so: [123.6, 78.5], po: [76.2, 124.5], pu: [72.5, 120.6], t: [69.2, 113.8], m: [113.2, 71.8], b: [131, 7], g: [90.6, 100.8], w: [85.3, 90.4, 21.8], ring: [0, 52.2, 41.4, 35.6] };
+        var r = 3.1, y0 = r, L = [], S, i, j, u, G = q.ring, tubR = o.xl ? 131 : 124;
+        for (i = 0; i < 5; i++) { j = (i * 3) % 5; u = 72 * j; L.push(pt(u + q.h, q.B, y0), pt(u + 36, q.su[0], q.su[1]), pt(u + 72, q.po[0], q.po[1]), pt(u + 144, q.pu[0], q.pu[1]), pt(u + 180, q.so[0], q.so[1]), pt(u + 216 - q.h, q.B, y0)); }
+        S = base({ dim: q.dim, col: o.col, pat: o.pat, doorCol: o.col, tub: { p: [], h: 8, c: o.tub || '#1f5a58' } }); tb(S, L, r, BM, { cl: 1, rg: RG });
         for (i = 0; i < 5; i++) {
-          u = 72 * i; var b0 = pt(u - 18, 126, 3), b1 = pt(u + 18, 126, 3), b2 = pt(u + 54, 126, 3), m0 = pt(u - 36, 117, 69), m1 = pt(u + 36, 117, 69), t0 = pt(u, 70, 111), t1 = pt(u + 72, 70, 111);
-          S.facets.push({ p: [b0, b1, m1, t0, m0], tag: 'f' + i, az: rad(u) }, { p: [b1, b2, m1], tag: 'g' + i, az: rad(u + 36) }, { p: [m1, t1, t0], tag: 'u' + i, az: rad(u + 36) }); S.tub.p.push([b0[0], b0[2]], [b1[0], b1[2]]);
-          S.hoods.push({ on: 'f' + i, a: [-31, 84], b: [31, 84], t: [0, 109], d: 9, up: 0.42, v: 1, uc: o.uc || '#8b9093' }); S.tubes.push({ p: [pt(u, 87, 97), pt(u, 84.5, 85)], r: 0.7, c: BK }); S.facets.push({ p: [t0, t1, [0, 110, 0]], tag: 'top' + i, sag: 0.03 });
-          link(S, t0, pt(u, 74, 118)); link(S, m1, pt(u + 36, 120, 74)); link(S, [b1[0], 5, b1[2]], pt(u + 18, 136, 6)); peg(S, u, 135, 26);
+          u = 72 * i; var b0 = pt(u - 18.5, q.b[0], q.b[1]), b1 = pt(u + 18.5, q.b[0], q.b[1]), b2 = pt(u + 53.5, q.b[0], q.b[1]), m0 = pt(u - 36, q.m[0], q.m[1]), m1 = pt(u + 36, q.m[0], q.m[1]), t0 = pt(u, q.t[0], q.t[1]), t1 = pt(u + 72, q.t[0], q.t[1]), g = pt(u, q.g[0], q.g[1]), wa = pt(u - q.w[2], q.w[0], q.w[1]), wb = pt(u + q.w[2], q.w[0], q.w[1]), f0 = pt(u - q.h, q.B, y0), f1 = pt(u + q.h, q.B, y0);
+          S.facets.push({ p: [b0, b1, m1, t0, m0], tag: 'f' + i, az: rad(u) }, { p: [b1, b2, m1], tag: 'g' + i, az: rad(u + 36) }, { p: [m1, t1, t0], tag: 'u' + i, az: rad(u + 36) }, { p: [t0, t1, [0, q.t[1] - 1.5, 0]], tag: 'top' + i, sag: 0.02 });
+          hood(S, t0, wa, wb, g, 0, 1.6, o.uc || '#8b9093'); tb(S, [g, add(mix(wa, wb, 0.5), [0, 1.6, 0])], 0.75); [[b0, -1], [b1, 1]].forEach(function (z) { S.tub.p.push([z[0][0] * tubR / q.b[0], z[0][2] * tubR / q.b[0]]); });
+          link(S, t0, pt(u, q.pu[0], q.pu[1] - 2)); link(S, m1, pt(u + 36, q.su[0] - 1.5, q.su[1] - 1)); link(S, b0, add(f0, [0, 3, 0])); link(S, b1, add(f1, [0, 3, 0]));
+          var pk = pt(u, o.xl ? 165 : 160, 0.6); tb(S, [add(f0, [0, -1.5, 0]), pk, add(f1, [0, -1.5, 0])], 0.22, '#7d8385', { np: 1 }); tb(S, [pk, pt(u, o.xl ? 176 : 171, 0.6)], 0.6);
+          sole(S, [mix(f0, f1, 0.02), mix(f0, f1, 0.98)], r, '#353d3f'); valve(S, f0, pt(u - 36, q.so[0], q.so[1]), f1, r);
+          if (o.xl && i) { [[0, 68], [2, 8]].forEach(function (h) { S.seams.push({ on: 'f' + i, l: [[h[0] - 2.4, h[1] + 4], [h[0] + 2.4, h[1] + 4], [h[0] + 1.4, h[1] - 1], [h[0] - 1.4, h[1] - 1], [h[0] - 2.4, h[1] + 4]], r: 0.35, c: dk(o.col, 0.74) }); }); }
         }
-        S.panels = [P('door', ell(0, 53, 45, 41, 30), { on: 'f0', fr: o.zip || '#5b6164', fw: 1.5, roll: [[-45, 48], [-40, 34], [-28, 20]] })];
-        S.seams.push({ on: 'f0', dz: 1, l: [[-28, 21], [-28, 13]], r: 0.8, c: BK });
+        S.panels = [P('door', ell(G[0], G[1], G[2] - 1.5, G[3] - 1.5, 40), { on: 'f0', noline: 1 })];
+        S.seams.push({ on: 'f0', l: arc(G[0], G[1], G[2], G[3], -122, 217, 40), w: 2.1, c: o.zip || '#5b6164' }, { on: 'f0', dz: 1, l: [[-22, G[1] - 31.6], [-24, G[1] - 38]], r: 0.5, c: BK }, { on: 'f0', dz: 1, l: [[-21, G[1] - 31.8], [-20.6, G[1] - 38]], r: 0.5, c: BK });
+        var a1 = pt(36, q.m[0], q.m[1]), a2 = pt(18.5, q.b[0], q.b[1]), a3 = pt(53.5, q.b[0], q.b[1]), n = nrm(a1, a2, a3), gp = function (u, v) { var e = uni(sub(a3, a2)), up = uni(sub(a1, mix(a2, a3, 0.5))); return add(add(mix(a2, a3, 0.5), up, v), e, u); }; patch(S, gp(-8, 14), gp(8.4, 14), gp(8.4, 20.5), gp(-8, 20.5), n);
+        /* 문을 열면: 흰 이너의 둥근 문과 욕조형 바닥 */
+        var ic = o.inn || '#c6cbca', tc = o.tub || '#1f5a58', k = o.xl ? 1.035 : 1, V = function (x, y, z) { return [x * k, y * k, z * k]; };
+        inW(S, 'in', [V(-90, 1.2, 84), V(90, 1.2, 84), V(62, 66, 80), V(0, 107, 68), V(-62, 66, 80)], 0, ic); inW(S, 'ib', [V(-90, 1.2, 84.8), V(90, 1.2, 84.8), V(85, 13, 84.3), V(-85, 13, 84.3)], 0, tc, { ne: 2, nr: 1, sag: 0 }); inW(S, 'fl', S.tub.p.map(function (v) { return [v[0] * 0.98, 1, v[1] * 0.98]; }), 0, tc, { sag: 0, es: 0 });
+        S.panels.push(P('door', ell(0, 53 * k, 35.4 * k, 32.4 * k, 30), { on: 'in', noline: 1, np: 1 })); S.seams.push({ on: 'in', l: ell(0, 53 * k, 36.2 * k, 33.2 * k, 32).concat([[36.2 * k, 53 * k]]), w: 2.2, c: dk(ic, 0.45) });
         return S;
       }
-      Z[787] = cave(1, { col: '#d6d7d6' });
-      Z[785] = cave(1.035, { col: '#75403c', zip: '#b9b3ac', uc: '#4d2322', tub: '#3a1c1c' });
-      Z[791] = cave(1.035, { col: '#3f5f54', pat: ['#1d3a33', '#6f9487'], zip: '#23302c', uc: '#22332e', tub: '#1b2624' });
+      Z[787] = cave({ col: '#d6d7d6' });
+      Z[785] = cave({ xl: 1, col: '#75403c', zip: '#b9b3ac', uc: '#4d2322', tub: '#3a1c1c', inn: '#6d6a68' });
+      Z[791] = cave({ xl: 1, col: '#3f5f54', pat: ['#1d3a33', '#6f9487'], zip: '#23302c', uc: '#22332e', tub: '#1b2624', inn: '#59645f' });
 
-      /* 키라: 발 3곳에서 빔 3줄이 이어지고 꼭대기에서 삼각형으로 엮인다. 앞 꼭짓점 아래가 세로 지퍼 출입구 */
+      /* 키라: U자로 굽은 발 3곳에서 빔 3줄이 이어지고 꼭대기에서 삼각형으로 엮인다. 앞 꼭짓점 아래가 세로 지퍼 출입구 */
       function kira(o) {
-        var r = 3.6, H = 122, L = [], S = base({ dim: [272, 301, 122], col: o.col, doorCol: o.col }), i, u;
-        L = [].concat.apply([], [0, 1, 2].map(function (i) { var a = 60 - 240 * i; return [pt(a - 2.4, 152, r), pt(a - 20, 114, 69), off(pt(a - 60, 79.6, 117), -r, H), off(pt(a - 180, 79.6, 117), r, H), pt(a - 220, 114, 69), pt(a - 237.6, 152, r)]; }));
-        S.tubes.push({ p: L, r: r, c: BM, cl: 1, rg: RG });
-        var C = [0, 106, 0], tk = function (u) { return pt(u, 74, 106); };
+        var r = 3.3, S = base({ dim: [272, 301, 122], col: o.col, doorCol: o.col }), i, u, L = [];
+        [0, 1, 2].forEach(function (i) { var a = 60 - 240 * i; L.push(pt(a - 1.95, 150.7, r), pt(a - 19.7, 111.9, 69.3), pt(a - 60, 74.4, 113.2), pt(a - 180, 77, 118.7), pt(a - 220.3, 111.9, 69.3), pt(a - 238.05, 150.7, r)); }); tb(S, L, r, BM, { cl: 1, rg: RG });
+        var C = [0, 106.6, 0], tk = function (u) { return pt(u, 69.3, 104.9); };
         for (i = 0; i < 3; i++) {
-          u = 120 * i; var p0 = pt(u, 145, 2), f0 = pt(u - 60, 144, 2), f1 = pt(u + 60, 144, 2), s0 = pt(u - 40, 107, 62), s1 = pt(u + 40, 107, 62), s2 = pt(u + 80, 107, 62), t = 'd' + i;
-          S.facets.push({ p: [tk(u), s1, p0], tag: t, az: rad(u) }, { p: [tk(u), p0, s0], tag: t, az: rad(u) }, { p: [s1, f1, p0], tag: t, az: rad(u) }, { p: [s0, p0, f0], tag: t, az: rad(u) }, { p: [tk(u), tk(u + 120), s2, s1], tag: 'w' + i, az: rad(u + 60) }, { p: [s1, s2, f1], tag: 'w' + i, az: rad(u + 60) }, { p: [C, tk(u), tk(u + 120)], tag: 'top' + i });
-          if (i) { S.hoods.push({ on: t, a: [-36, 76], b: [36, 76], t: [0, 103], d: 20, up: 0.22, uc: o.uc }); }
-          link(S, tk(u), pt(u, 78, 113)); link(S, s0, pt(u - 40, 111, 67)); link(S, s1, pt(u + 40, 111, 67)); peg(S, u, 145, 15); peg(S, u + 60, 152, 14);
+          u = 120 * i; var p0 = pt(u, 145.2, 1.8), f0 = pt(u - 60, 143.8, 1.4), f1 = pt(u + 60, 143.8, 1.4), s0 = pt(u - 40.5, 105.4, 64.1), s1 = pt(u + 40.5, 105.4, 64.1), s2 = pt(u + 79.5, 105.4, 64.1), t = 'd' + i, h0 = pt(u + 58.05, 150.7, r), h1 = pt(u + 61.95, 150.7, r);
+          S.facets.push({ p: [tk(u), s1, p0], tag: t, az: rad(u) }, { p: [tk(u), p0, s0], tag: t, az: rad(u) }, { p: [s1, f1, p0], tag: t, az: rad(u) }, { p: [s0, p0, f0], tag: t, az: rad(u) }, { p: [tk(u), tk(u + 120), s2, s1], tag: 'w' + i, az: rad(u + 60) }, { p: [s1, s2, f1], tag: 'w' + i, az: rad(u + 60) }, { p: [C, tk(u), tk(u + 120)], tag: 'top' + i, sag: 0.015 });
+          if (i) { hood(S, tk(u), mix(tk(u), s0, 0.52), mix(tk(u), s1, 0.52), pt(u, 86.5, 90.5), 1, 0, o.uc); }
+          link(S, tk(u), pt(u, 74, 111)); link(S, s0, pt(u - 40.2, 110.8, 68)); link(S, s1, pt(u + 40.2, 110.8, 68)); link(S, f1, pt(u + 60, 149, 3)); peg(S, u, 145, 15); peg(S, u + 60, 153, 14); S.tubes.push({ p: [pt(u - 1.4, 146, 1), pt(u, 156, 0.7), pt(u + 1.4, 146, 1)], r: 0.35, c: BK, np: 1 });
+          sole(S, [mix(h0, pt(u + 40.3, 111.9, 69.3), 0.05), h0, h1, mix(h1, pt(u + 79.7, 111.9, 69.3), 0.05)], r); valve(S, h0, pt(u + 40.3, 111.9, 69.3), h1, r);
         }
-        S.panels = [P('door', [[0, 103], [62, 61], [117, 3], [0, 3]], { on: 'd0', noline: 1, roll: [[8, 99], [63, 62]] }), P('door', [[0, 103], [0, 3], [-117, 3], [-62, 61]], { on: 'd0', noline: 1, roll: [[-8, 99], [-63, 62]] })];
-        S.seams = [{ on: 'd0', dz: 1, l: [[0, 102], [0, 3]], w: 3.4, c: o.zip }]; S.tub = { p: [0, 60, 120, 180, 240, 300].map(function (a) { var q = pt(a, 138, 0); return [q[0], q[2]]; }), h: 4, c: o.tub }; return S;
+        S.panels = [P('door', [[0, 104], [62, 62], [118, 2], [0, 2]], { on: 'd0', noline: 1, roll: [[8, 98], [62, 63]] }), P('door', [[0, 104], [0, 2], [-118, 2], [-62, 62]], { on: 'd0', noline: 1, roll: [[-8, 98], [-62, 63]] })];
+        S.seams = [{ on: 'd0', dz: 1, l: [[-1.2, 103], [-1.2, 2]], w: 3.2, c: o.zip }, { on: 'd0', dz: 1, l: [[0.8, 103], [0.8, 3]], r: 0.4, c: dk(o.zip, 0.55) }]; S.tub = { p: [0, 60, 120, 180, 240, 300].map(function (a) { var q = pt(a, 138, 0); return [q[0], q[2]]; }), h: 4, c: o.tub };
+        var n = nrm(pt(-40.5, 105.4, 64.1), p0 = pt(0, 145.2, 1.8), pt(-60, 143.8, 1.4)), b = pt(-60, 143.8, 1.4), e = uni(sub(p0, b)), up = uni(sub(pt(-40.5, 105.4, 64.1), mix(b, p0, 0.42))), at = function (x, y) { return add(add(mix(b, p0, 0.5), e, x), up, y); }; patch(S, at(27, 8), at(39, 8), at(39, 12.5), at(27, 12.5), n, 1);
+        inW(S, 'in', [[-115, 1.2, 67], [115, 1.2, 67], [72, 57, 65], [0, 97, 58], [-72, 57, 65]], 0, o.inn); inW(S, 'ib', [[-115, 1.2, 67.8], [115, 1.2, 67.8], [104, 15, 67.4], [-104, 15, 67.4]], 0, o.tub, { ne: 2, nr: 1, sag: 0 }); inW(S, 'fl', S.tub.p.map(function (v) { return [v[0], 1, v[1]]; }), 0, o.tub);
+        S.panels.push(P('door', rnd([[2, 18], [2, 50], [2, 90], [14, 88], [62, 52], [68, 36], [54, 18]], 2), { on: 'in', noline: 1, np: 1 })); S.seams.push({ on: 'in', l: rnd([[2, 18], [2, 50], [2, 90], [14, 88], [62, 52], [68, 36], [54, 18]], 2).concat([[2, 26]]), r: 0.6, c: BK }); return S;
       }
-      Z[782] = kira({ col: '#d3d3d0', zip: '#b4b6b5', uc: '#8d908f', tub: '#2a6a68' }); Z[789] = kira({ col: '#7b4640', zip: '#5d2b29', tub: '#3a1c1c' });
+      Z[782] = kira({ col: '#d3d3d0', zip: '#b4b6b5', uc: '#b3b6b5', tub: '#2a6a68', inn: '#c3c8c6' }); Z[789] = kira({ col: '#7b4640', zip: '#5d2b29', uc: '#4a2422', tub: '#3a1c1c', inn: '#6d6a68' });
 
-      /* 피스트랄: 한쪽은 바닥 빔, 다른 쪽은 발 두 개. 빔 두 줄이 꼭대기에서 한 번 교차한다 */
+      /* 피스트랄: 한쪽은 바닥 빔, 다른 쪽은 잘린 발 두 개. 빔 두 줄이 꼭대기에서 한 번 교차한다 */
       Z[781] = (function () {
-        var r = 3.7, H = 133, S = base({ dim: [264, 255, 133], col: '#c9cac9', doorCol: '#c4c6c5' }), h = function (s) { return [[-128, r, 36.2 * s], [-102, 69, 49.4 * s], [-52, 113, 37.7 * s], [6, 129 + (s > 0 ? 0 : -6), 0], [80, 80, -50.4 * s], [130, 0, -68 * s]]; }, a = h(1), b = h(-1);
-        S.tubes = [{ p: a.slice().reverse().concat(b), r: r, c: BM, rg: RG }, { p: [a[5], mix(a[5], a[4], 0.24)], r: r + 0.35, c: '#5f6669' }, { p: [b[5], mix(b[5], b[4], 0.24)], r: r + 0.35, c: '#5f6669' }];
-        var c = [6, 118, 0];
+        var r = 3.2, S = base({ dim: [264, 255, 133], col: '#c9cac9', doorCol: '#c4c6c5' }), hf = function (s) { return [[-128.8, r, 34.6 * s], [-100, 67.3, 48.9 * s], [-52.2, 109.4, 36.9 * s], [5, s < 0 ? 129.8 : 124.2, 0], [82, 75.6, -51.3 * s], [130, 0, -70.4 * s]]; }, a = hf(1), b = hf(-1);
+        tb(S, a.slice().reverse().concat(b), r, BM, { rg: RG }); [a, b].forEach(function (q) { tb(S, [q[5], mix(q[5], q[4], 0.2)], r + 0.3, SL, { np: 1 }); }); sole(S, [a[0], b[0]], r); valve(S, b[0], b[1], a[0], r);
+        var c = [6.5, 111.8, 0], g = {}, G = function (k, s) { var v = { g1: [-120.4, 4.6, 33.2], g2: [-87.2, 2, 70.7], g3: [30.2, 1.5, 122], g4: [123.3, 3, 61], a1: [-93.1, 62.6, 44], a2: [-46.2, 103.4, 32.7], a3: [75.2, 69.8, 46.9] }[k]; return [v[0], v[1], v[2] * s]; };
         [1, -1].forEach(function (s) {
-          var g1 = [-120, 3, 33 * s], g2 = [-84, 3, 73 * s], g3 = [36, 3, 127.5 * s], g4 = [125, 3, 67 * s], a1 = [-94, 62, 44 * s], a2 = [-48.5, 103, 32 * s], a3 = [73, 72, 45 * s], t = s > 0 ? 'l' : 'r', z = s > 0 ? 0 : Math.PI;
-          S.facets.push({ p: [a1, g1, g2], tag: t, az: z }, { p: [a1, g2, g3, a2], tag: t, az: z, sag: 0.03 }, { p: [a2, g3, a3], tag: t, az: z, sag: 0.03 }, { p: [a3, g3, g4], tag: t, az: z }, { p: [a2, a3, c], tag: 'k' + t, az: z });
-          S.panels.push(P('door', s > 0 ? [[-86, 3], [36, 3], [-47, 101], [-90, 63]] : [[86, 3], [-36, 3], [47, 101], [90, 63]], { on: t, noline: 1, roll: s > 0 ? [[-84, 7], [-90, 62]] : [[84, 7], [90, 62]] }));
-          S.seams.push({ on: t, l: s > 0 ? [[-48, 102], [36, 3]] : [[48, 102], [-36, 3]], w: 4.4, c: '#6e7477' });
-          S.hoods.push(s > 0 ? { on: t, a: [-79, 72], b: [-22, 70], t: [-49, 101], d: 6, up: 0.16, k: 'c2', uc: '#5d6163' } : { on: t, a: [22, 70], b: [79, 72], t: [49, 101], d: 6, up: 0.16, k: 'c2', uc: '#5d6163' });
-          link(S, a1, [-99, 66, 47 * s]); link(S, a2, [-51, 109, 36 * s]); link(S, a3, [78, 77, 49 * s]); S.tubes.push({ p: [g3, [38, 0.6, 142 * s]], r: 0.5, c: BK }, { p: [g2, [-90, 0.6, 85 * s]], r: 0.5, c: BK }, { p: [[130, 1, 68 * s], [142, 0.6, 77 * s]], r: 0.5, c: BK });
+          var g1 = G('g1', s), g2 = G('g2', s), g3 = G('g3', s), g4 = G('g4', s), a1 = G('a1', s), a2 = G('a2', s), a3 = G('a3', s), t = s > 0 ? 'l' : 'r', z = s > 0 ? 0 : Math.PI, m = function (L) { return L.map(function (p) { return [p[0] * s, p[1]]; }); };
+          S.facets.push({ p: [a1, g1, g2], tag: t, az: z }, { p: [a1, g2, g3, a2], tag: t, az: z, sag: 0.02 }, { p: [a2, g3, a3], tag: t, az: z, sag: 0.02 }, { p: [a3, g3, g4], tag: t, az: z }, { p: [a2, a3, c], tag: 'k' + t, az: z });
+          S.panels.push(P('door', m([[-87, 2], [30, 2], [-46, 101], [-92, 62.6]]), { on: t, noline: 1, roll: m([[-84, 7], [-91, 61]]) }));
+          S.seams.push({ on: t, l: m([[-46.5, 102.6], [30, 2]]), w: 2.2, c: '#7b8184' });
+          var h1 = mix(a2, a1, 0.53), h2 = mix(a2, g3, 0.21); hood(S, a2, h1, h2, add(mix(h1, h2, 0.5), [-1, 3.5, 6.5 * s]), 1, 0, '#3c4143', '#5f676a');
+          link(S, a1, [-98, 66, 47.6 * s]); link(S, a2, [-51, 107, 36 * s]); link(S, a3, [80, 74, 50 * s]); link(S, g1, [-126, 5, 34 * s]); link(S, g4, [128, 4, 68 * s]); tb(S, [g3, [34, 0.6, 134 * s]], 0.45); tb(S, [g2, [-94, 0.6, 81 * s]], 0.45); tb(S, [[131, 1, 71 * s], [143, 0.6, 78 * s]], 0.45);
         });
-        S.col2 = '#8d9294'; link(S, c, [6, 124, 0]);
-        S.facets.push({ p: [[-120, 3, 33], [-120, 3, -33], [-94, 62, -44], [-94, 62, 44]], tag: 'e' }, { p: [[-94, 62, 44], [-94, 62, -44], [-48.5, 103, -32], [-48.5, 103, 32]], tag: 'e2' }, { p: [[-48.5, 103, 32], [-48.5, 103, -32], c], tag: 'tp' }, { p: [[73, 72, 45], [73, 72, -45], c], tag: 'tp2' }, { p: [[125, 3, 67], [125, 3, -67], [73, 72, -45], [73, 72, 45]], tag: 'x' });
-        S.tub = { p: [[-115, 30], [-82, 66], [120, 60], [120, -60], [-82, -66], [-115, -30]], h: 4, c: '#22585a' }; return S;
+        link(S, c, [5, 121.5, 0]); tb(S, [[-130, 1.5, 34], [-150, 0.6, 0], [-130, 1.5, -34]], 0.22, '#7d8385', { np: 1 });
+        S.facets.push({ p: [G('g1', 1), G('g1', -1), G('a1', -1), G('a1', 1)], tag: 'e' }, { p: [G('a1', 1), G('a1', -1), G('a2', -1), G('a2', 1)], tag: 'e2' }, { p: [G('a2', 1), G('a2', -1), c], tag: 'tp' }, { p: [G('a3', 1), G('a3', -1), c], tag: 'tp2' }, { p: [G('g4', 1), G('g4', -1), G('a3', -1), G('a3', 1)], tag: 'x' });
+        S.tub = { p: [[-116, 31], [-84, 66], [28, 110], [118, 58], [118, -58], [28, -110], [-84, -66], [-116, -31]], h: 5, c: '#22585a' }; inW(S, 'fl', S.tub.p.map(function (v) { return [v[0], 1, v[1]]; }), 0, '#22585a');
+        [1, -1].forEach(function (s) { inW(S, 'in' + s, [[-85, 1.2, 65 * s], [118, 1.2, 56 * s], [73, 66, 44 * s], [6, 106, 3 * s], [-45, 98, 29 * s], [-90, 59, 41 * s]], s > 0 ? 0 : Math.PI, '#cbd0ce'); inW(S, 'ib', [[-85, 1.2, 65.8 * s], [118, 1.2, 56.8 * s], [109, 14, 54.6 * s], [-86, 14, 61.6 * s]], s > 0 ? 0 : Math.PI, '#22585a', { ne: 2, nr: 1, sag: 0 }); }); return S;
       })();
 
       /* 백도어: 귀퉁이 4곳의 바닥 빔에서 두 고리가 올라가 X로 네 번 교차. 양 끝이 세로 지퍼 출입구 */
       function backd(o) {
-        var r = 3.5, H = 150, S = base({ dim: [430, 290, 150], rot: 1, col: o.col, doorCol: o.col, sag: 0.04 }), W = [[1], [-1]];
-        W.forEach(function (w) {
-          var s = w[0], half = function (e) { return [[-157.8 * e, r, -103.8 * s * e], [-135.5 * e, 87, -60.7 * s * e], [-82.5 * e, 143.6 + (s > 0 ? -r : r) * 0.95, 0], [0, 116 + (s * e > 0 ? r : -r) * 0.8, (67.6 + (s * e > 0 ? r : -r) * 0.5) * s * e], [60.7 * e, 64, 111.9 * s * e], [104 * e, r, 136 * s * e]]; };
-          S.tubes.push({ p: half(1).concat(half(-1)), r: r, c: o.bm || BM, cl: 1, rg: RG });
-        });
+        var r = 3.3, S = base({ dim: [430, 290, 150], rot: 1, col: o.col, doorCol: o.col }), bm = o.bm || BM;
         [1, -1].forEach(function (s) {
-          var X = [0, 103, 60 * s], ss = function (e) { return [57 * e, 57, 104 * s]; }, m = [0, 3, 142 * s], md = [0, 57, 107 * s], t = s > 0 ? 'l' : 'r', z = s > 0 ? 0 : Math.PI;
-          S.facets.push({ p: [X, ss(1), md, ss(-1)], tag: t, az: z, es: 0.008 }, { p: [ss(1), [102.5, 3, 127.8 * s], m, md], tag: t, az: z, es: 0.004 }, { p: [ss(-1), md, m, [-102.5, 3, 127.8 * s]], tag: t, az: z, es: 0.004 });
-          S.hoods.push({ on: t, a: [-28, 80], b: [28, 80], t: [0, 100], d: 6, up: 0.3, uc: o.uc });
-          S.seams.push({ on: t, l: [[0, 57], [0, 4]], r: 0.45, c: o.sm }, { on: t, l: [[-55, 57], [55, 57]], r: 0.45, c: o.sm });
-          link(S, X, [0, 111, 65 * s]); S.tubes.push({ p: [m, [0, 0.6, 153 * s]], r: 0.5, c: BK });
+          var hf = function (e) { return [[-158.7 * e, r, -105 * s * e], [-139.2 * e, 87.7, -63.3 * s * e], s < 0 ? [-84 * e, 139.8, 0] : [-85 * e, 146.3, 0], s > 0 ? [0, 110.4, 68.6 * s * e] : [0, 116.6, 69.5 * s * e], [61.8 * e, 68.7, 113.3 * s * e], [105.6 * e, r, 136.1 * s * e]]; };
+          tb(S, hf(1).concat(hf(-1)), r, bm, { cl: 1, rg: RG });
+        });
+        var T0 = function (e) { return [80.6 * e, 128, 0]; }, PG = function (e) { return [209 * e, 3.5, 0]; };
+        [1, -1].forEach(function (s) {
+          var X = [0, 99.8, 65.7 * s], Q = function (e) { return [61.2 * e, 59.6, 108.8 * s]; }, m = [0, 1.6, 141 * s], md = [0, 59, 109.2 * s], t = s > 0 ? 'l' : 'r', z = s > 0 ? 0 : Math.PI, c2 = function (e) { return [103.4 * e, 3, 127.5 * s]; };
+          S.facets.push({ p: [X, Q(1), md, Q(-1)], tag: t, az: z, es: 0.008 }, { p: [Q(1), c2(1), m, md], tag: t, az: z, es: 0.004 }, { p: [Q(-1), md, m, c2(-1)], tag: t, az: z, es: 0.004 });
+          hood(S, X, mix(X, Q(-1), 0.5), mix(X, Q(1), 0.5), [0, 84.5, 87.5 * s], 1, 0, o.uc); tb(S, [[0, 84, 87.5 * s], [0, 80.5, 87.5 * s]], 0.8);
+          S.seams.push({ on: t, l: [[0, 59], [0, 3]], w: 1.6, c: o.sm }, { on: t, l: [[-59, 59.2], [59, 59.2]], r: 0.4, c: o.sm });
+          link(S, X, [0, 108, 67.5 * s]); tb(S, [[0, 8, 139.5 * s], [0, 14, 137 * s]], 2.2, '#6c7274', { nr: 4 }); tb(S, [m, [0, 0.6, 152 * s]], 0.45);
           [1, -1].forEach(function (e) {
-            var So = [131 * e, 80, 56 * s], Tt = [80 * e, 132, 0], fo = [152.5 * e, 3, 98.7 * s], fs = [102.5 * e, 3, 127.8 * s], pg = [215 * e, 2, 0], c = 'c' + (s > 0 ? 1 : 2) + (e > 0 ? 'a' : 'b'), n = e > 0 ? 'n' : 's', zz = e > 0 ? Math.PI / 2 : -Math.PI / 2;
-            S.facets.push({ p: [So, fo, fs, ss(e)], tag: c }, { p: [Tt, So, ss(e), X], tag: c + 'u' }, { p: [Tt, So, pg], tag: n, az: zz, sag: 0.03 }, { p: [So, fo, pg], tag: n, az: zz, sag: 0.03 });
-            var q = s * e > 0 ? -1 : 1; S.panels.push(P('door', q > 0 ? [[0, 127], [0, 3], [94, 3], [53, 78]] : [[0, 127], [-53, 78], [-94, 3], [0, 3]], { on: n, noline: 1, roll: [[q * 7, 124], [q * 53, 78]] }));
-            link(S, So, [134 * e, 84, 59 * s]); link(S, ss(e), [59.5 * e, 61, 109 * s]); S.tubes.push({ p: [[165 * e, 1, 121 * s], [178 * e, 0.6, 140 * s]], r: 0.5, c: BK });
+            var K = [132.1 * e, 80.5, 60.5 * s], c1 = [153.7 * e, 3, 97.5 * s], c = 'c' + (s > 0 ? 1 : 2) + (e > 0 ? 'a' : 'b'), n = e > 0 ? 'n' : 's', zz = e > 0 ? Math.PI / 2 : -Math.PI / 2, F1 = [158.7 * e, r, 105 * s], F2 = [105.6 * e, r, 136.1 * s];
+            S.facets.push({ p: [K, c1, c2(e), Q(e)], tag: c }, { p: [T0(e), K, Q(e), X], tag: c + 'u' }, { p: [T0(e), K, PG(e)], tag: n, az: zz, sag: 0.02 }, { p: [K, c1, PG(e)], tag: n, az: zz, sag: 0.02 });
+            var q = s * e > 0 ? -1 : 1; S.panels.push(P('door', q > 0 ? [[0, 127], [0, 3], [97, 3], [60, 80]] : [[0, 127], [-60, 80], [-97, 3], [0, 3]], { on: n, noline: 1, roll: [[q * 7, 121], [q * 59, 79]] }));
+            link(S, K, [137.5 * e, 84.5, 62.5 * s]); link(S, Q(e), [61.6 * e, 65.6, 111.2 * s]); link(S, c1, add(F1, [0, 3, 0])); link(S, c2(e), add(F2, [0, 3, 0])); sole(S, [F1, F2], r);
+            if (s * e > 0) { valve(S, F2, [61.8 * e, 68.7, 113.3 * s], F1, r); } else { valve(S, F1, [139.2 * e, 87.7, 63.3 * s], F2, r); }
+            tb(S, [add(F1, [0, -1.5, 0]), [150 * e, 0.6, 142 * s], add(F2, [0, -1.5, 0])], 0.22, '#7d8385', { np: 1 }); tb(S, [[150 * e, 0.6, 142 * s], [157 * e, 0.6, 151 * s]], 0.6);
           });
         });
-        [1, -1].forEach(function (e) { var n = e > 0 ? 'n' : 's'; S.seams.push({ on: n, dz: 1, l: [[0, 128], [0, 3]], w: o.zw || 3.4, c: o.zip }); S.seams.push({ on: n, l: [[-47, 84], [-30, 98], [-14, 105], [0, 107], [14, 105], [30, 98], [47, 84]], r: 0.8, c: o.sm }); link(S, [80 * e, 132, 0], [82 * e, 139, 0]); S.tubes.push({ p: [[215 * e, 1.5, 0], [228 * e, 0.6, 0]], r: 0.5, c: BK }); });
-        S.facets.push({ p: [[80, 132, 0], [0, 103, 60], [-80, 132, 0]], tag: 'rl' }, { p: [[80, 132, 0], [-80, 132, 0], [0, 103, -60]], tag: 'rr' });
-        S.tub = { p: [[205, 0], [146, 94], [99, 121], [0, 134], [-99, 121], [-146, 94], [-205, 0], [-146, -94], [-99, -121], [0, -134], [99, -121], [146, -94]], h: 4, c: o.tub }; return S;
-      }
-      Z[784] = backd({ col: '#d3d3d1', zip: '#b9bbba', sm: '#bfc0be', uc: '#8d908f', tub: '#2a6a68' }); Z[790] = backd({ col: '#58595c', zip: '#8f9294', zw: 2, sm: '#3e3f41', tub: '#1b1c1e', bm: '#1f2022' });
-
-      /* 클라우드브레이크: 출입구 세 면(폭 230)과 X로 교차하는 세 면. 고리 3개 × (다리+꼭대기 삼각형 / 출입구 위 가로대) */
-      function cloud(o) {
-        var r = 5.6, H = 232, S = base({ dim: o.dim, col: o.col, doorCol: o.doorCol || o.col, sag: 0.045 }), i, Fr = 242, fa = 31.2, C2 = '#232527';
-        [60, 180, 300].forEach(function (d) {
-          var L = [pt(d + fa - 1.6, Fr, r), off(pt(d + 20.2, 189, 168), -r, H), off(pt(d, 91, 224), -r * 0.9, H), off(pt(d - 120, 91, 224), r * 0.9, H), off(pt(d - 140.2, 189, 168), -r, H), pt(d - 120 - fa + 1.6, Fr, r), pt(d - 120 - fa - 1.6, Fr, r), off(pt(d - 180, 214, 95), -r * 0.9, H), off(pt(d - 240 + 20.2, 192, 170), r * 0.9, H), off(pt(d - 240 - 20.2, 192, 170), r * 0.9, H), off(pt(d - 300, 214, 95), r * 0.9, H), pt(d + fa + 1.6, Fr, r)];
-          S.tubes.push({ p: L, r: r, c: C2, cl: 1, rg: '#4b4f52' });
-          var t = 'd' + d, G = function (a) { return pt(d + a, 235, 2); }, U = function (a) { return pt(d + a, 179, 157); }, T0 = pt(d, 82, 207), pk = o.peak && d === 180;
-          if (pk) { var um = mix(U(-20.2), U(20.2), 0.5), pp = pt(180, 234, 2); S.facets.push({ p: [U(-20.2), um, pp, G(-30.7)], tag: t, az: rad(d) }, { p: [um, U(20.2), G(30.7), pp], tag: t, az: rad(d) }); }
-          else { S.facets.push({ p: [G(-30.7), G(30.7), U(20.2), U(-20.2)], tag: t, az: rad(d), sag: 0.03 }); }
-          S.facets.push({ p: [T0, U(-20.2), U(20.2)], tag: 't' + d, az: rad(d) });
-          var x = 'x' + d, a = d + 60, X = pt(a, 199, 88), GX = pt(a, 230, 2), Ua = U(20.2), Ub = pt(d + 120 - 20.2, 179, 157), Ga = G(30.7), Gb = pt(d + 120 - 30.7, 235, 2);
-          S.facets.push({ p: [Ua, Ga, GX, X], tag: x, az: rad(a), sag: 0.03 }, { p: [X, GX, Gb, Ub], tag: x, az: rad(a), sag: 0.03 }, { p: [Ua, X, Ub], tag: x, az: rad(a) }, { p: [T0, Ua, Ub, pt(d + 120, 82, 207)], tag: 'q' + (a % 360), az: rad(a) });
-          S.seams.push({ on: x, l: [[0, 88], [0, 3]], r: 0.5, c: o.sm }, { on: x, l: [[-78, 42], [-38, 53], [0, 57], [38, 53], [78, 42]], r: 0.75, c: o.sm });
-          link(S, U(20.2), pt(d + 20.2, 186, 162)); link(S, U(-20.2), pt(d - 20.2, 186, 162)); link(S, T0, pt(d, 88, 216)); link(S, X, pt(a, 208, 92)); peg(S, d + fa, Fr + 5, 14, '#c23a30'); peg(S, d - fa, Fr + 5, 14, '#c23a30'); peg(S, a, 230, 14);
+        [1, -1].forEach(function (e) {
+          var n = e > 0 ? 'n' : 's', K = function (s) { return [132.1 * e, 80.5, 60.5 * s]; }; hood(S, T0(e), mix(T0(e), K(1), 0.61), mix(T0(e), K(-1), 0.61), [107 * e, 109.6, 0], 1, 0, o.uc);
+          S.seams.push({ on: n, dz: 1, l: [[0, 112], [0, 3]], w: o.zw || 3.2, c: o.zip }, { on: n, dz: 1, l: [[1.4, 112], [1.4, 4]], r: 0.4, c: '#4a4f51' }); link(S, T0(e), [83 * e, 137, 0]); tb(S, [PG(e), [222 * e, 0.6, 0]], 0.45);
         });
-        S.facets.push({ p: [60, 180, 300].map(function (d) { return pt(d, 82, 207); }), tag: 'top', sag: 0.03 }); S.hoods.push({ on: 't180', a: [-26, 168], b: [26, 168], t: [0, 200], d: 8, up: 0.4 });
-        return S;
+        S.facets.push({ p: [T0(1), [0, 99.8, 65.7], T0(-1)], tag: 'rl', sag: 0.02 }, { p: [T0(1), T0(-1), [0, 99.8, -65.7]], tag: 'rr', sag: 0.02 });
+        var lb = [[-133.4, 3], [-119.5, 3]], c1 = [-153.7, 3, 97.5], c22 = [-103.4, 3, 127.5], Q1 = [-61.2, 59.6, 108.8], nn = nrm(c1, c22, Q1), ee = uni(sub(c22, c1)), uu = uni(sub(mix([-132.1, 80.5, 60.5], Q1, 0.5), mix(c1, c22, 0.5))), lp = function (x, y) { return add(add(mix(c1, c22, 0.5), ee, x), uu, y); }; patch(S, lp(-8, 6), lp(8, 6), lp(8, 11.5), lp(-8, 11.5), nn); var ng = function (p) { return [-p[0], p[1], -p[2]]; }; patch(S, ng(lp(-8, 6)), ng(lp(8, 6)), ng(lp(8, 11.5)), ng(lp(-8, 11.5)), ng(nn));
+        S.tub = { p: [[200, 0], [147, 93], [99, 121], [0, 134], [-99, 121], [-147, 93], [-200, 0], [-147, -93], [-99, -121], [0, -134], [99, -121], [147, -93]], h: 4, c: o.tub }; 
+        /* 이너: 전실 115cm 쪽(-x)과 75cm 쪽(+x) 벽, 벽마다 D자 문 2개 */
+        [[-100, [[116, 1.2], [80, 67], [20, 105], [0, 107]], 20, rnd([[8.3, 25], [8.3, 55], [8.3, 84], [16, 95], [35, 95], [70, 70], [76, 50], [58, 25]], 2)], [140, [[89, 1.2], [71, 51], [50, 68], [0, 69.5]], 14, rnd([[8, 18], [8, 36], [8, 55], [16, 63], [34, 62], [62, 46], [60, 34], [48, 18]], 2)]].forEach(function (w) {
+          var x = w[0], L = w[1], az = x < 0 ? -Math.PI / 2 : Math.PI / 2, t = x < 0 ? 'ia' : 'iz', pp = L.map(function (q) { return [x, q[1], q[0]]; }).concat(L.slice(0, 3).reverse().map(function (q) { return [x, q[1], -q[0]]; })), ox = x < 0 ? -0.8 : 0.8, k2 = 1 - w[2] / 160; inW(S, t, pp, az, o.inn);
+          inW(S, 'ib', [[x + ox, 1.2, L[0][0]], [x + ox, 1.2, -L[0][0]], [x + ox, w[2], -L[0][0] * k2], [x + ox, w[2], L[0][0] * k2]], az, o.tub, { ne: 2, nr: 1, sag: 0 }); [1, -1].forEach(function (s) { var D = w[3].map(function (q) { return [q[0] * s, q[1]]; }); S.panels.push(P('door', D, { on: t, noline: 1, np: 1 })); S.seams.push({ on: t, l: D.concat([D[0]]), r: 0.7, c: dk(o.inn, 0.5) }); });
+        });
+        inW(S, 'fl', S.tub.p.map(function (v) { return [v[0], 1, v[1]]; }), 0, o.tub); return S;
+      }
+      Z[784] = backd({ col: '#d3d3d1', zip: '#b9bbba', sm: '#bfc0be', uc: '#b3b6b5', tub: '#2a6a68', inn: '#c9cccb' }); Z[790] = backd({ col: '#58595c', zip: '#8f9294', zw: 2, sm: '#3e3f41', uc: '#2c2d2f', tub: '#1b1c1e', bm: '#1f2022', inn: '#46494c' });
+
+      /* 클라우드브레이크: 출입구 세 면(폭 230, 0·120·240도)과 X로 교차하는 세 면. 고리 3개가 다리·지붕 삼각형·출입구 위 가로대를 한 번에 잇는다 */
+      function cloud(o) {
+        var r = 4.8, S = base({ dim: o.dim, col: o.col, doorCol: o.doorCol || o.col }), Fr = 243, fa = 32.2, fw = 2, C2 = '#232527', yf = 4.9;
+        [0, 120, 240].forEach(function (d) {
+          tb(S, [pt(d + fa - fw, Fr, yf), pt(d + 20, 183.6, 163.6), pt(d - 0.5, 83.2, 220.4), pt(d - 120, 90.2, 227.4), pt(d - 140.1, 182.4, 165.2), pt(d - 120 - fa + fw, Fr, yf), pt(d - 120 - fa - fw, Fr, yf), pt(d - 180, 213.3, 100.4), pt(d - 220.2, 192, 172.6), pt(d - 259.8, 192, 172.4), pt(d - 300, 204.2, 97), pt(d + fa + fw, Fr, yf)], r, C2, { cl: 1, rg: '#4b4f52' });
+          var t = 'd' + d, G = function (a) { return pt(d + a, 233.6, 1.4); }, U = function (a) { return pt(d + a, 175.8, 158.9); }, T0 = pt(d, 82.6, 211), pk = o.peak && d === 240, ga = 31.7;
+          if (pk) { var um = mix(U(-20.1), U(20.1), 0.5), pp = pt(d, 237, 1.4); S.facets.push({ p: [U(-20.1), um, pp, G(-ga)], tag: t, az: rad(d) }, { p: [um, U(20.1), G(ga), pp], tag: t, az: rad(d) }); peg(S, d, 237, 18); }
+          else { S.facets.push({ p: [G(-ga), G(ga), U(20.1), U(-20.1)], tag: t, az: rad(d), sag: 0.02 }); }
+          S.facets.push({ p: [T0, U(-20.1), U(20.1)], tag: 't' + d, az: rad(d) });
+          var x = 'x' + d, a = d + 60, X = pt(a, 200.2, 89.2), GX = pt(a, 230.7, 1.4), Ua = U(20.1), Ub = pt(d + 99.9, 175.8, 158.9), Ga = G(ga), Gb = pt(d + 120 - ga, 233.6, 1.4);
+          S.facets.push({ p: [Ua, Ga, GX, X], tag: x, az: rad(a), sag: 0.02 }, { p: [X, GX, Gb, Ub], tag: x, az: rad(a), sag: 0.02 }, { p: [Ua, X, Ub], tag: x, az: rad(a) }, { p: [T0, Ua, Ub, pt(d + 120, 82.6, 211)], tag: 'q' + (a % 360), az: rad(a), sag: 0.02 });
+          var R1 = mix(X, GX, 0.1), R2 = mix(X, GX, 0.36), LP = pt(a, 213.5, 61), dc = dk(o.col, 0.72), nm = pt(a, 0.5, 0); [[Ua, Ga, -1], [Ub, Gb, 1]].forEach(function (z) { var e = add(mix(R2, mix(z[0], z[1], 0.655), 0.55), nm); S.facets.push({ p: [add(R1, nm), e, LP], tag: 'hd', ne: 2, nr: 1, sag: 0, es: 0 }, { p: [add(R1, nm, 0.7), e, R2], tag: 'hu', ne: 1, nr: 1, sag: 0, es: 0, c: dc }); });
+          S.seams.push({ on: x, l: [[0, 58], [0, 3]], r: 0.5, c: o.sm });
+          link(S, U(20.1), pt(d + 20, 181, 161)); link(S, U(-20.1), pt(d - 20.1, 181, 161)); link(S, T0, pt(d, 83, 217)); link(S, X, pt(a, 203, 95)); link(S, Ga, pt(d + fa, 239, 5)); link(S, G(-ga), pt(d - fa, 239, 5)); peg(S, d + fa, Fr + 4, 14, '#c23a30'); peg(S, d - fa, Fr + 4, 14, '#c23a30'); peg(S, a, 231, 15);
+          /* 모서리 중간의 짧은 끈들 */
+          [[T0, U(20.1), pt(d - 0.5, 83.2, 220.4), pt(d + 20, 183.6, 163.6)], [T0, U(-20.1), pt(d, 90.2, 227.4), pt(d - 20.1, 182.4, 165.2)], [Ua, X, pt(d + 19.8, 192, 172.6), pt(a, 204.2, 97)], [Ub, X, pt(d + 100.2, 192, 172.4), pt(a, 204.2, 97)], [Ua, Ga, pt(d + 20, 183.6, 163.6), pt(d + fa - fw, Fr, yf)], [U(-20.1), G(-ga), pt(d - 20.1, 182.4, 165.2), pt(d - fa + fw, Fr, yf)]].forEach(function (q) { var p = mix(q[0], q[1], 0.5), w = mix(q[2], q[3], 0.5), v = sub(w, p); link(S, p, add(p, v, 0.8)); });
+          tb(S, [mix(U(-20.1), U(20.1), 0.5), add(mix(pt(d - 19.8, 192, 172.6), pt(d + 19.8, 192, 172.6), 0.5), [0, -4, 0])], 0.5);
+          var h0 = pt(d + fa - fw, Fr, yf), h1 = pt(d + fa + fw, Fr, yf), k0 = pt(d - fa - fw, Fr, yf), k1 = pt(d - fa + fw, Fr, yf); valve(S, h1, pt(d + 60, 204.2, 97), h0, r, 1.3); valve(S, k1, pt(d - 20.1, 182.4, 165.2), k0, r, 1.3);
+        });
+        S.facets.push({ p: [0, 120, 240].map(function (d) { return pt(d, 82.6, 211); }), tag: 'top', sag: 0.02 }); return S;
       }
       Z[786] = (function () {
-        var S = cloud({ dim: [495, 464, 232], col: '#a6b3a2', doorCol: '#a6b3a2', sm: '#8a9886', peak: 1 }), m = [[-93, 34], [96, 34], [55, 138], [-6, 138], [-32, 130], [-50, 116], [-62, 97], [-80, 62]], n = m.map(function (p) { return [-p[0], p[1]]; }).reverse();
-        S.panels = [P('win', m, { on: 'd300', dz: 1, fr: '#7f8c7f', fw: 0.9, roll: [[-60, 145], [60, 145]] }), P('win', n, { on: 'd60', dz: 1, fr: '#7f8c7f', fw: 0.9 }), P('door', [[-114, 3], [114, 3], [96, 33], [-93, 33]], { on: 'd300', noline: 1 }), P('door', [[-114, 3], [114, 3], [93, 33], [-96, 33]], { on: 'd60', noline: 1 }), P('win', [[-55, 203], [55, 203], [66, 166], [-66, 166]], { on: 'q0', noline: 1 }), P('trim', [[-66, 166], [66, 166], [69, 157.5], [-69, 157.5]], { on: 'q0' })];
-        S.trimR = '#9b8b78'; S.trim = '#6d7c70'; S.winC = '#434640'; [60, 300].forEach(function (d) { S.quads = (S.quads || []).concat([{ k: 'trim2', sag: 0, p: [pt(d - 30.7, 232, 0.8), pt(d + 30.7, 232, 0.8), pt(d + 26, 254, 0.8), pt(d - 26, 254, 0.8)] }]); }); return S;
+        var S = cloud({ dim: [495, 464, 232], col: '#a6b3a2', doorCol: '#a6b3a2', sm: '#8a9886', peak: 1 }), m = [[-101, 37.5], [105, 37.5], [58, 147], [-20, 147.3], [-33, 145.6], [-43, 141.4], [-52, 134.5], [-60, 125], [-68, 112.5], [-76, 96], [-87, 71]], n = m.map(function (p) { return [-p[0], p[1]]; }).reverse();
+        S.panels = [P('win', m, { on: 'd0', dz: 1, fr: '#7f8c7f', fw: 0.9, roll: [[-60, 150], [60, 150]] }), P('win', n, { on: 'd120', dz: 1, fr: '#7f8c7f', fw: 0.9 }), P('door', [[-122, 2], [122, 2], [107, 36.8], [-103, 36.8]], { on: 'd0', noline: 1 }), P('door', [[-122, 2], [122, 2], [103, 36.8], [-107, 36.8]], { on: 'd120', noline: 1 }), P('win', [[-56.5, 209.5], [56.5, 209.5], [68, 148], [-68, 148]], { on: 'q60', noline: 1 }), P('win', [[-63, 172], [63, 172], [70.5, 133], [-70.5, 133]], { on: 'x0', noline: 1 })];
+        S.trimR = '#9b8b78'; S.trim = '#6d7c70'; S.winC = '#434640';
+        /* 창 위의 끈과 지붕 모서리 끈 */
+        var up = function (p) { return [p[0] * 1.012, p[1] + 1.6, p[2] * 1.012]; }, U = function (d, e) { return pt(d + e * 20.1, 175.8, 158.9); }, T0 = function (d) { return pt(d, 82.6, 211); }; [[U(0, 1), mix(T0(0), T0(120), 0.5), U(120, -1)], [U(240, 1), mix(mix(U(240, 1), U(0, -1), 0.5), mix(T0(240), T0(0), 0.5), 0.45), U(0, -1)], [U(120, 1), mix(mix(U(120, 1), U(240, -1), 0.5), mix(T0(120), T0(240), 0.5), 0.45), U(240, -1)]].forEach(function (L) { tb(S, L.map(up), 0.35, BK); });
+        [0, 120].forEach(function (d) { S.quads.push({ k: 'trim2', sag: 0, p: [pt(d - 31.7, 233, 0.8), pt(d + 31.7, 233, 0.8), pt(d + 27.6, 262, 0.8), pt(d - 27.6, 262, 0.8)] }); });
+        /* 문을 열면 한쪽에 매단 이너: 흰 메시와 갈색 천 */
+        var ca = Math.cos(rad(148.3)), sa = Math.sin(rad(148.3)), az = rad(58.3), W = function (u, y, o) { return [sa * u + (o || 0) * Math.sin(az), y, ca * u + (o || 0) * Math.cos(az)]; }, ws = function (L, c, o) { inW(S, 'iw' + c, L.map(function (q) { return W(q[0], q[1], o); }), az, c, { ne: 3, nr: 1, sag: 0, es: 0 }); }, mb = '#5d5349', tn = '#8b7a66';
+        inW(S, 'iw', [W(-214, 1.2), W(214, 1.2), W(195, 26), W(123, 121), W(68, 172), W(0, 192), W(-68, 172), W(-123, 121), W(-195, 26)], az, '#f1f1ee', { sag: 0, es: 0 }); ws([[-214, 1.2], [214, 1.2], [198, 22], [-198, 22]], tn, 0.8); ws([[-26, 20], [26, 20], [26, 57], [-26, 57]], tn, 1); ws([[-26, 62], [26, 62], [26, 76], [-26, 76]], tn, 1); ws([[-26, 82], [26, 82], [26, 95], [-26, 95]], tn, 1);
+        [1, -1].forEach(function (s) { ws([[26, 57], [122, 118], [68, 168], [40, 177], [28, 160]].map(function (q) { return [q[0] * s, q[1]]; }), mb, 0.8); S.tubes.push({ p: [W(26 * s, 22, 1.2), W(26 * s, 150, 1.2), W(30 * s, 168, 1.2), W(40 * s, 177, 1.2)], r: 0.5, c: BK, op: 1 }); });
+        inW(S, 'fl', [pt(-31.7, 232, 1), pt(148.3, 232, 1), pt(180, 230, 1), pt(208.3, 232, 1), pt(271.7, 232, 1), pt(300, 230, 1)], 0, '#b9b2a6', { sag: 0, es: 0 }); return S;
       })();
       Z[788] = (function () {
-        var S = cloud({ dim: [495, 443, 232], col: '#5a5b5d', doorCol: '#5e5f61', sm: '#454648' }); S.panels = []; S.quads = [];
-        [60, 180, 300].forEach(function (d) {
-          S.panels.push(P('door', [[-115, 3], [115, 3], [62, 154], [-62, 154]], { on: 'd' + d, noline: 1 }));
-          var a = pt(d - 20.2, 180, 156), b = pt(d + 20.2, 180, 156), c = pt(d + 22.5, 325, 168), e = pt(d - 22.5, 325, 168); S.quads.push({ p: [a, b, c, e], op: 1, sag: 9, k: 'cloth' }); [c, e].forEach(function (q, i) { var g = pt(d + (i ? -26 : 26), 430, 0); S.tubes.push({ op: 1, p: [q, [q[0], 0, q[2]]], r: 1.1, c: '#26282a' }, { op: 1, p: [q, [q[0] + (g[0] - q[0]) * 0.7, 0, q[2] + (g[2] - q[2]) * 0.7]], r: 0.35, c: '#8d9092' }); });
-        }); return S;
+        var S = cloud({ dim: [495, 443, 232], col: '#5a5b5d', doorCol: '#5e5f61', sm: '#454648' }), G0 = []; S.panels = [];
+        [0, 120, 240].forEach(function (d) {
+          S.panels.push(P('door', [[-122, 2], [122, 2], [61, 157], [-61, 157]], { on: 'd' + d, noline: 1 })); G0.push(pt(d - 32, 238, 0.9), pt(d + 32, 238, 0.9));
+          var a = pt(d - 20.1, 177, 158.5), b = pt(d + 20.1, 177, 158.5), c = pt(d + 20.4, 347, 184), e = pt(d - 20.4, 347, 184); S.quads.push({ p: [a, b, c, e], op: 1, sag: 10, k: 'cloth' }); [c, e].forEach(function (q, i) { var g = pt(d + (i ? -26 : 26), 470, 0); tb(S, [[q[0], q[1] + 2, q[2]], [q[0], 0, q[2]]], 1.1, '#26282a', { op: 1 }); tb(S, [q, [q[0] + (g[0] - q[0]) * 0.8, 0, q[2] + (g[2] - q[2]) * 0.8]], 0.3, '#8d9092', { op: 1 }); });
+        }); S.facets.push({ p: G0, tag: 'fl', c: '#3a3b3d', sag: 0, ne: 1, nr: 1 }); return S;
       })();
 
-      /* 매버릭: 발 10곳에서 빔 10줄(긴 줄 5 + 짧은 줄 5)이 모든 교차점에서 안팎으로 번갈아 엮인 지오데식 돔. 꼭대기 5각형, 타원 창 3개, 문 3개 */
+      /* 매버릭: 발 10곳에서 빔 10줄(긴 줄 5 + 짧은 줄 5)이 모든 교차점에서 안팎으로 번갈아 엮인 지오데식 돔. 천의 바닥 꼭짓점 10개는 발 바로 안쪽. 꼭대기 5각형, 타원 창 3개, 문 3개 */
       Z[783] = (function () {
-        var r = 7.6, H = 234, S = base({ dim: [440, 450, 234], col: '#a9967b', doorCol: '#a9967b', sag: 0.035, es: 0.01 }), i, u, C2 = '#2a2c2e', N = { P: [59, 225], Q: [111, 200], R: [178, 126], B: [164, 157], S: [207, 91] };
-        function nd(k, a, s) { return off(pt(a, N[k][0], N[k][1]), s * r * 0.98, H); }
-        /* q = 문 방향(0,72,…), p = 창 방향(36,108,…) */
-        var ends = [];
+        var r = 7.1, S = base({ dim: [440, 450, 234], col: '#a9967b', doorCol: '#a9967b', sag: 0.025, es: 0.012 }), i, u, C2 = '#232527', ends = [], F = 220.6, yf = 7, fw = 2.9;
         for (i = 0; i < 5; i++) {
-          u = 72 * i + 36;                                                    // 긴 줄: p0+15 → … → p-면 두 곳 → 반대편
-          ends.push([pt(u, 219, r + 0.4), nd('S', u + 15, 1), nd('B', u + 24, -1), nd('Q', u + 36, 1), nd('P', u + 72, -1), nd('P', u + 144, 1), nd('Q', u + 180, -1), nd('B', u + 192, 1), nd('S', u + 201, -1), pt(u + 216, 219, r + 0.4)]);
-          ends.push([pt(u - 36, 219, r + 0.4), nd('S', u - 15, 1), nd('R', u, -1), nd('B', u + 24, 1), nd('B', u + 48, -1), nd('R', u + 72, 1), nd('S', u + 87, -1), pt(u + 108, 219, r + 0.4)]);
+          u = 72 * i + 36;
+          ends.push([pt(u - fw, F, yf), pt(u + fw, F, yf), pt(u + 14.8, 207.8, 93), pt(u + 25, 151.6, 158.9), pt(u + 36, 113, 202.4), pt(u + 69, 60.7, 217.6), pt(u + 144.6, 63.2, 227.4), pt(u + 176, 95, 199.4), pt(u + 191.6, 170, 160.4), pt(u + 201, 197, 87), pt(u + 216 - fw, F, yf), pt(u + 216 + fw, F, yf)]);
+          ends.push([pt(u - 36 - fw, F, yf), pt(u - 36 + fw, F, yf), pt(u - 14.8, 206.9, 93.3), pt(u - 1.4, 174.9, 118.6), pt(u + 22.7, 169.7, 164), pt(u + 57, 167.3, 145.8), pt(u + 72, 185.8, 127.6), pt(u + 88, 197.7, 78.6), pt(u + 108 - fw, F, yf), pt(u + 108 + fw, F, yf)]);
         }
-        ends.forEach(function (L) { var n = L.length, e = function (q, w) { var a = Math.atan2(q[0], q[2]), b = Math.atan2(w[0], w[2]), g = Math.sin(b - a) > 0 ? 1 : -1; return [q[0] + Math.cos(a) * 11 * g, q[1], q[2] - Math.sin(a) * 11 * g]; }; var f0 = e(L[0], L[1]), f1 = e(L[n - 1], L[n - 2]); S.tubes.push({ p: [L[0], f0].concat(L.slice(1, n - 1), [f1, L[n - 1]]), r: r, c: C2, rg: '#6d7072' }, { p: [L[0], f0, mix(f0, L[1], 0.17)], np: 1, r: r + 0.35, c: '#54575a' }, { p: [L[n - 1], f1, mix(f1, L[n - 2], 0.17)], np: 1, r: r + 0.35, c: '#54575a' }); });
-        var V = function (a) { return pt(a, 205, 2); }, sk = function (a) { return pt(a, 171, 84); }, b = function (a) { return pt(a, 142, 143); }, rr = function (a) { return pt(a, 158, 111); }, q = function (a) { return pt(a, 97, 182); }, p = function (a) { return pt(a, 50, 199); };
+        ends.forEach(function (L, k) { var n = L.length; tb(S, L.slice(0, n - 1), r, C2, { rg: '#6d7072' }); [[L[0], L[1], L[2]], [L[n - 1], L[n - 2], L[n - 3]]].forEach(function (q) { tb(S, [q[0], q[1], mix(q[1], q[2], 0.17)], r + 0.35, '#54575a', { np: 1 }); }); if (k % 2 === 0) { valve(S, L[1], L[2], L[0], r, 1.6); } });
+        var V = function (a) { return pt(a, 203, 1.4); }, sk = function (a) { return pt(a, 183, 84); }, b = function (a) { return pt(a, 145.2, 142.8); }, rr = function (a) { return pt(a, 161, 113); }, q = function (a) { return pt(a, 100, 178); }, p = function (a) { return pt(a, 50.4, 201.5); }, lk = function (v, k) { link(S, v, [v[0] * k, v[1] * k + 1, v[2] * k]); };
         for (i = 0; i < 5; i++) {
-          u = 72 * i; S.facets.push({ p: [b(u - 12), b(u + 12), sk(u + 18), V(u + 18), V(u - 18), sk(u - 18)], tag: 'd' + i, az: rad(u) }, { p: [b(u + 12), rr(u + 36), b(u + 60), sk(u + 54), V(u + 54), V(u + 18), sk(u + 18)], tag: 'e' + i, az: rad(u + 36) }, { p: [q(u), b(u + 12), b(u - 12)], tag: 'j' + i, az: rad(u) }, { p: [p(u + 36), q(u + 72), b(u + 60), rr(u + 36), b(u + 12), q(u)], tag: 'w' + i, az: rad(u + 36), pl: 1 }, { p: [p(u - 36), p(u + 36), q(u)], tag: 'k' + i, az: rad(u) });
-          [b(u + 12), b(u - 12), q(u), p(u + 36), rr(u + 36)].forEach(function (v) { link(S, v, off(v, 9, H)); }); S.tubes.push({ p: [pt(u, 224, 7), pt(u, 250, 0.8)], r: 1.1, c: '#d3262b' }, { p: [pt(u + 36, 224, 7), pt(u + 36, 250, 0.8)], r: 1.1, c: '#d3262b' });
+          u = 72 * i;
+          S.facets.push({ p: [b(u - 11.8), b(u + 11.8), sk(u + 18.5), V(u + 4.3), V(u - 4.3), sk(u - 18.5)], tag: 'd' + i, az: rad(u) }, { p: [V(u + 4.3), V(u + 31.7), sk(u + 18.5)], tag: 'g' + i, az: rad(u + 18) }, { p: [V(u + 40.3), V(u + 67.7), sk(u + 53.5)], tag: 'h' + i, az: rad(u + 54) }, { p: [V(u + 31.7), V(u + 40.3), sk(u + 53.5), rr(u + 36), sk(u + 18.5)], tag: 'e' + i, az: rad(u + 36) }, { p: [sk(u + 18.5), rr(u + 36), b(u + 11.8)], tag: 'v' + i }, { p: [sk(u + 53.5), b(u + 60.2), rr(u + 36)], tag: 'v' + i }, { p: [q(u), b(u + 11.8), b(u - 11.8)], tag: 'j' + i, az: rad(u) }, { p: [p(u + 36), q(u + 72), b(u + 60.2), rr(u + 36), b(u + 11.8), q(u)], tag: 'w' + i, az: rad(u + 36), pl: 1 }, { p: [p(u - 36), p(u + 36), q(u)], tag: 'k' + i, az: rad(u) });
+          lk(b(u + 11.8), 1.05); lk(b(u - 11.8), 1.05); lk(q(u), 1.06); lk(p(u + 36), 1.05); lk(rr(u + 36), 1.05); lk(sk(u + 18.5), 1.06); lk(sk(u - 18.5), 1.06);
+          [0, 36].forEach(function (a) { tb(S, [pt(u + a, 226, 13), pt(u + a, 228.6, 3)], 1.5, '#d3262b', { np: 1 }); tb(S, [pt(u + a, 229, 2), pt(u + a, 250, 0.8)], 1, '#d3262b'); S.quads.push({ k: 'trim', sag: 0, p: [pt(u + a + 1.5, 202, 0.9), pt(u + a + 34.5, 202, 0.9), pt(u + a + 29, 219, 0.7), pt(u + a + 7, 219, 0.7)] }); });
         }
-        S.facets.push({ p: [0, 1, 2, 3, 4].map(function (i) { return p(72 * i + 36); }), tag: 'top', sag: 0.02 });
-        var hx = [[-27, 140], [-49, 87], [-49, 78], [-24, 31], [-16, 26], [16, 26], [24, 31], [49, 78], [49, 87], [27, 140]];
-        [0, 2, 3].forEach(function (i) { var t = 'd' + i; S.panels.push(P('door', hx, { on: t, fr: '#1c1d1e', fw: 1.2, roll: [[-26, 141], [26, 141]] })); [1, -1].forEach(function (s) { S.seams.push({ on: t, l: [[24.5 * s, 139], [45.5 * s, 90]], w: 4.6, c: '#4a4b4c' }); }); });
-        [0, 2, 4].forEach(function (i) { S.panels.push(P('tpu', ell(0, 12, 31, 24, 26), { on: 'w' + i, fr: '#8e8069', fw: 0.9 })); });
-        [0, 4].forEach(function (i) { S.seams.push({ on: 'e' + i, l: [[0, 50], [0, 26]], r: 0.5, c: BK }); });
-        S.tub = { p: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (i) { var v = pt(18 + 36 * i, 214, 0); return [v[0], v[2]]; }), h: 5, c: '#1d1d1e' }; return S;
+        S.facets.push({ p: [0, 1, 2, 3, 4].map(function (i) { return p(72 * i + 36); }), tag: 'top', sag: 0.015 }); [36, 108, 252].forEach(function (a) { tb(S, [[0, 201.6, 0], add(p(a), [0, 0.8, 0]), pt(a, 58, 211)], 0.8, '#45423c'); });
+        var hx = [[-18, 142], [-55, 87.5], [-55.5, 82], [-52, 75], [-25, 35.5], [-18, 30.6], [18, 30.6], [25, 35.5], [52, 75], [55.5, 82], [55, 87.5], [18, 142]];
+        [0, 2, 3].forEach(function (i) { var t = 'd' + i; S.panels.push(P('door', hx.map(function (q) { return [q[0] * 0.972, q[1] > 141 ? 142 : 86 + (q[1] - 86) * 0.972]; }), { on: t, noline: 1, roll: [[-20, 141], [20, 141]] })); S.seams.push({ on: t, l: [[-55, 87.5], [-55.6, 82], [-52, 75], [-25, 35.5], [-22, 32.5], [-18, 30.6], [18, 30.6], [22, 32.5], [25, 35.5], [52, 75], [55.6, 82], [55, 87.5]], w: 2, c: '#1c1d1e' }); [1, -1].forEach(function (s) { S.seams.push({ on: t, l: [[22 * s, 141.5], [51 * s, 88]], w: 6.6, c: '#3b3c3d' }, { on: t, dz: 1, l: [[1.6 * s, 31], [4.6 * s, 18]], r: 0.5, c: BK }); }); });
+        [0, 2, 4].forEach(function (i) { S.panels.push(P('tpu', ell(0, 4, 36, 23, 28), { on: 'w' + i, fr: '#8e8069', fw: 0.9 })); });
+        ['h4', 'h1'].forEach(function (z) { S.seams.push({ on: z, l: [[-5, 50], [-4.4, 29]], r: 0.55, c: BK }, { on: z, l: [[-3.2, 50], [-3, 28]], r: 0.55, c: BK }, { on: z, l: ell(-4.2, 52, 2.2, 2.4, 8).concat([[-2, 52]]), r: 0.8, c: '#4a4036' }); });
+        S.tub = { p: [].concat.apply([], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (i) { return [-4.3, 4.3].map(function (e) { var v = pt(36 * i + e, 201, 0); return [v[0], v[2]]; }); })), h: 3, c: '#1d1d1e' }; return S;
       })();
       return T;
     }
@@ -6250,7 +6310,7 @@ window.SIM_T2 = {}; ("hub v.551 i lx0 n2.52 k.97 xh.481 bw.55 as.293:244|hub v.5
       (S.paths || []).forEach(function (q) { if (q.c || q.np) { return; } var L = q.p.map(function (p) { return [p[0], p[2]]; }); if (q.mir) { both('pole', L); } else { P.pole.push(L); } });
       (S.rods || []).forEach(function (q) { if (Math.abs(q[0] - q[3]) + Math.abs(q[2] - q[5]) > 1) { P.pole.push([[q[0], q[2]], [q[3], q[5]]]); } });
       S.strips.forEach(function (q) { var o = q[2] || {}; if (o.c === 'flap') { var fa = R[q[0]][0], fb = R[q[1]][0]; both('door', [[fa[0], fa[2]], [fb[0], fb[2]]]); } if (o.end && o.seam > 0) { [o.seam * 4].concat(S.full ? [o.seam2 == null ? R[q[0]].length - 1 - o.seam * 4 : o.seam2 * 4] : []).forEach(function (j) { both('seam', [[R[q[0]][j][0], R[q[0]][j][2]], [R[q[1]][j][0], R[q[1]][j][2]]]); }); } });
-      S.panels.forEach(function (p) { if (p.k !== 'door' && p.k !== 'win' && p.k !== 'flap' && p.k !== 'tpu') { return; } var on = p.on || 'side'; if (p.k === 'flap' && on !== 'side' && !S.full) { var e = on === 'front' ? 1 : -1, m = Math.max.apply(null, p.poly.map(function (v) { return v[0]; })), xe = Math.max.apply(null, G.map(function (v) { return e * v[0]; })); P.door.push([[e * xe, -m], [e * xe, m]]); return; } var pg = Array.isArray(p.poly[0][0]) ? p.poly[0] : p.poly, fb = on === 'front' || on === 'back', whole = !S.full && !p.zs && fb && pg.some(function (v) { return v[0] < -1; }), cx = 0, cy = 0; if (!S.full && fb && !whole) { pg = pg.map(function (v) { return [Math.max(0, v[0]), v[1]]; }); } pg.forEach(function (v) { cx += v[0] / pg.length; cy += v[1] / pg.length; });
+      S.panels.forEach(function (p) { if (p.np) { return; } if (p.k !== 'door' && p.k !== 'win' && p.k !== 'flap' && p.k !== 'tpu') { return; } var on = p.on || 'side'; if (p.k === 'flap' && on !== 'side' && !S.full) { var e = on === 'front' ? 1 : -1, m = Math.max.apply(null, p.poly.map(function (v) { return v[0]; })), xe = Math.max.apply(null, G.map(function (v) { return e * v[0]; })); P.door.push([[e * xe, -m], [e * xe, m]]); return; } var pg = Array.isArray(p.poly[0][0]) ? p.poly[0] : p.poly, fb = on === 'front' || on === 'back', whole = !S.full && !p.zs && fb && pg.some(function (v) { return v[0] < -1; }), cx = 0, cy = 0; if (!S.full && fb && !whole) { pg = pg.map(function (v) { return [Math.max(0, v[0]), v[1]]; }); } pg.forEach(function (v) { cx += v[0] / pg.length; cy += v[1] / pg.length; });
         /* 천 경계 밖으로 나간 꼭짓점은 문 가운데 쪽으로 당겨 경계 위에 놓는다 */
         var L = pg.map(function (v) { for (var t = 0; t < 1; t += 0.05) { var a = v[0] + (cx - v[0]) * t, b = v[1] + (cy - v[1]) * t, r = FT[on] ? atF(on, a, b) : at(on, whole ? Math.abs(a) : a, b, p.zs); if (r) { return whole && a < 0 ? [r[0], -r[1]] : r; } } return null; }).filter(Boolean), kk = p.k === 'win' || p.k === 'tpu' ? 'win' : 'panel'; if (L.length > 2) { if (whole) { P[kk].push(L); } else { both(kk, L, p.zs); } } });
       (S.add || []).forEach(function (q) { var Q = window.spkPlan(q.id), c = Math.cos(q.ry || 0), s = Math.sin(q.ry || 0), k = q.sc || [1, 1, 1], f = function (p) { var a = p[0] * k[0], b = p[1] * k[2]; return [a * c + b * s + (q.x || 0), -a * s + b * c + (q.z || 0)]; }; ['pole', 'seam', 'door', 'win', 'panel'].forEach(function (n) { P[n] = P[n].concat(Q[n].map(function (L) { return L.map(f); })); }); P.pole.push(Q.out.map(f).concat([f(Q.out[0])])); });
@@ -11228,6 +11288,7 @@ window.SIM_DOCK={"oakL_vest":{"label":"오크돔L + 오크돔M/L 베스티블","
         var az = q.az == null ? Math.atan2(n.x, n.z) : q.az, rx = new T3.Vector3(Math.cos(az), 0, -Math.sin(az)), up = n.clone().cross(rx), c0 = q.o ? new T3.Vector3(q.o[0], q.o[1], q.o[2]) : C;
         function V(j, i) { i = i % ns; var p = G[j][i], u = p.dot(rx), v = p.y; if (q.pl) { var d = p.clone().sub(c0); u = d.dot(rx); v = d.dot(up); } return { p: p.clone(), n: Q[j][i].clone(), u: [u / 100, v / 100], s: [u, v] }; }
         for (j = 0; j < nr; j++) { for (i = 0; i < ns; i++) { T.push([V(j, i), V(j, i + 1), V(j + 1, i + 1)]); if (j < nr - 1) { T.push([V(j, i), V(j + 1, i + 1), V(j + 1, i)]); } } }
+        if (q.c && q.c.charAt(0) === '#') { M[q.c] = spkCloth(q.c); bk[q.c] = bk[q.c] || []; }      // 색을 직접 준 조각
         sheets.push({ T: T, end: true, tag: q.tag || 'f', c: q.c });
       });
       var zipM = T2zip(col);
